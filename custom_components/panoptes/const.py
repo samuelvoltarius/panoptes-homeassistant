@@ -89,6 +89,9 @@ GANG_WERTE: Final = ["P", "R", "N", "D"]
 # kWh/100 km laut BYD: außerhalb dieses Bereichs ist der Rohwert unbrauchbar (z. B. 309,6) → unbekannt.
 VERBRAUCH_50KM_BEREICH: Final = (5.0, 60.0)
 FELD_VERBRAUCH_50KM: Final = "consumption_50km"
+# Reichweite: über 1000 km ist ein Platzhalter des Autos (am 03.12. einmal 1023 statt 150) → letzter gültiger Wert.
+FELD_REICHWEITE: Final = "ev_range_km"
+REICHWEITE_MAX_KM: Final = 1000
 WAECHTER_EREIGNISSE: Final = ["bewegung", "person", "erschuetterung"]
 
 EVENT_ANKUNFT: Final = f"{DOMAIN}_ankunft"

@@ -291,3 +291,21 @@ async def test_altes_panoptes_bild_unter_fahrzeugpfad_kein_bild(hass: HomeAssist
     await einrichten(hass, eintrag)
     assert _id(hass, "image", "fahrzeugbild") is None
     await hass.config_entries.async_unload(eintrag.entry_id)
+
+
+async def test_reichweite_platzhalter_behaelt_letzten_wert(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:
+    """03.12.: Nach einem Neuaufbau kam einmal 1023 km statt 150. Über 1000 km gilt als Platzhalter."""
+    await einrichten(hass, eintrag)
+    c = eintrag.runtime_data
+    entity_id = _id(hass, "sensor", "t_ev_range_km")
+    assert entity_id
+    c.zustand_einarbeiten({"telemetrie": {"ev_range_km": 150}})
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "150"
+    c.zustand_einarbeiten({"telemetrie": {"ev_range_km": 1023}})
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "150"
+    c.zustand_einarbeiten({"telemetrie": {"ev_range_km": 148}})
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "148"
+    await hass.config_entries.async_unload(eintrag.entry_id)

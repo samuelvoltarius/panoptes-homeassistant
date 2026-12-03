@@ -17,9 +17,11 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     F1_STUFEN,
+    FELD_REICHWEITE,
     FELD_VERBRAUCH_50KM,
     GANG_WERTE,
     GESUNDHEIT_ZUSTAENDE,
+    REICHWEITE_MAX_KM,
     VERBRAUCH_50KM_BEREICH,
     WAECHTER_ZUSTAENDE,
 )
@@ -129,6 +131,13 @@ class TelemetrieSensor(PanoptesEntity, SensorEntity):
             return int(wert)
         if self._key == "gear":
             return wert if wert in GANG_WERTE else None
+        if self._key == FELD_REICHWEITE:
+            # Schutz zusätzlich zu Panoptes 0.1.43.28: Platzhalter (1023 …) nie anzeigen, den letzten gültigen Wert behalten.
+            ok = isinstance(wert, (int, float)) and not isinstance(wert, bool) and 0 <= wert <= REICHWEITE_MAX_KM
+            if ok:
+                self._letzte_reichweite = wert
+                return wert
+            return getattr(self, "_letzte_reichweite", None)
         if self._key == FELD_VERBRAUCH_50KM:
             # Ältere Panoptes schicken unplausible Rohwerte (z. B. 309,6) → unbekannt statt falsch.
             unten, oben = VERBRAUCH_50KM_BEREICH
