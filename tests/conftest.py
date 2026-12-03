@@ -332,6 +332,9 @@ class FakePanoptes:
             regel = next((r for r in self.regeln if r["id"] == body.get("id")), None)
             if not regel or not regel["ausloesbar"]:
                 return web.json_response({"ok": False, "grund": "fahrzeugaktion"}, status=403)
+        elif name in ("preheat_defrost", "preheat_defrost_off"):  # Panoptes 0.1.43.28: nur mit Recht klima
+            if "klima" not in (self.zustand.get("rechte") or []):
+                return web.json_response({"ok": False, "grund": "nicht_erlaubt"}, status=403)
         elif name == "ziel":  # wie Panoptes 0.1.32
             return web.json_response({"ok": False, "grund": "nicht_verfuegbar"})
         elif name != "ruhezeit":

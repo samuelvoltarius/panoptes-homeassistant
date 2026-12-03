@@ -177,6 +177,12 @@
     "button": {
       "regel": {
         "name": "Rule {name}"
+      },
+      "vorheizen_entfrosten": {
+        "name": "Preheat + defrost"
+      },
+      "vorheizen_entfrosten_aus": {
+        "name": "Stop preheat + defrost"
       }
     },
     "event": {

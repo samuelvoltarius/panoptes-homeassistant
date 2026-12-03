@@ -55,8 +55,13 @@ KOPPLUNG_ART: Final = "homeassistant"
 KOPPLUNG_ABFRAGE_STANDARD_S: Final = 2.0
 KOPPLUNG_HOECHSTENS_S: Final = 150.0  # Server: 2 min gültig + Puffer
 
-# Regel A: HA darf nur diese Panoptes-eigenen Aktionen auslösen, nie Fahrzeugbefehle.
-ERLAUBTE_AKTIONEN: Final = frozenset({"waechter", "ruhezeit", "regel"})
+# Regel A: HA darf nur diese Panoptes-eigenen Aktionen auslösen. Einzige Ausnahme (Alfred 03.12.2026, ab Panoptes
+# 0.1.43.28): „Vorheizen + Entfrosten“ an/aus. Panoptes nimmt es nur an, wenn der Besitzer der Kopplung am Autobildschirm
+# das Recht „klima“ gegeben hat; ohne das Recht legt HA die Knöpfe gar nicht an. Sonst keine Fahrzeugbefehle.
+AKTION_VORHEIZEN: Final = "preheat_defrost"
+AKTION_VORHEIZEN_AUS: Final = "preheat_defrost_off"
+RECHT_KLIMA: Final = "klima"
+ERLAUBTE_AKTIONEN: Final = frozenset({"waechter", "ruhezeit", "regel", AKTION_VORHEIZEN, AKTION_VORHEIZEN_AUS})
 
 # Regel A/B, zweite Sperre auf HA-Seite (der Server prüft selbst): Einstellungen mit diesen
 # Präfixen legt HA nie als schreibbare Entität an, egal was das Schema sagt.

@@ -1,4 +1,8 @@
-"""Knöpfe: Panoptes-Regeln ausführen – nur Regeln OHNE Fahrzeugaktion (Regel A)."""
+"""Knöpfe: Panoptes-Regeln ausführen – nur Regeln OHNE Fahrzeugaktion (Regel A).
+
+Ausnahme ab Panoptes 0.1.43.28: „Vorheizen + Entfrosten“ starten/stoppen, nur wenn Panoptes im Zustand das Recht
+``klima`` dieser Kopplung meldet (vergibt nur der Autobildschirm). Ohne Recht gibt es die Knöpfe nicht.
+"""
 
 from __future__ import annotations
 
@@ -8,7 +12,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .api import PanoptesFehler
-from .const import DOMAIN
+from .const import AKTION_VORHEIZEN, AKTION_VORHEIZEN_AUS, DOMAIN, RECHT_KLIMA
 from .coordinator import PanoptesConfigEntry, PanoptesCoordinator
 from .entity import PanoptesEntity
 
@@ -34,6 +38,60 @@ async def async_setup_entry(
 
     neue_regeln()
     entry.async_on_unload(coordinator.async_add_listener(neue_regeln))
+
+    if not isinstance(coordinator, PanoptesCoordinator):
+        return  # Webhook-Weg: keine Fahrzeugaktion
+    klima_angelegt = False
+
+    @callback
+    def klima_knoepfe() -> None:
+        nonlocal klima_angelegt
+        if klima_angelegt or not hat_klima_recht(coordinator):
+            return
+        klima_angelegt = True
+        async_add_entities(
+            [KlimaKnopf(coordinator, AKTION_VORHEIZEN, "vorheizen_entfrosten", "mdi:car-defrost-front"),
+             KlimaKnopf(coordinator, AKTION_VORHEIZEN_AUS, "vorheizen_entfrosten_aus", "mdi:car-defrost-front")]
+        )
+
+    klima_knoepfe()
+    entry.async_on_unload(coordinator.async_add_listener(klima_knoepfe))
+
+
+def hat_klima_recht(coordinator: PanoptesCoordinator) -> bool:
+    """Panoptes meldet die Rechte dieser Kopplung (nur Namen) in /api/ha/v1/zustand."""
+    rechte = (coordinator.data.zustand or {}).get("rechte") if coordinator.data else None
+    return isinstance(rechte, list) and RECHT_KLIMA in rechte
+
+
+class KlimaKnopf(PanoptesEntity, ButtonEntity):
+    """„Vorheizen + Entfrosten“ an oder aus. Nur verfügbar, solange das Recht besteht."""
+
+    def __init__(self, coordinator: PanoptesCoordinator, aktion: str, schluessel: str, icon: str) -> None:
+        super().__init__(coordinator, schluessel)
+        self._aktion = aktion
+        self._attr_translation_key = schluessel
+        self._attr_icon = icon
+
+    @property
+    def available(self) -> bool:
+        return super().available and hat_klima_recht(self.coordinator)
+
+    async def async_press(self) -> None:
+        if not self.available:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="aktion_fehlgeschlagen",
+                translation_placeholders={"grund": "nicht_erlaubt"},
+            )
+        try:
+            await self.coordinator.aktion(self._aktion)
+        except PanoptesFehler as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="aktion_fehlgeschlagen",
+                translation_placeholders={"grund": err.grund},
+            ) from err
 
 
 class RegelKnopf(PanoptesEntity, ButtonEntity):

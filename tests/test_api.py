@@ -36,7 +36,8 @@ def test_normalisiere_url_fehler(eingabe: str) -> None:
 
 
 def test_erlaubnisliste_ohne_fahrzeugbefehle() -> None:
-    assert ERLAUBTE_AKTIONEN == {"waechter", "ruhezeit", "regel"}
+    # Einzige Fahrzeugaktion: Vorheizen + Entfrosten an/aus (ab Panoptes 0.1.43.28, nur mit Recht klima, Alfred 03.12.)
+    assert ERLAUBTE_AKTIONEN == {"waechter", "ruhezeit", "regel", "preheat_defrost", "preheat_defrost_off"}
 
 
 async def test_aktion_ausserhalb_der_liste_sendet_nichts() -> None:

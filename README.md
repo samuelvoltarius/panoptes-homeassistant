@@ -44,8 +44,11 @@ Du gibst die Adresse ein, vergleichst eine Prüfzahl und tippst in Panoptes auf 
 - Dienste `panoptes.ruhezeit` (Telegram stummschalten) und `panoptes.regel_ausfuehren`
 
 ### Was es bewusst nicht gibt
-- **Keine Fahrzeugbefehle:** kein Klima, kein Schloss, keine Fenster, keine Hupe, kein Licht. Die Integration kennt diese
-  Endpunkte nicht. Regeln mit Fahrzeugaktion werden weder als Knopf angezeigt noch per Dienst ausgelöst.
+- **Keine Fahrzeugbefehle:** kein Schloss, keine Fenster, keine Hupe, kein Licht, kein freies Klima. Die Integration kennt
+  diese Endpunkte nicht. Regeln mit Fahrzeugaktion werden weder als Knopf angezeigt noch per Dienst ausgelöst.
+  **Einzige Ausnahme (ab Panoptes 0.1.43.28):** die Knöpfe „Vorheizen + Entfrosten“ und „… stoppen“. Es gibt sie nur, wenn
+  du Home Assistant in Panoptes am Autobildschirm das Recht „Klima“ gibst (Standard aus). Panoptes prüft das Recht bei
+  jedem Druck selbst und schreibt jede Auslösung ins Befehlsprotokoll.
 - **Zugangseinstellungen** (Fernzugang, Login, Ports, adb) bleiben nur lesbar.
 - **Keine Kamerabilder.** Die Integration ruft keine Bilder oder Clips ab, Panoptes-Rechte `kamera` und `standbild` sind nicht nötig.
   Wächter-Ereignisse tragen nur eine `ereignis_id`.

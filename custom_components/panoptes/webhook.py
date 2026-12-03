@@ -29,6 +29,8 @@ from homeassistant.util import dt as dt_util
 
 from .api import PanoptesGesperrt
 from .const import (
+    AKTION_VORHEIZEN,
+    AKTION_VORHEIZEN_AUS,
     CONF_GEHEIMNIS,
     CONF_WEBHOOK_ID,
     DOMAIN,
@@ -307,6 +309,8 @@ class WebhookCoordinator(PanoptesBasis):
 
     async def aktion(self, typ: str, /, **werte: Any) -> None:
         pruefe_aktion(typ)
+        if typ in (AKTION_VORHEIZEN, AKTION_VORHEIZEN_AUS):
+            raise PanoptesGesperrt("nicht_erlaubt")  # Fahrzeugaktion nur im Modus Direkt mit Recht klima
         if typ == "einstellung":
             raise PanoptesGesperrt("nicht_erlaubt")
         auftrag_id = self._einreihen({"typ": typ, **werte})
