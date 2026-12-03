@@ -1,7 +1,8 @@
 """Sensoren aus ``GET /api/ha/v1/daten`` (ab Panoptes 0.1.43.21, nur Modus „Direkt“).
 
 Ladekosten, Ersparnis gegenüber Benzin/Diesel (immer als Schätzung gekennzeichnet), Dashcam-Clips (nur Zähler und
-Zeitpunkte, nie Inhalt), Meldungen des Autos und Verbrauchssummen aus dem BYD-Fahrtenbuch. Alles nur lesend.
+Zeitpunkte, nie Inhalt), Meldungen des Autos, Verbrauchssummen aus dem BYD-Fahrtenbuch und (ab 0.1.43.25) die
+Wochenkurve der BYD-Cloud. Alles nur lesend.
 Fehlt ein Block (``null``), ist die Entität unbekannt, nicht dauerhaft „nicht verfügbar“. Kein Wert wird erfunden.
 """
 
@@ -218,6 +219,33 @@ def _clips(schluessel: str, feld: str, icon: str, aktiv: bool = True) -> DatenBe
     )
 
 
+def woche_attr(block: Block) -> dict[str, Any]:
+    """BYD-Cloud-Wochenkurve (Panoptes 0.1.43.25): sieben Tage, älteste zuerst; Tage ohne Fahrt bleiben leer."""
+    w = teil(block, "energieWoche") or {}
+    return ohne_none(
+        {
+            "tage": w.get("selbst") if isinstance(w.get("selbst"), list) else None,
+            "modell_tage": w.get("modell") if isinstance(w.get("modell"), list) else None,
+            "modell_schnitt": zahl(w.get("modellSchnitt")),
+            "tage_mit_fahrt": zahl(w.get("tageMitFahrt")),
+            "stand": zeit_aus_ms(w.get("stand")),
+            "hinweis": (teil(block, "hinweise") or {}).get("energie"),
+        }
+    )
+
+
+def _woche(schluessel: str, feld: str) -> DatenBeschreibung:
+    return DatenBeschreibung(
+        schluessel=schluessel,
+        block="byd_cloud",
+        wert=lambda b: zahl((teil(b, "energieWoche") or {}).get(feld)),
+        attribute=woche_attr,
+        icon="mdi:chart-bar",
+        einheit="kWh/100 km",
+        zustand=SensorStateClass.MEASUREMENT,
+    )
+
+
 DATEN_SENSOREN: tuple[DatenBeschreibung, ...] = (
     DatenBeschreibung(
         schluessel="ladekosten_letzte",
@@ -236,6 +264,9 @@ DATEN_SENSOREN: tuple[DatenBeschreibung, ...] = (
     _ersparnis("gesamt"),
     _byd("monat"),
     _byd("jahr"),
+    # Panoptes 0.1.43.25: Block byd_cloud – Wochenverbrauch laut BYD-Cloud und der Schnitt des gleichen Modells.
+    _woche("byd_cloud_woche", "selbstSchnitt"),
+    _woche("byd_cloud_woche_modell", "modellSchnitt"),
     _clips("clips_gesamt", "anzahl", "mdi:filmstrip-box-multiple"),
     _clips("clips_heute", "heute", "mdi:filmstrip"),
     _clips("clips_behalten", "behalten", "mdi:filmstrip-box", aktiv=False),

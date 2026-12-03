@@ -115,7 +115,23 @@ DATEN: dict[str, Any] = {
     "byd_verbrauch": {"verfuegbar": True,
                       "monat": {"fahrten": 31, "km": 900.4, "kwh": 135.1, "kwh_je_100km": 15.0},
                       "jahr": {"fahrten": 0, "km": 0.4, "kwh": 0.1, "kwh_je_100km": None}},
+    # Panoptes 0.1.43.25: BYD-Cloud-Zusatz (Ladegrenze/-ende kommen als Telemetrie, nicht hier)
+    "byd_cloud": {
+        "ladeziel": None, "ladeEnde": None,
+        "roh": {"wachmodus_roh": 2, "stand": 1779000000000},
+        "energieWoche": {"stand": 1778990000000, "einheit": "kWh/100 km",
+                         "selbst": [22.3, None, 18.5, None, None, 17.3, 20.9],
+                         "modell": [16, 16.1, 16.2, 16.2, 16.1, 16.1, 16.1],
+                         "selbstSchnitt": 19.8, "modellSchnitt": 16.1, "tageMitFahrt": 4},
+        "fahrzeugBild": "/api/vehicle/fahrzeugbild",
+        "hinweise": {"energie": "Laut BYD-Cloud, höchstens einmal am Tag geholt."},
+    },
 }
+# Kleinstes gültiges PNG (1×1), steht für das BYD-Bild.
+BILD = bytes.fromhex(
+    "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+    "1f15c4890000000d49444154789c63000100000500010d0a2db40000000049454e44ae426082"
+)
 
 REGELN = [
     {"id": "r-garage", "name": "Garage", "ausloesbar": True, "grund": None},
@@ -146,6 +162,7 @@ class FakePanoptes:
         self.mit_ha_api = True
         self.daten: dict[str, Any] | None = copy.deepcopy(DATEN)  # None = Panoptes vor 0.1.43.21 (404)
         self.daten_status = 200
+        self.bild: bytes | None = BILD
         self.ereignisse: asyncio.Queue[str | None] = asyncio.Queue()
         self.sse_offen = 0
         self.widerrufen: list[str] = []
@@ -178,6 +195,7 @@ class FakePanoptes:
         r.add_post("/api/sitzung/erneuern", self.erneuern)
         r.add_get("/api/ha/v1/zustand", self.get_zustand)
         r.add_get("/api/ha/v1/daten", self.get_daten)
+        r.add_get("/api/ha/v1/fahrzeugbild", self.get_bild)
         r.add_get("/api/ha/v1/ereignisse", self.sse)
         r.add_get("/api/ha/v1/regeln", self.get_regeln)
         r.add_post("/api/ha/v1/aktion", self.aktion)
@@ -235,6 +253,13 @@ class FakePanoptes:
         if self.daten_status != 200:
             return web.json_response({"grund": "kaputt"}, status=self.daten_status)
         return web.json_response(copy.deepcopy(self.daten))
+
+    async def get_bild(self, request: web.Request) -> web.Response:
+        if not self._auth(request):
+            return web.json_response({"grund": "login"}, status=401)
+        if self.bild is None:
+            return web.json_response({"ok": False, "grund": "kein_bild"}, status=404)
+        return web.Response(body=self.bild, content_type="image/png")
 
     async def sse(self, request: web.Request) -> web.StreamResponse:
         if not self.mit_sse:

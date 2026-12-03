@@ -227,3 +227,59 @@ async def test_gang_kilometer_verbrauch(hass: HomeAssistant, panoptes: FakePanop
     await hass.async_block_till_done()
     assert hass.states.get("sensor.dolphin_surf_gang").state == STATE_UNKNOWN
     await hass.config_entries.async_unload(eintrag.entry_id)
+
+
+async def test_byd_cloud_woche(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:
+    """0.1.43.25: Wochenverbrauch laut BYD-Cloud und Modell-Schnitt, Tage ohne Fahrt bleiben leer."""
+    await einrichten(hass, eintrag)
+    woche = _zustand(hass, "d_byd_cloud_woche")
+    assert float(woche.state) == 19.8
+    assert woche.attributes["unit_of_measurement"] == "kWh/100 km"
+    assert woche.attributes["state_class"] == SensorStateClass.MEASUREMENT
+    assert woche.attributes["tage"] == [22.3, None, 18.5, None, None, 17.3, 20.9]
+    assert woche.attributes["tage_mit_fahrt"] == 4
+    assert woche.attributes["modell_schnitt"] == 16.1
+    assert woche.attributes["hinweis"].startswith("Laut BYD-Cloud")
+    assert float(_zustand(hass, "d_byd_cloud_woche_modell").state) == 16.1
+
+    # Ohne Wochenkurve (noch nicht geholt) → unbekannt, nie 0
+    panoptes.daten["byd_cloud"]["energieWoche"] = None
+    await _neu_lesen(hass, eintrag)
+    assert _zustand(hass, "d_byd_cloud_woche").state == STATE_UNKNOWN
+    await hass.config_entries.async_unload(eintrag.entry_id)
+
+
+async def test_fahrzeugbild(hass: HomeAssistant, panoptes: FakePanoptes, eintrag, hass_client) -> None:
+    """Bild-Entität nur, wenn Panoptes ein Bild meldet; geholt über /api/ha/v1/fahrzeugbild (nie /api/vehicle)."""
+    from .conftest import BILD
+
+    await einrichten(hass, eintrag)
+    entity_id = _id(hass, "image", "fahrzeugbild")
+    assert entity_id
+    client = await hass_client()
+    antwort = await client.get(f"/api/image_proxy/{entity_id}")
+    assert antwort.status == 200
+    assert await antwort.read() == BILD
+    assert ("GET", "/api/ha/v1/fahrzeugbild", None) in panoptes.aufrufe
+    await hass.config_entries.async_unload(eintrag.entry_id)
+
+
+async def test_ohne_bild_keine_bild_entitaet(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:
+    panoptes.daten["byd_cloud"]["fahrzeugBild"] = None
+    await einrichten(hass, eintrag)
+    assert _id(hass, "image", "fahrzeugbild") is None
+    await hass.config_entries.async_unload(eintrag.entry_id)
+
+
+async def test_push_verschiebt_den_abgleich_nicht(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:
+    """03.12. (0.1.43.27): Zustands-Diffs alle paar Sekunden dürfen den 5-min-Abgleich (/daten) nicht aufschieben."""
+    await einrichten(hass, eintrag)
+    c = eintrag.runtime_data
+    geplant = c._unsub_refresh  # noqa: SLF001
+    assert geplant is not None
+    c.zustand_einarbeiten({"telemetrie": {"soc": 51}})
+    c.zustand_einarbeiten({"telemetrie": {"soc": 52}})
+    await hass.async_block_till_done()
+    assert c._unsub_refresh is geplant  # noqa: SLF001 - derselbe Termin, nicht neu gestartet
+    assert c.data.telemetrie["soc"] == 52
+    await hass.config_entries.async_unload(eintrag.entry_id)

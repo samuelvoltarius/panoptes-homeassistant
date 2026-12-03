@@ -139,9 +139,19 @@ class PanoptesBasis(DataUpdateCoordinator[PanoptesDaten]):
 
     @callback
     def zustand_einarbeiten(self, teil: dict[str, Any]) -> None:
-        self.async_set_updated_data(
-            replace(self.data, zustand=mische(self.data.zustand, self._ohne_position(teil)))
-        )
+        """Push-Teil einarbeiten, ohne den Abgleich-Takt neu zu starten.
+
+        ``async_set_updated_data`` würde den nächsten Abruf jedes Mal um POLL_MIT_PUSH verschieben. Panoptes schickt
+        Zustands-Diffs alle paar Sekunden, dann käme der Abgleich (/daten, Regeln, Einstellungen) nie mehr: Ladekosten
+        und Ersparnis blieben auf dem Stand nach dem Start stehen (gesehen mit 0.1.43.27 am 03.12.).
+        """
+        neu = replace(self.data, zustand=mische(self.data.zustand, self._ohne_position(teil)))
+        if not self.last_update_success:
+            # Nach einem Fehler macht erst ein echtes Lebenszeichen die Entitäten wieder verfügbar.
+            self.async_set_updated_data(neu)
+            return
+        self.data = neu
+        self.async_update_listeners()
 
     @callback
     def ereignis(self, art: str, daten: dict[str, Any]) -> None:

@@ -156,6 +156,12 @@
       },
       "meldungen": {
         "name": "Meldungen des Autos"
+      },
+      "byd_cloud_woche": {
+        "name": "Verbrauch Woche (BYD-Cloud)"
+      },
+      "byd_cloud_woche_modell": {
+        "name": "Modell-Schnitt Woche (BYD-Cloud)"
       }
     },
     "binary_sensor": {
@@ -212,6 +218,11 @@
     "device_tracker": {
       "position": {
         "name": "Position"
+      }
+    },
+    "image": {
+      "fahrzeugbild": {
+        "name": "Fahrzeugbild"
       }
     }
   },

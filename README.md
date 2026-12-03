@@ -18,7 +18,7 @@ Du gibst die Adresse ein, vergleichst eine Prüfzahl und tippst in Panoptes auf 
 - **Gang** als Auswahl P, R, N, D. Ist er nicht bekannt, steht „unbekannt“ da. **Kilometerstand** als Gesamtzähler
   (`total_increasing`), passend für die Langzeitstatistik.
 
-**Ab Panoptes 0.1.43.21** (nur im Modus „Direkt“; einmal je Minute abgefragt, nur lesend)
+**Ab Panoptes 0.1.43.21** (nur im Modus „Direkt“; alle 5 Minuten abgefragt, ohne Push höchstens einmal je Minute, nur lesend)
 - **Ladekosten** der letzten Ladung, im laufenden Monat und im laufenden Jahr, dazu **geladene kWh** je Monat und Jahr.
   Fehlt bei einer Ladung der Preis, zählt sie nie als 0 €: Das Attribut `vollstaendig` steht dann auf `false`, und ohne
   irgendeinen Preis bleibt der Wert „unbekannt“.
@@ -30,6 +30,12 @@ Du gibst die Adresse ein, vergleichst eine Prüfzahl und tippst in Panoptes auf 
 - **Meldungen des Autos**: Anzahl mit Liste als Attribut und die Ereignis-Entität „Meldung des Autos“ (kommt/geht), auch als
   HA-Event `panoptes_meldung`. Gibt dein Auto keine Meldungen heraus, steht „unbekannt“ da, nicht „0“.
 - **Verbrauch laut BYD** (kWh/100 km) je Monat und Jahr, nur Summen aus dem Fahrtenbuch, keine einzelne Fahrt.
+
+**Ab Panoptes 0.1.43.28** (nur im Modus „Direkt“, nur lesend, Werte aus der BYD-Cloud, höchstens einmal am Tag geholt)
+- **Verbrauch Woche (BYD-Cloud)** und **Modell-Schnitt Woche**: dein Schnitt der letzten sieben Tage und der Schnitt des
+  gleichen Modells, die einzelnen Tage als Attribut. Tage ohne Fahrt bleiben leer.
+- **Fahrzeugbild**: das offizielle Bild deines Autos von BYD als Bild-Entität, nur zur Anzeige auf deinen eigenen Geräten.
+- **Ladegrenze und Ladeende laut BYD-Cloud** erscheinen als Sensoren, sobald die Cloud sie meldet.
 
 **Von Home Assistant ins Auto** (nur Panoptes-eigene Funktionen)
 - Schalter **Wächter** an/aus

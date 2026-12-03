@@ -22,6 +22,7 @@ from .const import ERLAUBTE_AKTIONEN, KOPPLUNG_ART, STANDARD_PORT
 _LOGGER = logging.getLogger(__name__)
 
 ZEITLIMIT = aiohttp.ClientTimeout(total=15)
+BILD_HOECHSTENS = 2 * 1024 * 1024
 
 
 class PanoptesFehler(Exception):
@@ -208,6 +209,31 @@ class PanoptesApi:
         """
         _, daten = await self._anfrage("GET", "/api/ha/v1/daten")
         return daten if isinstance(daten, dict) else {}
+
+    async def fahrzeugbild(self) -> tuple[bytes, str] | None:
+        """Ab Panoptes 0.1.43.28: offizielles BYD-Fahrzeugbild aus dem Speicher des Autos (nur lesen).
+
+        ``None``, wenn (noch) keines da ist (404). Bilddaten höchstens 2 MB.
+        """
+        try:
+            async with self._session.get(
+                f"{self.url}/api/ha/v1/fahrzeugbild", headers=self._kopf(), timeout=ZEITLIMIT
+            ) as antwort:
+                if antwort.status == 404:
+                    return None
+                if antwort.status == 401:
+                    raise PanoptesAnmeldungFehlt("401", 401)
+                if antwort.status >= 400:
+                    raise PanoptesFehler(str(antwort.status), antwort.status)
+                art = (antwort.content_type or "").lower()
+                if not art.startswith("image/"):
+                    raise PanoptesFehler("kein_bild")
+                inhalt = await antwort.content.read(BILD_HOECHSTENS + 1)
+                if len(inhalt) > BILD_HOECHSTENS:
+                    raise PanoptesFehler("bild_zu_gross")
+                return inhalt, art
+        except (TimeoutError, aiohttp.ClientError) as err:
+            raise PanoptesNichtErreichbar("nicht_erreichbar") from err
 
     async def regeln(self) -> list[dict[str, Any]]:
         _, daten = await self._anfrage("GET", "/api/ha/v1/regeln")
