@@ -283,3 +283,11 @@ async def test_push_verschiebt_den_abgleich_nicht(hass: HomeAssistant, panoptes:
     assert c._unsub_refresh is geplant  # noqa: SLF001 - derselbe Termin, nicht neu gestartet
     assert c.data.telemetrie["soc"] == 52
     await hass.config_entries.async_unload(eintrag.entry_id)
+
+
+async def test_altes_panoptes_bild_unter_fahrzeugpfad_kein_bild(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:
+    """Panoptes 0.1.43.25–.27 meldet /api/vehicle/fahrzeugbild: HA ruft das nie auf, also keine (graue) Bild-Entität."""
+    panoptes.daten["byd_cloud"]["fahrzeugBild"] = "/api/vehicle/fahrzeugbild"
+    await einrichten(hass, eintrag)
+    assert _id(hass, "image", "fahrzeugbild") is None
+    await hass.config_entries.async_unload(eintrag.entry_id)

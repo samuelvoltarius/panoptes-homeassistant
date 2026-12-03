@@ -21,9 +21,14 @@ from .entity import PanoptesEntity
 BILD_NEU_HOLEN = timedelta(hours=24)
 
 
+# Panoptes 0.1.43.28 zeigt im Block auf diesen Pfad. Ältere Versionen melden ein Bild unter einem Fahrzeug-Pfad, den HA
+# nach Regel A nie aufruft – dann gibt es kein Bild (sonst bliebe die Bild-Karte grau).
+BILD_PFAD = "/api/ha/v1/fahrzeugbild"
+
+
 def bild_gemeldet(coordinator: PanoptesCoordinator) -> bool:
     block = coordinator.data.block("byd_cloud") if coordinator.data else None
-    return bool(block and block.get("fahrzeugBild"))
+    return bool(block and block.get("fahrzeugBild") == BILD_PFAD)
 
 
 async def async_setup_entry(

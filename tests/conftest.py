@@ -123,7 +123,7 @@ DATEN: dict[str, Any] = {
                          "selbst": [22.3, None, 18.5, None, None, 17.3, 20.9],
                          "modell": [16, 16.1, 16.2, 16.2, 16.1, 16.1, 16.1],
                          "selbstSchnitt": 19.8, "modellSchnitt": 16.1, "tageMitFahrt": 4},
-        "fahrzeugBild": "/api/vehicle/fahrzeugbild",
+        "fahrzeugBild": "/api/ha/v1/fahrzeugbild",
         "hinweise": {"energie": "Laut BYD-Cloud, höchstens einmal am Tag geholt."},
     },
 }
