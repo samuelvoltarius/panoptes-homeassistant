@@ -161,6 +161,24 @@ class PanoptesApi:
             abfrage_alle_s=max(1.0, float(daten.get("abfrageAlleMs") or 2000) / 1000),
         )
 
+    async def kopplung_mit_code(self, code: str, geraet: str) -> KopplungsErgebnis:
+        """Einmal-Code aus „Alles verbinden“ in Panoptes einlösen (POST /auth/kopplung, Panoptes ab 0.1.43.28).
+
+        Art und Rechte stehen im Code, nicht in dieser Anfrage. Ungültig/abgelaufen → Status ``code_ungueltig``.
+        """
+        _, daten = await self._anfrage(
+            "POST",
+            "/auth/kopplung",
+            json_body={"code": code.strip()[:32], "name": geraet[:40], "art": KOPPLUNG_ART},
+        )
+        if daten.get("success") and daten.get("jwt"):
+            art = daten.get("art")
+            if art is not None and art != KOPPLUNG_ART:
+                # Code für ein anderes Gerät (z. B. Handy) – nicht als Home Assistant benutzen
+                return KopplungsErgebnis("falsche_art", daten.get("jwt"), daten.get("kopplungId"))
+            return KopplungsErgebnis("erlaubt", daten.get("jwt"), daten.get("kopplungId"))
+        return KopplungsErgebnis("code_ungueltig")
+
     async def kopplung_abholen(self, anfrage_id: str) -> KopplungsErgebnis:
         """Einmal abfragen. 'wartet' → None-Status 'wartet'."""
         _, daten = await self._anfrage(
@@ -332,3 +350,29 @@ async def lies_sse(inhalt: aiohttp.StreamReader) -> AsyncIterator[tuple[str, dic
                 zeilen.append(wert)
     except (TimeoutError, aiohttp.ClientError) as err:
         raise PanoptesNichtErreichbar("stream") from err
+
+
+def lies_kopplungslink(text: str) -> tuple[str | None, str | None]:
+    """Link aus Panoptes „Alles verbinden“ (``…#k=<base64url JSON>``) oder ein nackter Code.
+
+    Rückgabe ``(code, adresse)``: ``code`` = ``g.homeassistant`` aus dem Link bzw. der eingegebene Code, ``adresse`` =
+    erste Direktadresse ``u[0]`` (oder None). Der Handy-Code ``c`` wird nie genommen.
+    """
+    import base64
+
+    text = (text or "").strip()
+    if "#k=" not in text:
+        roh = text.replace("-", "").replace(" ", "").upper()
+        return (roh if 6 <= len(roh) <= 32 and roh.isalnum() else None), None
+    teil = text.split("#k=", 1)[1].split("&", 1)[0]
+    try:
+        inhalt = json.loads(base64.urlsafe_b64decode(teil + "=" * (-len(teil) % 4)).decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return None, None
+    if not isinstance(inhalt, dict) or inhalt.get("v") != 2:
+        return None, None
+    g = inhalt.get("g") if isinstance(inhalt.get("g"), dict) else {}
+    code = g.get(KOPPLUNG_ART)
+    u = inhalt.get("u")
+    adresse = u[0] if isinstance(u, list) and u and isinstance(u[0], str) else None
+    return (str(code) if isinstance(code, str) and code else None), adresse

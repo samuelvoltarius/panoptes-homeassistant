@@ -37,10 +37,12 @@ from .api import (
     PanoptesNichtErreichbar,
     PanoptesNichtVorhanden,
     PanoptesZuOft,
+    lies_kopplungslink,
     normalisiere_url,
 )
 from .const import (
     CONF_ADRESSEN,
+    CONF_CODE,
     CONF_AUTO_ID,
     CONF_GEHEIMNIS,
     CONF_MODUS,
@@ -94,25 +96,71 @@ class PanoptesConfigFlow(ConfigFlow, domain=DOMAIN):
         """Einstieg (auch über den My-Home-Assistant-Link aus Panoptes): Weg wählen."""
         if not WEBHOOK_VERFUEGBAR:
             return await self.async_step_direkt(user_input)
-        return self.async_show_menu(step_id="user", menu_options=["internet", "direkt"])
+        return self.async_show_menu(step_id="user", menu_options=["internet", "direkt", "code"])
+
+    async def async_step_code(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Panoptes „Alles verbinden“: Code oder Link aus Panoptes einfügen (gleiche Maske wie „direkt“)."""
+        return await self.async_step_direkt(None)
 
     async def async_step_direkt(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Direkt: gleiches WLAN oder Tailscale, Adresse eingeben."""
+        """Direkt: gleiches WLAN oder Tailscale, Adresse eingeben.
+
+        Optional ein Code oder Link aus Panoptes „Alles verbinden“: dann ohne Prüfzahl, der Code wurde schon am Auto
+        bestätigt. Im Link steht auch die Adresse (``u``), das Adressfeld darf dann leer bleiben.
+        """
         fehler: dict[str, str] = {}
         if user_input is not None:
-            try:
-                self._url = normalisiere_url(user_input[CONF_URL])
-            except ValueError:
-                fehler[CONF_URL] = "ungueltige_adresse"
+            eingabe = str(user_input.get(CONF_CODE) or "").strip()
+            code, adresse = lies_kopplungslink(eingabe) if eingabe else (None, None)
+            if eingabe and not code:
+                fehler[CONF_CODE] = "code_ungueltig"
             else:
-                return await self._starte_kopplung(fehler, step_id="direkt")
+                try:
+                    self._url = normalisiere_url(str(user_input.get(CONF_URL) or "").strip() or adresse or "")
+                except ValueError:
+                    fehler[CONF_URL] = "ungueltige_adresse"
+                else:
+                    if code:
+                        return await self._koppeln_mit_code(code, fehler)
+                    return await self._starte_kopplung(fehler, step_id="direkt")
+        return self._direkt_formular(fehler)
+
+    def _direkt_formular(self, fehler: dict[str, str]) -> ConfigFlowResult:
         return self.async_show_form(
             step_id="direkt",
             data_schema=vol.Schema(
-                {vol.Required(CONF_URL, default=self._url or ""): str}
+                {
+                    vol.Optional(CONF_URL, default=self._url or ""): str,
+                    vol.Optional(CONF_CODE, default=""): str,
+                }
             ),
             errors=fehler,
         )
+
+    async def _koppeln_mit_code(self, code: str, fehler: dict[str, str]) -> ConfigFlowResult:
+        """Code aus „Alles verbinden“ einlösen; eigene Kopplung nur für Home Assistant."""
+        assert self._url
+        self._api = PanoptesApi(async_get_clientsession(self.hass), self._url)
+        try:
+            ergebnis = await self._api.kopplung_mit_code(code, self._geraetename())
+        except PanoptesNichtErreichbar:
+            fehler["base"] = "nicht_erreichbar"
+        except PanoptesZuOft:
+            fehler["base"] = "zu_viele_anfragen"
+        except PanoptesFehler:
+            fehler["base"] = "unbekannt"
+        else:
+            if ergebnis.status == "erlaubt" and ergebnis.jwt:
+                self._ergebnis = ergebnis
+                return await self.async_step_fertig()
+            if ergebnis.status == "falsche_art" and ergebnis.jwt:
+                # Code eines anderen Geräts: die eben entstandene Kopplung gleich wieder lösen
+                self._api.token = ergebnis.jwt
+                await self._raeume_auf()
+                fehler[CONF_CODE] = "falsche_art"
+            else:
+                fehler[CONF_CODE] = "code_ungueltig"
+        return self._direkt_formular(fehler)
 
     async def async_step_zeroconf(self, discovery_info: ZeroconfServiceInfo) -> ConfigFlowResult:
         """Panoptes kündigt sich im LAN als _panoptes._tcp an."""

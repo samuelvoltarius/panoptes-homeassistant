@@ -39,6 +39,10 @@ def build(sprache: str) -> dict:
                             "Direkt – gleiches WLAN oder Tailscale, live in beide Richtungen",
                             "Direct – same Wi-Fi or Tailscale, live in both directions",
                         ),
+                        "code": t(
+                            "Mit Code oder Link aus Panoptes („Alles verbinden“)",
+                            "With code or link from Panoptes (“Connect everything”)",
+                        ),
                     },
                 },
                 "direkt": {
@@ -47,7 +51,19 @@ def build(sprache: str) -> dict:
                         "Adresse von Panoptes eingeben (sie steht neben dem Knopf „Mit Home Assistant verbinden“), z. B. `100.64.0.10` oder `http://192.168.0.50:8180`. Danach erlaubst du die Verbindung mit einem Tipp in Telegram oder in Panoptes – kein Code zum Abtippen.",
                         "Enter the Panoptes address (shown next to the “Connect to Home Assistant” button), e.g. `100.64.0.10` or `http://192.168.0.50:8180`. You then allow the connection with one tap in Telegram or in Panoptes – no code to type.",
                     ),
-                    "data": {"url": t("Panoptes-Adresse", "Panoptes address")},
+                    "data": {
+                        "url": t("Panoptes-Adresse", "Panoptes address"),
+                        "code": t(
+                            "Code oder Link aus Panoptes „Alles verbinden“ (optional)",
+                            "Code or link from Panoptes “Connect everything” (optional)",
+                        ),
+                    },
+                    "data_description": {
+                        "code": t(
+                            "Hast du in Panoptes „Alles verbinden“ benutzt, füge hier den Link oder den Code für Home Assistant ein. Dann ist keine Prüfzahl mehr nötig, und mit dem Link auch keine Adresse.",
+                            "If you used “Connect everything” in Panoptes, paste the link or the Home Assistant code here. No check number is needed then, and with the link no address either.",
+                        ),
+                    },
                 },
                 "nur_lokal": {
                     "title": t("Nur im Heim-WLAN", "Home Wi-Fi only"),
@@ -91,6 +107,14 @@ def build(sprache: str) -> dict:
             },
             "error": {
                 "ungueltige_adresse": t("Ungültige Adresse.", "Invalid address."),
+                "code_ungueltig": t(
+                    "Code oder Link ungültig oder abgelaufen. In Panoptes noch einmal „Alles verbinden“.",
+                    "Code or link invalid or expired. Use “Connect everything” in Panoptes again.",
+                ),
+                "falsche_art": t(
+                    "Das ist der Code eines anderen Geräts. Bitte den Code für Home Assistant nehmen.",
+                    "This is the code of another device. Please use the Home Assistant code.",
+                ),
                 "nicht_erreichbar": t(
                     "Panoptes ist nicht erreichbar. Gleiches WLAN oder Tailscale? Auto wach?",
                     "Panoptes is not reachable. Same Wi-Fi or Tailscale? Is the car awake?",

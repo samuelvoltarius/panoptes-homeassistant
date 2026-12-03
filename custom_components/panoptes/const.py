@@ -9,6 +9,7 @@ DOMAIN: Final = "panoptes"
 HERSTELLER: Final = "Panoptes"
 
 CONF_URL: Final = "url"
+CONF_CODE: Final = "code"  # Code oder Link aus Panoptes „Alles verbinden“ (nur im Formular)
 CONF_TOKEN: Final = "token"
 CONF_KOPPLUNG_ID: Final = "kopplung_id"
 CONF_AUTO_ID: Final = "auto_id"

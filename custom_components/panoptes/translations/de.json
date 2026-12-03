@@ -7,14 +7,19 @@
         "description": "Wie soll dein Auto mit Home Assistant reden?",
         "menu_options": {
           "internet": "Über das Internet (empfohlen) – geht auch unterwegs im Mobilfunk, 3 Tipps",
-          "direkt": "Direkt – gleiches WLAN oder Tailscale, live in beide Richtungen"
+          "direkt": "Direkt – gleiches WLAN oder Tailscale, live in beide Richtungen",
+          "code": "Mit Code oder Link aus Panoptes („Alles verbinden“)"
         }
       },
       "direkt": {
         "title": "Direkt verbinden",
         "description": "Adresse von Panoptes eingeben (sie steht neben dem Knopf „Mit Home Assistant verbinden“), z. B. `100.64.0.10` oder `http://192.168.0.50:8180`. Danach erlaubst du die Verbindung mit einem Tipp in Telegram oder in Panoptes – kein Code zum Abtippen.",
         "data": {
-          "url": "Panoptes-Adresse"
+          "url": "Panoptes-Adresse",
+          "code": "Code oder Link aus Panoptes „Alles verbinden“ (optional)"
+        },
+        "data_description": {
+          "code": "Hast du in Panoptes „Alles verbinden“ benutzt, füge hier den Link oder den Code für Home Assistant ein. Dann ist keine Prüfzahl mehr nötig, und mit dem Link auch keine Adresse."
         }
       },
       "nur_lokal": {
@@ -47,7 +52,9 @@
       "zu_viele_anfragen": "Zu viele offene Anfragen. Bitte 2 Minuten warten.",
       "panoptes_zu_alt": "Diese Panoptes-Version kennt die Home-Assistant-Schnittstelle noch nicht. Bitte Panoptes aktualisieren.",
       "anderes_auto": "Unter dieser Adresse antwortet ein anderes Auto oder kein Panoptes.",
-      "unbekannt": "Unerwarteter Fehler."
+      "unbekannt": "Unerwarteter Fehler.",
+      "code_ungueltig": "Code oder Link ungültig oder abgelaufen. In Panoptes noch einmal „Alles verbinden“.",
+      "falsche_art": "Das ist der Code eines anderen Geräts. Bitte den Code für Home Assistant nehmen."
     },
     "abort": {
       "already_configured": "Dieses Auto ist schon eingerichtet.",

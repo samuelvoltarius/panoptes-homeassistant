@@ -156,6 +156,7 @@ class FakePanoptes:
         self.werte: dict[str, Any] = {"planner.band": {"wert": True, "gesetzt": True}, "planner.reserve": {"wert": 10, "gesetzt": True}}
         self.etag = 1
         self.anfrage_status = "erlaubt"  # was beim Abholen kommt (nach 1× wartet)
+        self.codes: dict[str, str] = {}  # „Alles verbinden“: Code → Art
         self.abgefragt = 0
         self.gueltige_tokens = {TOKEN}
         self.mit_sse = True
@@ -190,6 +191,7 @@ class FakePanoptes:
         app = web.Application(middlewares=[self.protokoll])
         r = app.router
         r.add_post("/auth/kopplung/anfrage", self.anfrage)
+        r.add_post("/auth/kopplung", self.code_einloesen)
         r.add_get("/auth/kopplung/anfrage/{id}", self.abholen)
         r.add_post("/api/sitzung/abmelden", self.selbst_widerrufen)
         r.add_post("/api/sitzung/erneuern", self.erneuern)
@@ -210,6 +212,16 @@ class FakePanoptes:
         if len(str(body.get("pruefzahl", ""))) != 4 or not str(body["pruefzahl"]).isdigit():
             return web.json_response({"ok": False, "grund": "pruefzahl"}, status=400)
         return web.json_response({"ok": True, "id": "0" * 32, "gueltigBis": 0, "abfrageAlleMs": 2000})
+
+    async def code_einloesen(self, request: web.Request) -> web.Response:
+        """Panoptes 0.1.43.28 „Alles verbinden“: Code je Art, jeder einmal."""
+        body = await request.json()
+        art = self.codes.pop(str(body.get("code", "")).replace("-", "").upper(), None)
+        if art is None:
+            return web.json_response({"success": False, "error": "Ungültiger Code"})
+        token = TOKEN if art == "homeassistant" else "jwt-handy"
+        self.gueltige_tokens.add(token)
+        return web.json_response({"success": True, "jwt": token, "kopplungId": "k-2", "art": art, "expiresIn": 2592000})
 
     async def abholen(self, request: web.Request) -> web.Response:
         self.abgefragt += 1

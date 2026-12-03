@@ -7,14 +7,19 @@
         "description": "How should your car talk to Home Assistant?",
         "menu_options": {
           "internet": "Over the internet (recommended) – works on mobile data too, 3 taps",
-          "direkt": "Direct – same Wi-Fi or Tailscale, live in both directions"
+          "direkt": "Direct – same Wi-Fi or Tailscale, live in both directions",
+          "code": "With code or link from Panoptes (“Connect everything”)"
         }
       },
       "direkt": {
         "title": "Connect directly",
         "description": "Enter the Panoptes address (shown next to the “Connect to Home Assistant” button), e.g. `100.64.0.10` or `http://192.168.0.50:8180`. You then allow the connection with one tap in Telegram or in Panoptes – no code to type.",
         "data": {
-          "url": "Panoptes address"
+          "url": "Panoptes address",
+          "code": "Code or link from Panoptes “Connect everything” (optional)"
+        },
+        "data_description": {
+          "code": "If you used “Connect everything” in Panoptes, paste the link or the Home Assistant code here. No check number is needed then, and with the link no address either."
         }
       },
       "nur_lokal": {
@@ -47,7 +52,9 @@
       "zu_viele_anfragen": "Too many open requests. Please wait 2 minutes.",
       "panoptes_zu_alt": "This Panoptes version does not support the Home Assistant interface yet. Please update Panoptes.",
       "anderes_auto": "A different car (or no Panoptes) answers at this address.",
-      "unbekannt": "Unexpected error."
+      "unbekannt": "Unexpected error.",
+      "code_ungueltig": "Code or link invalid or expired. Use “Connect everything” in Panoptes again.",
+      "falsche_art": "This is the code of another device. Please use the Home Assistant code."
     },
     "abort": {
       "already_configured": "This car is already set up.",
