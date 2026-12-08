@@ -29,11 +29,11 @@ async def test_entitaeten(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) 
     await einrichten(hass, eintrag)
     assert eintrag.state is ConfigEntryState.LOADED
 
-    assert hass.states.get("sensor.dolphin_surf_ladestand").state == "81.0"
-    assert hass.states.get("sensor.dolphin_surf_reichweite").state == "260"
-    assert hass.states.get("sensor.dolphin_surf_12_v_batterie").state == "13.1"
-    assert hass.states.get("binary_sensor.dolphin_surf_ladt").state == "off"
-    assert hass.states.get("binary_sensor.dolphin_surf_geparkt").state == "on"
+    assert hass.states.get("sensor.dolphin_surf_state_of_charge").state == "81.0"
+    assert hass.states.get("sensor.dolphin_surf_range").state == "260"
+    assert hass.states.get("sensor.dolphin_surf_starter_battery_12_v").state == "13.1"
+    assert hass.states.get("binary_sensor.dolphin_surf_charging").state == "off"
+    assert hass.states.get("binary_sensor.dolphin_surf_parked").state == "on"
     assert hass.states.get("sensor.dolphin_surf_guardian").state == "scharf"
     assert hass.states.get("sensor.dolphin_surf_health").state == "ok"
     assert hass.states.get("sensor.dolphin_surf_will_it_make_it").state == "reicht"
@@ -61,7 +61,7 @@ async def test_einstellungen_nur_erlaubte(hass: HomeAssistant, panoptes: FakePan
     assert f"{basis}_e_deterrent.horn" not in ids
     assert f"{basis}_e_surveillance.triggerMode" not in ids
 
-    auswahl = hass.states.get("select.dolphin_surf_empfindlichkeit")
+    auswahl = hass.states.get("select.dolphin_surf_wachter_empfindlichkeit")
     assert auswahl.attributes["options"] == ["Niedrig", "Normal"]  # „Hoch“ ist gesperrt
     assert auswahl.state == "Normal"
     await hass.config_entries.async_unload(eintrag.entry_id)
@@ -70,20 +70,20 @@ async def test_einstellungen_nur_erlaubte(hass: HomeAssistant, panoptes: FakePan
 async def test_einstellung_schreiben(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:
     await einrichten(hass, eintrag)
     await hass.services.async_call(
-        "number", "set_value", {"entity_id": "number.dolphin_surf_reserve", "value": 20}, blocking=True
+        "number", "set_value", {"entity_id": "number.dolphin_surf_system_reserve", "value": 20}, blocking=True
     )
     assert panoptes.werte["planner.reserve"]["wert"] == 20
     put = [a for a in panoptes.aufrufe if a[0] == "PUT"]
     assert put[-1][2] == {"etag": "w-1", "werte": {"planner.reserve": 20}}
-    assert hass.states.get("number.dolphin_surf_reserve").state == "20.0"
+    assert hass.states.get("number.dolphin_surf_system_reserve").state == "20.0"
 
     await hass.services.async_call(
-        "switch", "turn_off", {"entity_id": "switch.dolphin_surf_f1_band"}, blocking=True
+        "switch", "turn_off", {"entity_id": "switch.dolphin_surf_system_f1_band"}, blocking=True
     )
     assert panoptes.werte["planner.band"]["wert"] is False
 
     await hass.services.async_call(
-        "select", "select_option", {"entity_id": "select.dolphin_surf_empfindlichkeit", "option": "Niedrig"}, blocking=True
+        "select", "select_option", {"entity_id": "select.dolphin_surf_wachter_empfindlichkeit", "option": "Niedrig"}, blocking=True
     )
     assert panoptes.werte["surveillance.sensitivity"]["wert"] == "niedrig"
     await hass.config_entries.async_unload(eintrag.entry_id)
@@ -95,7 +95,7 @@ async def test_einstellung_veralteter_etag_wird_wiederholt(
     await einrichten(hass, eintrag)
     panoptes.etag = 7  # jemand anderes hat inzwischen gespeichert
     await hass.services.async_call(
-        "number", "set_value", {"entity_id": "number.dolphin_surf_behalten", "value": 48}, blocking=True
+        "number", "set_value", {"entity_id": "number.dolphin_surf_wachter_behalten", "value": 48}, blocking=True
     )
     assert panoptes.werte["surveillance.retentionHours"]["wert"] == 48
     await hass.config_entries.async_unload(eintrag.entry_id)
@@ -107,7 +107,7 @@ async def test_einstellung_vom_server_abgelehnt(hass: HomeAssistant, panoptes: F
     panoptes.schema["gruppen"][0]["felder"][1]["nurLesendExtern"] = True
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(
-            "number", "set_value", {"entity_id": "number.dolphin_surf_reserve", "value": 30}, blocking=True
+            "number", "set_value", {"entity_id": "number.dolphin_surf_system_reserve", "value": 30}, blocking=True
         )
     assert panoptes.werte["planner.reserve"]["wert"] == 10
     await hass.config_entries.async_unload(eintrag.entry_id)
@@ -167,10 +167,10 @@ async def test_push(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> Non
     await einrichten(hass, eintrag)
     await _warte(lambda: panoptes.sse_offen == 1)
     panoptes.sende("zustand", {"telemetrie": {"soc": 79.5}, "position": {"lat": 1, "lon": 2}})
-    await _warte(lambda: hass.states.get("sensor.dolphin_surf_ladestand").state == "79.5")
+    await _warte(lambda: hass.states.get("sensor.dolphin_surf_state_of_charge").state == "79.5")
     await _warte(lambda: hass.states.get("binary_sensor.dolphin_surf_live_connection").state == "on")
     # Übrige Telemetrie bleibt erhalten; Position ohne Option verworfen.
-    assert hass.states.get("sensor.dolphin_surf_reichweite").state == "260"
+    assert hass.states.get("sensor.dolphin_surf_range").state == "260"
     assert eintrag.runtime_data.data.zustand.get("position") is None
 
     ankuenfte = []
@@ -196,7 +196,7 @@ async def test_zeitstempel_als_text(hass: HomeAssistant, panoptes: FakePanoptes,
     panoptes.zustand["telemetrie"]["lock_changed_at"] = "2026-10-30T17:00:27+01:00"
     panoptes.zustand["telemetrie"]["kaputt_at"] = "keine Zeit"
     await einrichten(hass, eintrag)
-    assert hass.states.get("sensor.dolphin_surf_zeit").state == "2026-10-30T16:00:27+00:00"
+    assert hass.states.get("sensor.dolphin_surf_lock_last_changed").state == "2026-10-30T16:00:27+00:00"
     assert hass.states.get("sensor.dolphin_surf_kaputt").state == "unknown"
     await hass.config_entries.async_unload(eintrag.entry_id)
 
@@ -225,7 +225,7 @@ async def test_sse_loescht_die_position_nicht(hass: HomeAssistant, panoptes: Fak
     await _warte(lambda: panoptes.sse_offen == 1)
     assert eintrag.runtime_data.data.zustand["position"]["lat"] == 48.2
     panoptes.sende("zustand", {"telemetrie": {"soc": 78.5}, "position": None})
-    await _warte(lambda: hass.states.get("sensor.dolphin_surf_ladestand").state == "78.5")
+    await _warte(lambda: hass.states.get("sensor.dolphin_surf_state_of_charge").state == "78.5")
     assert eintrag.runtime_data.data.zustand["position"]["lat"] == 48.2
     await hass.config_entries.async_unload(eintrag.entry_id)
 
@@ -248,7 +248,7 @@ async def test_position_mit_option(hass: HomeAssistant, panoptes: FakePanoptes, 
     assert zustand.attributes["latitude"] == 48.2
     assert any(a[1] == "/api/ha/v1/zustand" for a in panoptes.aufrufe)
     # Einstellungen aus → keine Einstellungs-Entitäten, kein Abruf.
-    assert hass.states.get("number.dolphin_surf_reserve") is None
+    assert hass.states.get("number.dolphin_surf_system_reserve") is None
     assert not any(a[1] == "/api/einstellungen" for a in panoptes.aufrufe)
     await hass.config_entries.async_unload(eintrag.entry_id)
 

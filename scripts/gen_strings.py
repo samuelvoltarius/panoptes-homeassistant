@@ -203,7 +203,7 @@ def build(sprache: str) -> dict:
                         "reicht": t("Reicht", "Enough"),
                         "knapp": t("Knapp", "Tight"),
                         "reicht_nicht": t("Reicht nicht", "Not enough"),
-                        "keine_route": t("Keine Route", "No route"),
+                        "keine_route": t("Kein Navi-Ziel", "No navigation destination"),
                         "unbekannt": t("Unbekannt", "Unknown"),
                     },
                 },

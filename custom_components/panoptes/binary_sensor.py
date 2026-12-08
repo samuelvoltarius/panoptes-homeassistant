@@ -11,6 +11,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import PanoptesConfigEntry, PanoptesCoordinator
 from .entity import PanoptesEntity
+from .namen import uebersetzungs_schluessel
 
 
 def _klasse(text: Any) -> BinarySensorDeviceClass | None:
@@ -50,7 +51,12 @@ class TelemetrieBinaer(PanoptesEntity, BinarySensorEntity):
     def __init__(self, coordinator: PanoptesCoordinator, feld: dict[str, Any]) -> None:
         self._key = str(feld["key"])
         super().__init__(coordinator, f"t_{self._key}")
-        self._attr_name = str(feld.get("titel") or self._key)
+        # U-15: bekannte Werte deutsch/englisch über die Übersetzung, sonst der Titel aus Panoptes
+        schluessel = uebersetzungs_schluessel(self._key)
+        if schluessel:
+            self._attr_translation_key = schluessel
+        else:
+            self._attr_name = str(feld.get("titel") or self._key)
         self._attr_device_class = _klasse(feld.get("deviceClass"))
         self._attr_icon = feld.get("icon") or None
         self._attr_entity_registry_enabled_default = not feld.get("erweitert", False)

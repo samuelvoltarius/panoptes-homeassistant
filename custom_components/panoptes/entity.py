@@ -69,4 +69,10 @@ def wert_von(werte: dict[str, Any], feld: dict[str, Any]) -> Any:
 
 
 def einstellungs_name(gruppe: dict[str, Any], feld: dict[str, Any]) -> str:
-    return str(feld.get("titel") or feld["key"])
+    """Name mit Bereich davor (U-15): „Camping: Höchstdauer“ statt nur „Höchstdauer“."""
+    name = str(feld.get("titel") or feld["key"])
+    # Gruppe (kurz: „Camping“, „Wächter“, „Laden“), nicht der Abschnitt (teils ganze Sätze wie „Wächter stoppt, wenn …“)
+    bereich = str(gruppe.get("titel") or "").strip()
+    if bereich and bereich.lower() not in name.lower():
+        return f"{bereich}: {name}"
+    return name

@@ -14,6 +14,7 @@ import logging
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
@@ -86,6 +87,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: PanoptesConfigEntry) -> 
 
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATTFORMEN)
+    geraete_version_nachziehen(hass, entry, coordinator)
+    entry.async_on_unload(
+        coordinator.async_add_listener(lambda: geraete_version_nachziehen(hass, entry, coordinator))
+    )
     # Doppelte Entitäten vermeiden: Solange HA verbunden ist, meldet Panoptes nicht zusätzlich per MQTT-Discovery.
     entry.async_create_background_task(
         hass, coordinator.mqtt_discovery_abschalten(True), f"{DOMAIN}_mqtt_{entry.entry_id}"
@@ -100,6 +105,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: PanoptesConfigEntry) -> 
 
     entry.async_on_unload(entry.add_update_listener(bei_aenderung))
     return True
+
+
+@callback
+def geraete_version_nachziehen(hass: HomeAssistant, entry: PanoptesConfigEntry, coordinator: PanoptesBasis) -> None:
+    """Geräte-Info zeigt die laufende Panoptes-Version (U-15: stand auf 0.1.43.34, Sensor schon auf 0.1.43.36).
+
+    Die DeviceInfo der Entitäten gilt nur beim ersten Anlegen; nach einem Panoptes-Update ohne Neustart
+    von Home Assistant blieb die alte Version stehen.
+    """
+    daten = coordinator.data
+    version = (daten.geraet or {}).get("appVersion") if daten else None
+    if not version:
+        return
+    registry = dr.async_get(hass)
+    kennung = (DOMAIN, entry.unique_id or entry.entry_id)
+    for geraet in dr.async_entries_for_config_entry(registry, entry.entry_id):
+        if kennung in geraet.identifiers and geraet.sw_version != str(version):
+            registry.async_update_device(geraet.id, sw_version=str(version))
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: PanoptesConfigEntry) -> bool:

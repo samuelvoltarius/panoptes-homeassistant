@@ -170,7 +170,7 @@ async def test_block_null_heisst_unbekannt(hass: HomeAssistant, panoptes: FakePa
     # Fehler beim Abruf: Zustand läuft weiter, letzter Stand von /daten bleibt
     panoptes.daten_status = 500
     await _neu_lesen(hass, eintrag)
-    assert hass.states.get("sensor.dolphin_surf_ladestand").state == "81.0"
+    assert hass.states.get("sensor.dolphin_surf_state_of_charge").state == "81.0"
     assert float(_zustand(hass, "d_ersparnis_monat").state) == 42.3
     await hass.config_entries.async_unload(eintrag.entry_id)
 
@@ -178,7 +178,7 @@ async def test_block_null_heisst_unbekannt(hass: HomeAssistant, panoptes: FakePa
 async def test_panoptes_vor_014321(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:
     panoptes.daten = None  # 404
     await einrichten(hass, eintrag)
-    assert hass.states.get("sensor.dolphin_surf_ladestand").state == "81.0"
+    assert hass.states.get("sensor.dolphin_surf_state_of_charge").state == "81.0"
     assert _id(hass, "sensor", "d_ladekosten_monat") is None
     abrufe = sum(1 for a in panoptes.aufrufe if a[1] == "/api/ha/v1/daten")
     await eintrag.runtime_data.async_refresh()
@@ -207,25 +207,25 @@ async def test_gang_kilometer_verbrauch(hass: HomeAssistant, panoptes: FakePanop
     panoptes.zustand["telemetrie"].update({"gear": "D", "odometer": 12345.6, FELD_VERBRAUCH_50KM: 309.6})
     await einrichten(hass, eintrag)
 
-    gang = hass.states.get("sensor.dolphin_surf_gang")
+    gang = hass.states.get("sensor.dolphin_surf_gear")
     assert gang.state == "D"
     assert gang.attributes["device_class"] == SensorDeviceClass.ENUM
     assert gang.attributes["options"] == ["P", "R", "N", "D"]
-    km = hass.states.get("sensor.dolphin_surf_kilometerstand")
+    km = hass.states.get("sensor.dolphin_surf_odometer")
     assert km.state == "12345.6"
     assert km.attributes["state_class"] == SensorStateClass.TOTAL_INCREASING
-    assert hass.states.get("sensor.dolphin_surf_verbrauch_50_km").state == STATE_UNKNOWN
+    assert hass.states.get("sensor.dolphin_surf_consumption_last_50_km").state == STATE_UNKNOWN
 
     panoptes.zustand["telemetrie"].update({"gear": "UNKNOWN", FELD_VERBRAUCH_50KM: 15.2})
     await eintrag.runtime_data.async_refresh()
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.dolphin_surf_gang").state == STATE_UNKNOWN
-    assert hass.states.get("sensor.dolphin_surf_verbrauch_50_km").state == "15.2"
+    assert hass.states.get("sensor.dolphin_surf_gear").state == STATE_UNKNOWN
+    assert hass.states.get("sensor.dolphin_surf_consumption_last_50_km").state == "15.2"
 
     panoptes.zustand["telemetrie"]["gear"] = None
     await eintrag.runtime_data.async_refresh()
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.dolphin_surf_gang").state == STATE_UNKNOWN
+    assert hass.states.get("sensor.dolphin_surf_gear").state == STATE_UNKNOWN
     await hass.config_entries.async_unload(eintrag.entry_id)
 
 
@@ -308,4 +308,60 @@ async def test_reichweite_platzhalter_behaelt_letzten_wert(hass: HomeAssistant, 
     c.zustand_einarbeiten({"telemetrie": {"ev_range_km": 148}})
     await hass.async_block_till_done()
     assert hass.states.get(entity_id).state == "148"
+    await hass.config_entries.async_unload(eintrag.entry_id)
+
+
+async def test_u15_namen_deutsch_und_rundung(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:
+    """Rundgang 08.12. (U-15): englische Titel aus Panoptes → eigene Namen; Kommazahl-Reste gerundet."""
+    await hass.config.async_update(language="de")
+    panoptes.zustand["felder"] += [
+        {"key": "cell_v_delta", "titel": "Cell Voltage Delta", "typ": "sensor", "deviceClass": "voltage",
+         "stateClass": "measurement", "einheit": "V", "erweitert": False},
+        {"key": "trip_km", "titel": "Trip Distance", "typ": "sensor", "deviceClass": "distance", "einheit": "km"},
+        {"key": "door_open_lf", "titel": "Door Front Left", "typ": "binary", "deviceClass": "door"},
+        {"key": "neu_unbekannt", "titel": "Brand New Value", "typ": "sensor", "einheit": "x"},
+    ]
+    panoptes.zustand["telemetrie"].update(
+        {"cell_v_delta": 0.00499999999999989, "trip_km": 11.900001, "door_open_lf": False, "neu_unbekannt": 1.23456789}
+    )
+    await einrichten(hass, eintrag)
+    delta = hass.states.get(_id(hass, "sensor", "t_cell_v_delta"))
+    assert delta.state == "0.005"
+    assert delta.attributes["friendly_name"] == "Dolphin Surf Zellspannung Spreizung"
+    strecke = hass.states.get(_id(hass, "sensor", "t_trip_km"))
+    assert strecke.state == "11.9"
+    assert strecke.attributes["friendly_name"] == "Dolphin Surf Fahrt: Strecke"
+    tuer = hass.states.get(_id(hass, "binary_sensor", "t_door_open_lf"))
+    assert tuer.attributes["friendly_name"] == "Dolphin Surf Tür vorne links"
+    assert hass.states.get(_id(hass, "sensor", "t_soc")).attributes["friendly_name"] == "Dolphin Surf Ladestand"
+    # Unbekannter Schlüssel: Titel aus Panoptes, Wert trotzdem ohne Rundungsrest
+    neu = hass.states.get(_id(hass, "sensor", "t_neu_unbekannt"))
+    assert neu.attributes["friendly_name"] == "Dolphin Surf Brand New Value"
+    assert neu.state == "1.235"
+    # Einstellungen mit Bereich davor
+    assert hass.states.get(_id(hass, "number", "e_planner.reserve")).attributes["friendly_name"] == "Dolphin Surf System: Reserve"
+    await hass.config_entries.async_unload(eintrag.entry_id)
+
+
+async def test_u15_geraete_version_zieht_nach(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:
+    """Nach einem Panoptes-Update zeigte die Geräte-Info die alte Version (0.1.43.34 statt .36)."""
+    from homeassistant.helpers import device_registry as dr
+
+    from custom_components.panoptes.const import DOMAIN
+
+    await einrichten(hass, eintrag)
+    registry = dr.async_get(hass)
+
+    def version() -> str | None:
+        return next(
+            g.sw_version
+            for g in dr.async_entries_for_config_entry(registry, eintrag.entry_id)
+            if (DOMAIN, eintrag.unique_id) in g.identifiers
+        )
+
+    assert version() == "0.1.7"
+    c = eintrag.runtime_data
+    c.zustand_einarbeiten({"geraet": {**c.data.zustand["geraet"], "appVersion": "0.1.43.36"}})
+    await hass.async_block_till_done()
+    assert version() == "0.1.43.36"
     await hass.config_entries.async_unload(eintrag.entry_id)

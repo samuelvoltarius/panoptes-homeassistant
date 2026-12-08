@@ -28,6 +28,7 @@ from .const import (
 from .coordinator import PanoptesConfigEntry, PanoptesCoordinator
 from .daten import DATEN_SENSOREN, DatenSensor
 from .entity import PanoptesEntity
+from .namen import anzeige_stellen, runde, uebersetzungs_schluessel
 
 # Ortsdaten nie als Sensor – Position gibt es nur als device_tracker mit doppelter Zustimmung.
 NIE_ALS_SENSOR = frozenset({"lat", "lon", "elevation", "heading", "vin"})
@@ -102,7 +103,12 @@ class TelemetrieSensor(PanoptesEntity, SensorEntity):
     def __init__(self, coordinator: PanoptesCoordinator, feld: dict[str, Any]) -> None:
         self._key = str(feld["key"])
         super().__init__(coordinator, f"t_{self._key}")
-        self._attr_name = str(feld.get("titel") or self._key)
+        # U-15: bekannte Werte deutsch/englisch über die Übersetzung, sonst der Titel aus Panoptes
+        schluessel = uebersetzungs_schluessel(self._key)
+        if schluessel:
+            self._attr_translation_key = schluessel
+        else:
+            self._attr_name = str(feld.get("titel") or self._key)
         self._attr_device_class = _klasse(feld.get("deviceClass"))
         self._attr_state_class = _zustandsklasse(feld.get("stateClass"))
         self._attr_native_unit_of_measurement = feld.get("einheit") or None
@@ -117,6 +123,9 @@ class TelemetrieSensor(PanoptesEntity, SensorEntity):
         elif self._key == "odometer":
             # Panoptes liefert den Kilometerstand nie kleiner (Höchstwert bleibt) → Gesamtzähler.
             self._attr_state_class = SensorStateClass.TOTAL_INCREASING
+        stellen = anzeige_stellen(self._key)
+        if stellen is not None and self._attr_native_unit_of_measurement:
+            self._attr_suggested_display_precision = stellen
 
     @property
     def available(self) -> bool:
@@ -124,6 +133,9 @@ class TelemetrieSensor(PanoptesEntity, SensorEntity):
 
     @property
     def native_value(self) -> Any:
+        return runde(self._key, self._wert())
+
+    def _wert(self) -> Any:
         wert = self.coordinator.data.telemetrie.get(self._key)
         if isinstance(wert, (dict, list)):
             return None

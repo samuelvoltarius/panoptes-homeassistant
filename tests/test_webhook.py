@@ -139,7 +139,7 @@ async def test_betrieb(hass: HomeAssistant, ha) -> None:
     # Beim Einrichten: MQTT-Discovery abschalten (doppelte Entitäten vermeiden).
     assert [a for a in daten["auftraege"] if a["key"] == "ha.mqttDiscoveryAus"][0]["wert"] is True
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.dolphin_surf_ladestand").state == "81.0"
+    assert hass.states.get("sensor.dolphin_surf_state_of_charge").state == "81.0"
     assert hass.states.get("binary_sensor.dolphin_surf_live_connection").state == "on"
     assert eintrag.runtime_data.data.zustand.get("position") is None  # Option aus
 
@@ -153,16 +153,16 @@ async def test_betrieb(hass: HomeAssistant, ha) -> None:
     assert daten["wuensche"] == {"schema": False, "werte": False, "regeln": False}
     assert daten["auftraege"] == []
     await hass.async_block_till_done()
-    assert hass.states.get("number.dolphin_surf_reserve").state == "10.0"
+    assert hass.states.get("number.dolphin_surf_system_reserve").state == "10.0"
     assert hass.states.get("button.dolphin_surf_rule_garage") is not None
     assert hass.states.get("button.dolphin_surf_rule_vorklimatisieren") is None
     assert hass.states.get("switch.dolphin_surf_tailscale") is None
 
     # HA → Panoptes: Einstellung + Wächter werden Aufträge.
-    await hass.services.async_call("number", "set_value", {"entity_id": "number.dolphin_surf_reserve", "value": 25}, blocking=True)
-    await hass.services.async_call("number", "set_value", {"entity_id": "number.dolphin_surf_reserve", "value": 30}, blocking=True)
+    await hass.services.async_call("number", "set_value", {"entity_id": "number.dolphin_surf_system_reserve", "value": 25}, blocking=True)
+    await hass.services.async_call("number", "set_value", {"entity_id": "number.dolphin_surf_system_reserve", "value": 30}, blocking=True)
     await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.dolphin_surf_guardian"}, blocking=True)
-    assert hass.states.get("number.dolphin_surf_reserve").state == "30.0"  # vorläufig angezeigt
+    assert hass.states.get("number.dolphin_surf_system_reserve").state == "30.0"  # vorläufig angezeigt
     assert hass.states.get("switch.dolphin_surf_guardian").state == "off"
 
     antwort = await _sende(ha, zugang, {"art": "zustand"})
@@ -184,7 +184,7 @@ async def test_betrieb(hass: HomeAssistant, ha) -> None:
     assert (await antwort.json())["auftraege"] == []
     await hass.async_block_till_done()
     assert abgelehnt[0]["grund"] == "max 50"
-    assert hass.states.get("number.dolphin_surf_reserve").state == "10.0"  # zurückgenommen
+    assert hass.states.get("number.dolphin_surf_system_reserve").state == "10.0"  # zurückgenommen
 
     # Ereignisse
     ankuenfte: list[dict] = []

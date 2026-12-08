@@ -126,7 +126,7 @@
           "reicht": "Enough",
           "knapp": "Tight",
           "reicht_nicht": "Not enough",
-          "keine_route": "No route",
+          "keine_route": "No navigation destination",
           "unbekannt": "Unknown"
         }
       },
@@ -183,11 +183,977 @@
       },
       "byd_cloud_woche_modell": {
         "name": "Weekly model average (BYD cloud)"
+      },
+      "t_soc": {
+        "name": "State of charge"
+      },
+      "t_power": {
+        "name": "Motor power"
+      },
+      "t_target_soc": {
+        "name": "Target state of charge"
+      },
+      "t_charge_limit_cloud": {
+        "name": "Charge limit (BYD cloud)"
+      },
+      "t_charge_end_cloud": {
+        "name": "Charge end (BYD cloud)"
+      },
+      "t_charge_power": {
+        "name": "Charge power"
+      },
+      "t_charge_power_estimated": {
+        "name": "Charge power (estimated)"
+      },
+      "t_charge_power_quality": {
+        "name": "Charge power quality"
+      },
+      "t_charge_power_source": {
+        "name": "Charge power source"
+      },
+      "t_speed": {
+        "name": "Speed"
+      },
+      "t_gear": {
+        "name": "Gear"
+      },
+      "t_odometer": {
+        "name": "Odometer"
+      },
+      "t_is_charging": {
+        "name": "Charging"
+      },
+      "t_is_dcfc": {
+        "name": "DC fast charging"
+      },
+      "t_is_parked": {
+        "name": "Parked"
+      },
+      "t_charging_pct": {
+        "name": "Charging progress"
+      },
+      "t_charging_eta_hours": {
+        "name": "Charging time left (hours)"
+      },
+      "t_charging_eta_minutes": {
+        "name": "Charging time left (minutes)"
+      },
+      "t_charging_capacity_kwh": {
+        "name": "Energy charged"
+      },
+      "t_charging_capacity_incomplete": {
+        "name": "Energy charged incomplete"
+      },
+      "t_charging_capacity_estimated": {
+        "name": "Energy charged estimated"
+      },
+      "t_charging_capacity_source": {
+        "name": "Energy charged source"
+      },
+      "t_charging_v2l": {
+        "name": "Power output (V2L)"
+      },
+      "t_charging_state": {
+        "name": "Charging state"
+      },
+      "t_charger_state": {
+        "name": "Charger state"
+      },
+      "t_charging_mode": {
+        "name": "Charging mode"
+      },
+      "t_charging_gun": {
+        "name": "Charging connector"
+      },
+      "t_charging_type": {
+        "name": "Charging type"
+      },
+      "t_wireless_charging_left": {
+        "name": "Wireless phone charger left"
+      },
+      "t_wireless_charging_right": {
+        "name": "Wireless phone charger right"
+      },
+      "t_wireless_charging_status": {
+        "name": "Wireless phone charger"
+      },
+      "t_ev_range_km": {
+        "name": "Range"
+      },
+      "t_fuel_range_km": {
+        "name": "Fuel range"
+      },
+      "t_bodywork_range_km": {
+        "name": "Range (body controller)"
+      },
+      "t_ev_mileage_km": {
+        "name": "Electric distance"
+      },
+      "t_fuel_pct": {
+        "name": "Fuel level"
+      },
+      "t_trip_km": {
+        "name": "Trip distance"
+      },
+      "t_trip_hours": {
+        "name": "Trip time"
+      },
+      "t_trip_kwh": {
+        "name": "Trip energy"
+      },
+      "t_consumption_50km": {
+        "name": "Consumption last 50 km"
+      },
+      "t_driving_time_hours": {
+        "name": "Driving time"
+      },
+      "t_total_elec_con": {
+        "name": "Total electricity"
+      },
+      "t_total_fuel_con": {
+        "name": "Total fuel"
+      },
+      "t_energy_mode": {
+        "name": "Energy mode"
+      },
+      "t_op_mode": {
+        "name": "Operation mode"
+      },
+      "t_consumption_avg": {
+        "name": "Consumption average"
+      },
+      "t_consumption_last_trip": {
+        "name": "Consumption last trip"
+      },
+      "t_ext_temp": {
+        "name": "Outside temperature"
+      },
+      "t_batt_temp": {
+        "name": "Battery temperature"
+      },
+      "t_cabin_temp": {
+        "name": "Cabin temperature"
+      },
+      "t_inside_temp": {
+        "name": "Inside temperature"
+      },
+      "t_coolant_temp": {
+        "name": "Coolant temperature"
+      },
+      "t_bodywork_batt_temp": {
+        "name": "Battery temperature (body controller)"
+      },
+      "t_cell_t_max": {
+        "name": "Cell temperature max"
+      },
+      "t_cell_t_min": {
+        "name": "Cell temperature min"
+      },
+      "t_cell_t_avg": {
+        "name": "Cell temperature average"
+      },
+      "t_cell_t_delta": {
+        "name": "Cell temperature spread"
+      },
+      "t_soh": {
+        "name": "Battery health (estimated)"
+      },
+      "t_soh_oem": {
+        "name": "Battery health (BYD)"
+      },
+      "t_capacity": {
+        "name": "Usable capacity"
+      },
+      "t_capacity_ah": {
+        "name": "Capacity (Ah)"
+      },
+      "t_hv_pack_v": {
+        "name": "Battery voltage"
+      },
+      "t_cell_v_max": {
+        "name": "Cell voltage max"
+      },
+      "t_cell_v_min": {
+        "name": "Cell voltage min"
+      },
+      "t_cell_v_delta": {
+        "name": "Cell voltage spread"
+      },
+      "t_soc_hev": {
+        "name": "Hybrid state of charge"
+      },
+      "t_volt_12v": {
+        "name": "Starter battery (12 V)"
+      },
+      "t_volt_12v_level": {
+        "name": "Starter battery level"
+      },
+      "t_batt_12v_level": {
+        "name": "Starter battery level (body controller)"
+      },
+      "t_motor_front_rpm": {
+        "name": "Front motor speed"
+      },
+      "t_motor_rear_rpm": {
+        "name": "Rear motor speed"
+      },
+      "t_motor_front_torque": {
+        "name": "Front motor torque"
+      },
+      "t_engine_rpm": {
+        "name": "Engine speed"
+      },
+      "t_accel_pct": {
+        "name": "Accelerator"
+      },
+      "t_brake_pct": {
+        "name": "Brake"
+      },
+      "t_steering_deg": {
+        "name": "Steering angle"
+      },
+      "t_slope_deg": {
+        "name": "Road slope"
+      },
+      "t_tyre_p_fl": {
+        "name": "Tyre pressure front left"
+      },
+      "t_tyre_p_fr": {
+        "name": "Tyre pressure front right"
+      },
+      "t_tyre_p_rl": {
+        "name": "Tyre pressure rear left"
+      },
+      "t_tyre_p_rr": {
+        "name": "Tyre pressure rear right"
+      },
+      "t_tyre_t_fl": {
+        "name": "Tyre temperature front left"
+      },
+      "t_tyre_t_fr": {
+        "name": "Tyre temperature front right"
+      },
+      "t_tyre_t_rl": {
+        "name": "Tyre temperature rear left"
+      },
+      "t_tyre_t_rr": {
+        "name": "Tyre temperature rear right"
+      },
+      "t_tyre_system_state": {
+        "name": "Tyre pressure monitoring"
+      },
+      "t_tyre_temp_state": {
+        "name": "Tyre temperature monitoring"
+      },
+      "t_light_low_beam": {
+        "name": "Low beam"
+      },
+      "t_light_high_beam": {
+        "name": "High beam"
+      },
+      "t_light_rear_fog": {
+        "name": "Rear fog light"
+      },
+      "t_light_front_fog": {
+        "name": "Front fog lights"
+      },
+      "t_light_hazard": {
+        "name": "Hazard lights"
+      },
+      "t_light_drl": {
+        "name": "Daytime running lights"
+      },
+      "t_ambient_colour": {
+        "name": "Ambient light colour"
+      },
+      "t_ambient_enabled": {
+        "name": "Ambient light"
+      },
+      "t_light_left_turn": {
+        "name": "Left turn signal"
+      },
+      "t_light_right_turn": {
+        "name": "Right turn signal"
+      },
+      "t_ac_on": {
+        "name": "Air conditioning"
+      },
+      "t_ac_cycle": {
+        "name": "Air conditioning recirculation"
+      },
+      "t_ac_wind": {
+        "name": "Air conditioning air distribution"
+      },
+      "t_ac_fan": {
+        "name": "Air conditioning fan level"
+      },
+      "t_temp_unit": {
+        "name": "Temperature unit"
+      },
+      "t_climate_on": {
+        "name": "Climate running"
+      },
+      "t_climate_setpoint": {
+        "name": "Climate level driver (17–33)"
+      },
+      "t_climate_setpoint_passenger": {
+        "name": "Climate level passenger (17–33)"
+      },
+      "t_climate_setpoint_stufe": {
+        "name": "Climate level driver"
+      },
+      "t_climate_setpoint_stufe_passenger": {
+        "name": "Climate level passenger"
+      },
+      "t_wiper_state": {
+        "name": "Wipers"
+      },
+      "t_sunroof_state": {
+        "name": "Sunroof"
+      },
+      "t_sunroof_pos": {
+        "name": "Sunroof position"
+      },
+      "t_sunshade_pct": {
+        "name": "Sunshade"
+      },
+      "t_drift_mode": {
+        "name": "Drift mode"
+      },
+      "t_unlocked": {
+        "name": "Lock"
+      },
+      "t_unlocked_lf": {
+        "name": "Lock front left"
+      },
+      "t_unlocked_rf": {
+        "name": "Lock front right"
+      },
+      "t_unlocked_lr": {
+        "name": "Lock rear left"
+      },
+      "t_unlocked_rr": {
+        "name": "Lock rear right"
+      },
+      "t_door_open_lf": {
+        "name": "Door front left"
+      },
+      "t_door_open_rf": {
+        "name": "Door front right"
+      },
+      "t_door_open_lr": {
+        "name": "Door rear left"
+      },
+      "t_door_open_rr": {
+        "name": "Door rear right"
+      },
+      "t_trunk_open": {
+        "name": "Trunk"
+      },
+      "t_hood_open": {
+        "name": "Hood"
+      },
+      "t_window_open_lf": {
+        "name": "Window front left"
+      },
+      "t_window_open_rf": {
+        "name": "Window front right"
+      },
+      "t_window_open_lr": {
+        "name": "Window rear left"
+      },
+      "t_window_open_rr": {
+        "name": "Window rear right"
+      },
+      "t_plugged": {
+        "name": "Plugged in"
+      },
+      "t_lock_changed_at": {
+        "name": "Lock last changed"
+      },
+      "t_plugged_changed_at": {
+        "name": "Plug last changed"
+      },
+      "t_engine_coolant_level": {
+        "name": "Engine coolant level"
+      },
+      "t_oil_level": {
+        "name": "Oil level"
+      },
+      "t_engine_code": {
+        "name": "Engine code"
+      },
+      "t_speed_limit_warning": {
+        "name": "Speed limit warning"
+      },
+      "t_child_presence_detection": {
+        "name": "Child presence detection"
+      },
+      "t_emergency_alarm": {
+        "name": "Emergency alarm"
+      },
+      "t_power_level": {
+        "name": "Ignition state"
+      },
+      "t_mcu_status": {
+        "name": "Control unit status"
+      },
+      "t_pm25_inside": {
+        "name": "Fine dust inside (PM2.5)"
+      },
+      "t_pm25_outside": {
+        "name": "Fine dust outside (PM2.5)"
+      },
+      "t_key_battery": {
+        "name": "Key battery"
+      },
+      "t_key_start_state": {
+        "name": "Key start state"
+      },
+      "t_key_missing": {
+        "name": "Key missing"
+      },
+      "t_key_bt_low_power": {
+        "name": "Key Bluetooth low power"
+      },
+      "t_key_power_low": {
+        "name": "Key battery low"
+      },
+      "t_key_detection_reminder": {
+        "name": "Key detection"
+      },
+      "t_smart_key_warn": {
+        "name": "Smart key warning"
+      },
+      "t_camping_aktiv": {
+        "name": "Camping"
+      },
+      "t_camping_phase": {
+        "name": "Camping phase"
+      },
+      "t_camping_naechster_zyklus": {
+        "name": "Camping next heating"
+      },
+      "t_camping_reicht_bis": {
+        "name": "Camping heating lasts until"
+      },
+      "t_camping_verbrauch": {
+        "name": "Camping consumption"
+      },
+      "t_camping_intervall": {
+        "name": "Camping heating interval"
+      },
+      "t_camping_dauer": {
+        "name": "Camping heating duration"
+      },
+      "t_ladeplan_phase": {
+        "name": "Charge plan status"
+      },
+      "t_ladeplan_laedt": {
+        "name": "Charge plan charging"
+      },
+      "t_ladeplan_naechster_start": {
+        "name": "Charge plan next start"
+      },
+      "t_ladeplan_fertig": {
+        "name": "Charge plan finished at"
+      },
+      "t_ladeplan_kwh": {
+        "name": "Charge plan energy"
+      },
+      "t_ladeplan_kosten": {
+        "name": "Charge plan cost (estimate)"
+      },
+      "t_ladeplan_ersparnis": {
+        "name": "Charge plan savings (estimate)"
       }
     },
     "binary_sensor": {
       "push": {
         "name": "Live connection"
+      },
+      "t_soc": {
+        "name": "State of charge"
+      },
+      "t_power": {
+        "name": "Motor power"
+      },
+      "t_target_soc": {
+        "name": "Target state of charge"
+      },
+      "t_charge_limit_cloud": {
+        "name": "Charge limit (BYD cloud)"
+      },
+      "t_charge_end_cloud": {
+        "name": "Charge end (BYD cloud)"
+      },
+      "t_charge_power": {
+        "name": "Charge power"
+      },
+      "t_charge_power_estimated": {
+        "name": "Charge power (estimated)"
+      },
+      "t_charge_power_quality": {
+        "name": "Charge power quality"
+      },
+      "t_charge_power_source": {
+        "name": "Charge power source"
+      },
+      "t_speed": {
+        "name": "Speed"
+      },
+      "t_gear": {
+        "name": "Gear"
+      },
+      "t_odometer": {
+        "name": "Odometer"
+      },
+      "t_is_charging": {
+        "name": "Charging"
+      },
+      "t_is_dcfc": {
+        "name": "DC fast charging"
+      },
+      "t_is_parked": {
+        "name": "Parked"
+      },
+      "t_charging_pct": {
+        "name": "Charging progress"
+      },
+      "t_charging_eta_hours": {
+        "name": "Charging time left (hours)"
+      },
+      "t_charging_eta_minutes": {
+        "name": "Charging time left (minutes)"
+      },
+      "t_charging_capacity_kwh": {
+        "name": "Energy charged"
+      },
+      "t_charging_capacity_incomplete": {
+        "name": "Energy charged incomplete"
+      },
+      "t_charging_capacity_estimated": {
+        "name": "Energy charged estimated"
+      },
+      "t_charging_capacity_source": {
+        "name": "Energy charged source"
+      },
+      "t_charging_v2l": {
+        "name": "Power output (V2L)"
+      },
+      "t_charging_state": {
+        "name": "Charging state"
+      },
+      "t_charger_state": {
+        "name": "Charger state"
+      },
+      "t_charging_mode": {
+        "name": "Charging mode"
+      },
+      "t_charging_gun": {
+        "name": "Charging connector"
+      },
+      "t_charging_type": {
+        "name": "Charging type"
+      },
+      "t_wireless_charging_left": {
+        "name": "Wireless phone charger left"
+      },
+      "t_wireless_charging_right": {
+        "name": "Wireless phone charger right"
+      },
+      "t_wireless_charging_status": {
+        "name": "Wireless phone charger"
+      },
+      "t_ev_range_km": {
+        "name": "Range"
+      },
+      "t_fuel_range_km": {
+        "name": "Fuel range"
+      },
+      "t_bodywork_range_km": {
+        "name": "Range (body controller)"
+      },
+      "t_ev_mileage_km": {
+        "name": "Electric distance"
+      },
+      "t_fuel_pct": {
+        "name": "Fuel level"
+      },
+      "t_trip_km": {
+        "name": "Trip distance"
+      },
+      "t_trip_hours": {
+        "name": "Trip time"
+      },
+      "t_trip_kwh": {
+        "name": "Trip energy"
+      },
+      "t_consumption_50km": {
+        "name": "Consumption last 50 km"
+      },
+      "t_driving_time_hours": {
+        "name": "Driving time"
+      },
+      "t_total_elec_con": {
+        "name": "Total electricity"
+      },
+      "t_total_fuel_con": {
+        "name": "Total fuel"
+      },
+      "t_energy_mode": {
+        "name": "Energy mode"
+      },
+      "t_op_mode": {
+        "name": "Operation mode"
+      },
+      "t_consumption_avg": {
+        "name": "Consumption average"
+      },
+      "t_consumption_last_trip": {
+        "name": "Consumption last trip"
+      },
+      "t_ext_temp": {
+        "name": "Outside temperature"
+      },
+      "t_batt_temp": {
+        "name": "Battery temperature"
+      },
+      "t_cabin_temp": {
+        "name": "Cabin temperature"
+      },
+      "t_inside_temp": {
+        "name": "Inside temperature"
+      },
+      "t_coolant_temp": {
+        "name": "Coolant temperature"
+      },
+      "t_bodywork_batt_temp": {
+        "name": "Battery temperature (body controller)"
+      },
+      "t_cell_t_max": {
+        "name": "Cell temperature max"
+      },
+      "t_cell_t_min": {
+        "name": "Cell temperature min"
+      },
+      "t_cell_t_avg": {
+        "name": "Cell temperature average"
+      },
+      "t_cell_t_delta": {
+        "name": "Cell temperature spread"
+      },
+      "t_soh": {
+        "name": "Battery health (estimated)"
+      },
+      "t_soh_oem": {
+        "name": "Battery health (BYD)"
+      },
+      "t_capacity": {
+        "name": "Usable capacity"
+      },
+      "t_capacity_ah": {
+        "name": "Capacity (Ah)"
+      },
+      "t_hv_pack_v": {
+        "name": "Battery voltage"
+      },
+      "t_cell_v_max": {
+        "name": "Cell voltage max"
+      },
+      "t_cell_v_min": {
+        "name": "Cell voltage min"
+      },
+      "t_cell_v_delta": {
+        "name": "Cell voltage spread"
+      },
+      "t_soc_hev": {
+        "name": "Hybrid state of charge"
+      },
+      "t_volt_12v": {
+        "name": "Starter battery (12 V)"
+      },
+      "t_volt_12v_level": {
+        "name": "Starter battery level"
+      },
+      "t_batt_12v_level": {
+        "name": "Starter battery level (body controller)"
+      },
+      "t_motor_front_rpm": {
+        "name": "Front motor speed"
+      },
+      "t_motor_rear_rpm": {
+        "name": "Rear motor speed"
+      },
+      "t_motor_front_torque": {
+        "name": "Front motor torque"
+      },
+      "t_engine_rpm": {
+        "name": "Engine speed"
+      },
+      "t_accel_pct": {
+        "name": "Accelerator"
+      },
+      "t_brake_pct": {
+        "name": "Brake"
+      },
+      "t_steering_deg": {
+        "name": "Steering angle"
+      },
+      "t_slope_deg": {
+        "name": "Road slope"
+      },
+      "t_tyre_p_fl": {
+        "name": "Tyre pressure front left"
+      },
+      "t_tyre_p_fr": {
+        "name": "Tyre pressure front right"
+      },
+      "t_tyre_p_rl": {
+        "name": "Tyre pressure rear left"
+      },
+      "t_tyre_p_rr": {
+        "name": "Tyre pressure rear right"
+      },
+      "t_tyre_t_fl": {
+        "name": "Tyre temperature front left"
+      },
+      "t_tyre_t_fr": {
+        "name": "Tyre temperature front right"
+      },
+      "t_tyre_t_rl": {
+        "name": "Tyre temperature rear left"
+      },
+      "t_tyre_t_rr": {
+        "name": "Tyre temperature rear right"
+      },
+      "t_tyre_system_state": {
+        "name": "Tyre pressure monitoring"
+      },
+      "t_tyre_temp_state": {
+        "name": "Tyre temperature monitoring"
+      },
+      "t_light_low_beam": {
+        "name": "Low beam"
+      },
+      "t_light_high_beam": {
+        "name": "High beam"
+      },
+      "t_light_rear_fog": {
+        "name": "Rear fog light"
+      },
+      "t_light_front_fog": {
+        "name": "Front fog lights"
+      },
+      "t_light_hazard": {
+        "name": "Hazard lights"
+      },
+      "t_light_drl": {
+        "name": "Daytime running lights"
+      },
+      "t_ambient_colour": {
+        "name": "Ambient light colour"
+      },
+      "t_ambient_enabled": {
+        "name": "Ambient light"
+      },
+      "t_light_left_turn": {
+        "name": "Left turn signal"
+      },
+      "t_light_right_turn": {
+        "name": "Right turn signal"
+      },
+      "t_ac_on": {
+        "name": "Air conditioning"
+      },
+      "t_ac_cycle": {
+        "name": "Air conditioning recirculation"
+      },
+      "t_ac_wind": {
+        "name": "Air conditioning air distribution"
+      },
+      "t_ac_fan": {
+        "name": "Air conditioning fan level"
+      },
+      "t_temp_unit": {
+        "name": "Temperature unit"
+      },
+      "t_climate_on": {
+        "name": "Climate running"
+      },
+      "t_climate_setpoint": {
+        "name": "Climate level driver (17–33)"
+      },
+      "t_climate_setpoint_passenger": {
+        "name": "Climate level passenger (17–33)"
+      },
+      "t_climate_setpoint_stufe": {
+        "name": "Climate level driver"
+      },
+      "t_climate_setpoint_stufe_passenger": {
+        "name": "Climate level passenger"
+      },
+      "t_wiper_state": {
+        "name": "Wipers"
+      },
+      "t_sunroof_state": {
+        "name": "Sunroof"
+      },
+      "t_sunroof_pos": {
+        "name": "Sunroof position"
+      },
+      "t_sunshade_pct": {
+        "name": "Sunshade"
+      },
+      "t_drift_mode": {
+        "name": "Drift mode"
+      },
+      "t_unlocked": {
+        "name": "Lock"
+      },
+      "t_unlocked_lf": {
+        "name": "Lock front left"
+      },
+      "t_unlocked_rf": {
+        "name": "Lock front right"
+      },
+      "t_unlocked_lr": {
+        "name": "Lock rear left"
+      },
+      "t_unlocked_rr": {
+        "name": "Lock rear right"
+      },
+      "t_door_open_lf": {
+        "name": "Door front left"
+      },
+      "t_door_open_rf": {
+        "name": "Door front right"
+      },
+      "t_door_open_lr": {
+        "name": "Door rear left"
+      },
+      "t_door_open_rr": {
+        "name": "Door rear right"
+      },
+      "t_trunk_open": {
+        "name": "Trunk"
+      },
+      "t_hood_open": {
+        "name": "Hood"
+      },
+      "t_window_open_lf": {
+        "name": "Window front left"
+      },
+      "t_window_open_rf": {
+        "name": "Window front right"
+      },
+      "t_window_open_lr": {
+        "name": "Window rear left"
+      },
+      "t_window_open_rr": {
+        "name": "Window rear right"
+      },
+      "t_plugged": {
+        "name": "Plugged in"
+      },
+      "t_lock_changed_at": {
+        "name": "Lock last changed"
+      },
+      "t_plugged_changed_at": {
+        "name": "Plug last changed"
+      },
+      "t_engine_coolant_level": {
+        "name": "Engine coolant level"
+      },
+      "t_oil_level": {
+        "name": "Oil level"
+      },
+      "t_engine_code": {
+        "name": "Engine code"
+      },
+      "t_speed_limit_warning": {
+        "name": "Speed limit warning"
+      },
+      "t_child_presence_detection": {
+        "name": "Child presence detection"
+      },
+      "t_emergency_alarm": {
+        "name": "Emergency alarm"
+      },
+      "t_power_level": {
+        "name": "Ignition state"
+      },
+      "t_mcu_status": {
+        "name": "Control unit status"
+      },
+      "t_pm25_inside": {
+        "name": "Fine dust inside (PM2.5)"
+      },
+      "t_pm25_outside": {
+        "name": "Fine dust outside (PM2.5)"
+      },
+      "t_key_battery": {
+        "name": "Key battery"
+      },
+      "t_key_start_state": {
+        "name": "Key start state"
+      },
+      "t_key_missing": {
+        "name": "Key missing"
+      },
+      "t_key_bt_low_power": {
+        "name": "Key Bluetooth low power"
+      },
+      "t_key_power_low": {
+        "name": "Key battery low"
+      },
+      "t_key_detection_reminder": {
+        "name": "Key detection"
+      },
+      "t_smart_key_warn": {
+        "name": "Smart key warning"
+      },
+      "t_camping_aktiv": {
+        "name": "Camping"
+      },
+      "t_camping_phase": {
+        "name": "Camping phase"
+      },
+      "t_camping_naechster_zyklus": {
+        "name": "Camping next heating"
+      },
+      "t_camping_reicht_bis": {
+        "name": "Camping heating lasts until"
+      },
+      "t_camping_verbrauch": {
+        "name": "Camping consumption"
+      },
+      "t_camping_intervall": {
+        "name": "Camping heating interval"
+      },
+      "t_camping_dauer": {
+        "name": "Camping heating duration"
+      },
+      "t_ladeplan_phase": {
+        "name": "Charge plan status"
+      },
+      "t_ladeplan_laedt": {
+        "name": "Charge plan charging"
+      },
+      "t_ladeplan_naechster_start": {
+        "name": "Charge plan next start"
+      },
+      "t_ladeplan_fertig": {
+        "name": "Charge plan finished at"
+      },
+      "t_ladeplan_kwh": {
+        "name": "Charge plan energy"
+      },
+      "t_ladeplan_kosten": {
+        "name": "Charge plan cost (estimate)"
+      },
+      "t_ladeplan_ersparnis": {
+        "name": "Charge plan savings (estimate)"
       }
     },
     "switch": {
