@@ -28,7 +28,7 @@ from .const import (
 from .coordinator import PanoptesConfigEntry, PanoptesCoordinator
 from .daten import DATEN_SENSOREN, DatenSensor
 from .entity import PanoptesEntity
-from .namen import anzeige_stellen, runde, uebersetzungs_schluessel
+from .namen import anzeige_stellen, plausibel, runde, uebersetzungs_schluessel
 
 # Ortsdaten nie als Sensor – Position gibt es nur als device_tracker mit doppelter Zustimmung.
 NIE_ALS_SENSOR = frozenset({"lat", "lon", "elevation", "heading", "vin"})
@@ -133,7 +133,14 @@ class TelemetrieSensor(PanoptesEntity, SensorEntity):
 
     @property
     def native_value(self) -> Any:
-        return runde(self._key, self._wert())
+        wert = self._wert()
+        if wert is not None and not plausibel(self._key, wert):
+            # H-5: Platzhalter/Lesefehler nie anzeigen, letzten gültigen Wert behalten
+            return getattr(self, "_letzter_plausibel", None)
+        wert = runde(self._key, wert)
+        if wert is not None:
+            self._letzter_plausibel = wert
+        return wert
 
     def _wert(self) -> Any:
         wert = self.coordinator.data.telemetrie.get(self._key)

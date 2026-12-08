@@ -365,3 +365,39 @@ async def test_u15_geraete_version_zieht_nach(hass: HomeAssistant, panoptes: Fak
     await hass.async_block_till_done()
     assert version() == "0.1.43.36"
     await hass.config_entries.async_unload(eintrag.entry_id)
+
+
+async def test_h5_unplausibel_behaelt_letzten_wert(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:
+    """H-5: Ladestand/12 V außerhalb des Bereichs (Platzhalter, Lesefehler) nie anzeigen."""
+    await einrichten(hass, eintrag)
+    c = eintrag.runtime_data
+    soc = _id(hass, "sensor", "t_soc")
+    v12 = _id(hass, "sensor", "t_volt_12v")
+    c.zustand_einarbeiten({"telemetrie": {"soc": 64.0, "volt_12v": 12.6}})
+    await hass.async_block_till_done()
+    c.zustand_einarbeiten({"telemetrie": {"soc": 255, "volt_12v": 0.0}})
+    await hass.async_block_till_done()
+    assert hass.states.get(soc).state == "64.0"
+    assert hass.states.get(v12).state == "12.6"
+    c.zustand_einarbeiten({"telemetrie": {"soc": 63.5}})
+    await hass.async_block_till_done()
+    assert hass.states.get(soc).state == "63.5"
+    await hass.config_entries.async_unload(eintrag.entry_id)
+
+
+async def test_h5_mqtt_schalter_nur_bei_aenderung(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:
+    """Beim Start wurde ha.mqttDiscoveryAus immer geschrieben, auch wenn es schon stimmte."""
+    await einrichten(hass, eintrag)
+    c = eintrag.runtime_data
+
+    def puts() -> int:
+        return sum(1 for a in panoptes.aufrufe if a[0] == "PUT" and a[1] == "/api/einstellungen")
+
+    panoptes.werte["ha.mqttDiscoveryAus"] = {"wert": True, "gesetzt": True}
+    vorher = puts()
+    await c.mqtt_discovery_abschalten(True)
+    assert puts() == vorher
+    panoptes.werte["ha.mqttDiscoveryAus"] = {"wert": False, "gesetzt": True}
+    await c.mqtt_discovery_abschalten(True)
+    assert puts() == vorher + 1
+    await hass.config_entries.async_unload(eintrag.entry_id)

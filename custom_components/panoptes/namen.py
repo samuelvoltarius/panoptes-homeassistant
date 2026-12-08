@@ -198,6 +198,24 @@ TELEMETRIE: dict[str, tuple[str, str, int | None]] = {
 # Angezeigte Stellen, wo weniger als die gemeldete Feinheit reicht (Zustand bleibt genauer).
 ANZEIGE: dict[str, int] = {"soc": 0, "soc_hev": 0, "speed": 0}
 
+# H-5 (Rundgang 08.12.): plausible Bereiche. Werte außerhalb (Platzhalter nach Neustart, Lesefehler) zeigt HA nicht,
+# der Sensor behält den letzten gültigen Wert (wie bei der Reichweite).
+PLAUSIBEL: dict[str, tuple[float, float]] = {
+    "soc": (0, 100),
+    "target_soc": (0, 100),
+    "charging_pct": (0, 100),
+    "soh": (0, 110),
+    "soh_oem": (0, 110),
+    "volt_12v": (5, 20),
+    "ext_temp": (-60, 70),
+    "batt_temp": (-50, 90),
+    "cabin_temp": (-60, 90),
+    "inside_temp": (-60, 90),
+    "cell_t_max": (-50, 90),
+    "cell_t_min": (-50, 90),
+    "cell_t_avg": (-50, 90),
+}
+
 # Für Kommazahlen ohne Eintrag: so viele Stellen genügen gegen Rundungsreste.
 STELLEN_UNBEKANNT = 3
 
@@ -214,6 +232,13 @@ def anzeige_stellen(key: str) -> int | None:
 def nachkommastellen(key: str) -> int | None:
     eintrag = TELEMETRIE.get(key)
     return eintrag[2] if eintrag else None
+
+
+def plausibel(key: str, wert) -> bool:
+    bereich = PLAUSIBEL.get(key)
+    if bereich is None or isinstance(wert, bool) or not isinstance(wert, (int, float)):
+        return True
+    return bereich[0] <= wert <= bereich[1]
 
 
 def runde(key: str, wert):

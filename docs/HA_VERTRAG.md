@@ -11,8 +11,11 @@ Auto-API über Tailscale oder das Heim-WLAN.
 - `GET /api/waechter/standbild/<ereignisId>` braucht das Recht `standbild` oder `kamera`, sonst 403
   `{"ok":false,"grund":"nicht_erlaubt","recht":…,"text":…}`. Die Integration ruft keine Bilder ab.
 
-Für alle gilt: Es gibt **nie** Fahrzeugbefehle (Regel A), Zugangseinstellungen bleiben nur lesbar (Regel B), und wir setzen keine
-bestimmte HA-Installation voraus.
+Für alle gilt: Es gibt **keine** Fahrzeugbefehle (Regel A) mit **einer** Ausnahme ab Panoptes 0.1.43.28: „Vorheizen +
+Entfrosten“ starten/stoppen (`preheat_defrost`, `preheat_defrost_off`), nur wenn der Autobildschirm dieser Kopplung das Recht
+`klima` gegeben hat, Knöpfe neu standardmäßig ausgeschaltet, Start höchstens einmal je Minute (Rundgang 08.12.2026, H-4/H-5).
+Schloss, Fenster, Licht, Hupe und alles andere bleiben gesperrt. Zugangseinstellungen bleiben nur lesbar (Regel B), und wir
+setzen keine bestimmte HA-Installation voraus.
 
 ---
 ## Teil A – gemeinsam für beide Wege

@@ -388,8 +388,12 @@ class PanoptesCoordinator(PanoptesBasis):
     async def mqtt_discovery_abschalten(self, aus: bool) -> None:
         try:
             antwort = await self.api.einstellungen()
-            if MQTT_DISCOVERY_AUS not in (antwort.get("werte") or {}):
+            werte = antwort.get("werte") or {}
+            if MQTT_DISCOVERY_AUS not in werte:
                 return  # ältere Panoptes-Version ohne den Schalter
+            jetzt = werte.get(MQTT_DISCOVERY_AUS)
+            if (jetzt.get("wert") if isinstance(jetzt, dict) else jetzt) is aus:
+                return  # H-5: schon so, nicht bei jedem Start neu schreiben
             await self.api.einstellung_setzen(antwort.get("etag"), MQTT_DISCOVERY_AUS, aus)
         except (PanoptesFehler, PanoptesGesperrt) as err:
             _LOGGER.debug("MQTT-Discovery-Schalter nicht gesetzt: %s", err.grund)
