@@ -300,7 +300,6 @@ class DatenSensor(PanoptesEntity, SensorEntity):
         self._attr_icon = beschreibung.icon
         self._attr_device_class = SensorDeviceClass.MONETARY if beschreibung.geld else beschreibung.klasse
         self._attr_state_class = beschreibung.zustand
-        self._attr_entity_registry_enabled_default = beschreibung.aktiv
         if beschreibung.geld:
             self._attr_suggested_display_precision = 2
 

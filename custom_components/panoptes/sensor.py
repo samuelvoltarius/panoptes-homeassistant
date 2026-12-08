@@ -25,6 +25,7 @@ from .const import (
     VERBRAUCH_50KM_BEREICH,
     WAECHTER_ZUSTAENDE,
 )
+from .auswahl import verwaiste_felder
 from .coordinator import PanoptesConfigEntry, PanoptesCoordinator
 from .daten import DATEN_SENSOREN, DatenSensor
 from .entity import PanoptesEntity
@@ -32,6 +33,10 @@ from .namen import anzeige_stellen, plausibel, runde, uebersetzungs_schluessel
 
 # Ortsdaten nie als Sensor – Position gibt es nur als device_tracker mit doppelter Zustimmung.
 NIE_ALS_SENSOR = frozenset({"lat", "lon", "elevation", "heading", "vin"})
+
+# U-15: Text-Werte ohne Einheit zeigen „–“, wenn Panoptes sie gerade nicht meldet (z. B. außerhalb des Ladens).
+# Zahlen, Zeitpunkte und Auswahl-Werte kann HA nicht als „–“ zeigen; dort steht „Unbekannt“.
+STRICH = "–"
 
 
 def _klasse(text: Any) -> SensorDeviceClass | None:
@@ -58,9 +63,9 @@ async def async_setup_entry(
     bekannt: set[str] = set()
 
     @callback
-    def neue_felder() -> None:
+    def neue_felder(quelle: list[Any] | None = None) -> None:
         neu: list[SensorEntity] = []
-        for feld in coordinator.data.zustand.get("felder") or []:
+        for feld in (coordinator.data.zustand.get("felder") or []) if quelle is None else quelle:
             if not isinstance(feld, dict) or feld.get("typ") != "sensor":
                 continue
             key = str(feld.get("key") or "")
@@ -80,6 +85,9 @@ async def async_setup_entry(
         ]
     )
     neue_felder()
+    # U-15: Felder, die Panoptes nur zeitweise meldet (Laden …), nach einem HA-Neustart wieder anlegen statt
+    # „nicht verfügbar“ mit englischem Rest-Namen.
+    neue_felder(verwaiste_felder(hass, entry, "sensor", "sensor"))
     entry.async_on_unload(coordinator.async_add_listener(neue_felder))
 
     # Ab Panoptes 0.1.43.21 (/api/ha/v1/daten, nur Modus „Direkt“): erst anlegen, wenn die Antwort einmal da war.
@@ -113,7 +121,6 @@ class TelemetrieSensor(PanoptesEntity, SensorEntity):
         self._attr_state_class = _zustandsklasse(feld.get("stateClass"))
         self._attr_native_unit_of_measurement = feld.get("einheit") or None
         self._attr_icon = feld.get("icon") or None
-        self._attr_entity_registry_enabled_default = not feld.get("erweitert", False)
         if self._key == "gear":
             # Ab 0.1.43.21 nur P/R/N/D oder null (nie UNKNOWN) → Auswahl-Sensor, alles andere unbekannt.
             self._attr_device_class = SensorDeviceClass.ENUM
@@ -126,13 +133,20 @@ class TelemetrieSensor(PanoptesEntity, SensorEntity):
         stellen = anzeige_stellen(self._key)
         if stellen is not None and self._attr_native_unit_of_measurement:
             self._attr_suggested_display_precision = stellen
+        # Reiner Text: kein Zahlen-, Zeit- oder Auswahl-Sensor → darf „–“ zeigen
+        self._ist_text = (
+            self._attr_device_class is None
+            and self._attr_state_class is None
+            and not self._attr_native_unit_of_measurement
+        )
 
-    @property
-    def available(self) -> bool:
-        return super().available and self._key in self.coordinator.data.telemetrie
+    # U-15: fehlt der Wert gerade (nur beim Laden gemeldet …), bleibt die Entität verfügbar und zeigt
+    # „–“ (Text) bzw. „Unbekannt“ (Zahl) statt „Nicht verfügbar“. Nicht verfügbar nur, wenn Panoptes nicht antwortet.
 
     @property
     def native_value(self) -> Any:
+        if self._key not in self.coordinator.data.telemetrie:
+            return STRICH if self._ist_text else None
         wert = self._wert()
         if wert is not None and not plausibel(self._key, wert):
             # H-5: Platzhalter/Lesefehler nie anzeigen, letzten gültigen Wert behalten

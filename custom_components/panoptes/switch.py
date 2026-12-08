@@ -81,7 +81,6 @@ class EinstellungsSchalter(PanoptesEntity, SwitchEntity):
         self._feld = feld
         super().__init__(coordinator, f"e_{feld['key']}")
         self._attr_name = einstellungs_name(gruppe, feld)
-        self._attr_entity_registry_enabled_default = not feld.get("erweitert", False)
         self._attr_icon = "mdi:cog-outline"
 
     @property

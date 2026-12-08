@@ -362,6 +362,17 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 
 
 @pytest.fixture(autouse=True)
+def alles_eingeschaltet(request):
+    """Ältere Tests lesen viele Entitäten, die seit 0.4.3 (U-15) ab Werk aus sind → dort alles an.
+    Tests mit ``@pytest.mark.alltag`` prüfen die echte Auswahl."""
+    if request.node.get_closest_marker("alltag"):
+        yield
+        return
+    with patch("custom_components.panoptes.entity.standard_an", lambda _s: True):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def schnell_warten():
     async def kurz(_s: float) -> None:
         await asyncio.sleep(0)

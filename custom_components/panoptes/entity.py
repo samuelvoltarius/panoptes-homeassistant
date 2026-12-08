@@ -8,6 +8,7 @@ from typing import Any
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .auswahl import geregelt, standard_an
 from .const import DOMAIN, GESPERRTE_EINSTELLUNGS_PRAEFIXE, HERSTELLER
 from .coordinator import PanoptesCoordinator
 
@@ -22,6 +23,9 @@ class PanoptesEntity(CoordinatorEntity[PanoptesCoordinator]):
         eintrag = coordinator.config_entry
         basis = eintrag.unique_id or eintrag.entry_id
         self._attr_unique_id = f"{basis}_{schluessel}"
+        if geregelt(schluessel):
+            # U-15: ab Werk nur die Alltagswerte an, der Rest ist da, aber ausgeschaltet (zuschaltbar)
+            self._attr_entity_registry_enabled_default = standard_an(schluessel)
         geraet = coordinator.data.geraet if coordinator.data else {}
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, basis)},

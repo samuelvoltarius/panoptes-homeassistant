@@ -9,6 +9,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .auswahl import verwaiste_felder
 from .coordinator import PanoptesConfigEntry, PanoptesCoordinator
 from .entity import PanoptesEntity
 from .namen import uebersetzungs_schluessel
@@ -30,9 +31,9 @@ async def async_setup_entry(
     bekannt: set[str] = set()
 
     @callback
-    def neue_felder() -> None:
+    def neue_felder(quelle: list[Any] | None = None) -> None:
         neu: list[BinarySensorEntity] = []
-        for feld in coordinator.data.zustand.get("felder") or []:
+        for feld in (coordinator.data.zustand.get("felder") or []) if quelle is None else quelle:
             if not isinstance(feld, dict) or feld.get("typ") != "binary":
                 continue
             key = str(feld.get("key") or "")
@@ -44,6 +45,7 @@ async def async_setup_entry(
 
     async_add_entities([PushVerbindung(coordinator)])
     neue_felder()
+    neue_felder(verwaiste_felder(hass, entry, "binary_sensor", "binary"))  # U-15, siehe sensor.py
     entry.async_on_unload(coordinator.async_add_listener(neue_felder))
 
 
@@ -59,11 +61,8 @@ class TelemetrieBinaer(PanoptesEntity, BinarySensorEntity):
             self._attr_name = str(feld.get("titel") or self._key)
         self._attr_device_class = _klasse(feld.get("deviceClass"))
         self._attr_icon = feld.get("icon") or None
-        self._attr_entity_registry_enabled_default = not feld.get("erweitert", False)
 
-    @property
-    def available(self) -> bool:
-        return super().available and self._key in self.coordinator.data.telemetrie
+    # U-15: fehlt der Wert gerade, „Unbekannt“ statt „Nicht verfügbar“ (Ja/Nein kann HA nicht als „–“ zeigen)
 
     @property
     def is_on(self) -> bool | None:

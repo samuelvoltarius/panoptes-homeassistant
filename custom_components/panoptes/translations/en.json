@@ -1267,6 +1267,20 @@
           "description": "Rule id."
         }
       }
+    },
+    "auf_alltag_beschraenken": {
+      "name": "Limit to everyday values",
+      "description": "Turn off Panoptes entities that are not everyday values (about 25 stay on). Each one can be turned back on in Home Assistant.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Car",
+          "description": "Which Panoptes."
+        },
+        "rueckgaengig": {
+          "name": "Undo",
+          "description": "Turn the other entities back on again (all except those you turned off yourself)."
+        }
+      }
     }
   }
 }

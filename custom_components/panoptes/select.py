@@ -42,7 +42,6 @@ class EinstellungsAuswahl(PanoptesEntity, SelectEntity):
         self._key = feld["key"]
         super().__init__(coordinator, f"e_{self._key}")
         self._attr_name = einstellungs_name(gruppe, feld)
-        self._attr_entity_registry_enabled_default = not feld.get("erweitert", False)
         self._attr_icon = "mdi:form-select"
 
     def _feld(self) -> dict:

@@ -26,3 +26,16 @@ regel_ausfuehren:
       required: true
       selector:
         text:
+
+auf_alltag_beschraenken:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: panoptes
+    rueckgaengig:
+      required: false
+      default: false
+      selector:
+        boolean:

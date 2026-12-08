@@ -1267,6 +1267,20 @@
           "description": "Kennung der Regel."
         }
       }
+    },
+    "auf_alltag_beschraenken": {
+      "name": "Auf Alltagswerte beschränken",
+      "description": "Schaltet Panoptes-Entitäten aus, die keine Alltagswerte sind (rund 25 bleiben an). Jede lässt sich in Home Assistant wieder einschalten.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Auto",
+          "description": "Welches Panoptes."
+        },
+        "rueckgaengig": {
+          "name": "Rückgängig",
+          "description": "Schaltet die übrigen Entitäten wieder ein (alle außer denen, die du selbst ausgeschaltet hast)."
+        }
+      }
     }
   }
 }

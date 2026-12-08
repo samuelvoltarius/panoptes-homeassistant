@@ -43,6 +43,16 @@ Du gibst die Adresse ein, vergleichst eine Prüfzahl und tippst in Panoptes auf 
 - Knöpfe für **Panoptes-Regeln**, aber nur für Regeln ohne Fahrzeugaktion
 - Dienste `panoptes.ruhezeit` (Telegram stummschalten) und `panoptes.regel_ausfuehren`
 
+**Übersicht statt Hunderte Werte (ab 0.4.3)**
+- Ab Werk sind nur rund 25 Alltagswerte eingeschaltet (Ladestand, Reichweite, Laden, Schloss, Reifendruck, Wächter,
+  Ladekosten …). Alle anderen Werte und Einstellungen sind angelegt, aber ausgeschaltet; du schaltest sie unter
+  *Einstellungen → Geräte & Dienste → Panoptes → Gerät* mit einem Klick zu.
+- Wer schon vor 0.4.3 eingerichtet hat, behält seine Auswahl. Der Dienst `panoptes.auf_alltag_beschraenken` schaltet
+  auf Wunsch alles außer den Alltagswerten aus (`rueckgaengig: true` schaltet es wieder ein; von Hand Ausgeschaltetes
+  bleibt immer aus).
+- Werte, die Panoptes nur zeitweise meldet (z. B. nur beim Laden), zeigen dazwischen „–“ (Text) bzw. „Unbekannt“ (Zahl)
+  statt „Nicht verfügbar“.
+
 ### Was es bewusst nicht gibt
 - **Keine Fahrzeugbefehle:** kein Schloss, keine Fenster, keine Hupe, kein Licht, kein freies Klima. Die Integration kennt
   diese Endpunkte nicht. Regeln mit Fahrzeugaktion werden weder als Knopf angezeigt noch per Dienst ausgelöst.

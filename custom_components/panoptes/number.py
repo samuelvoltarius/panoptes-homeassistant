@@ -50,7 +50,6 @@ class EinstellungsZahl(PanoptesEntity, NumberEntity):
         self._attr_native_max_value = float(feld["max"])
         self._attr_native_step = float(feld.get("schritt") or (1 if feld["typ"] == "int" else 0.1))
         self._attr_native_unit_of_measurement = feld.get("einheit") or None
-        self._attr_entity_registry_enabled_default = not feld.get("erweitert", False)
         self._attr_icon = "mdi:tune-variant"
 
     @property

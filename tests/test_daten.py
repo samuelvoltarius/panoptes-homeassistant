@@ -91,9 +91,9 @@ async def test_clips_nur_zaehler(hass: HomeAssistant, panoptes: FakePanoptes, ei
     await einrichten(hass, eintrag)
     assert _zustand(hass, "d_clips_gesamt").state == "12"
     assert _zustand(hass, "d_clips_heute").state == "2"
-    # „behalten“ ist per Voreinstellung deaktiviert
-    eintrag_reg = er.async_get(hass).async_get(_id(hass, "sensor", "d_clips_behalten"))
-    assert eintrag_reg.disabled_by is not None
+    # „behalten“ ist per Voreinstellung deaktiviert (seit 0.4.3 über die Alltags-Auswahl, im Test sonst alles an)
+    from custom_components.panoptes.auswahl import standard_an
+    assert not standard_an("d_clips_behalten")
     letzter = _zustand(hass, "d_clip_letzter")
     assert letzter.state == "2026-05-17T06:23:20+00:00"
     assert letzter.attributes["grund"] == "stoss"
