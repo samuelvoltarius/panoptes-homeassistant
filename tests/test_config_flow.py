@@ -145,20 +145,122 @@ async def test_zeroconf(hass: HomeAssistant, panoptes: FakePanoptes) -> None:
     await hass.config_entries.async_unload(ergebnis["result"].entry_id)
 
 
-async def test_zeroconf_bekanntes_auto_zieht_adresse_nach(
-    hass: HomeAssistant, panoptes: FakePanoptes, eintrag
-) -> None:
+# ---------------------------------------------------------------- H-1 (Rundgang 08.12.2026): Adresse per mDNS
+ALTE_URL = "http://10.0.0.9:8180"
+ALTER_TOKEN = "jwt-alt-geheim"
+
+
+def _bekanntes_auto_woanders(hass: HomeAssistant, eintrag) -> None:
+    """Eintrag mit alter Adresse und eigenem Token, nicht geladen (Auto dort nicht erreichbar)."""
     eintrag.add_to_hass(hass)
-    hass.config_entries.async_update_entry(eintrag, data={**eintrag.data, CONF_URL: "http://10.0.0.9:8180"})
-    port = int(panoptes.url.rsplit(":", 1)[1])
-    ergebnis = await hass.config_entries.flow.async_init(
+    hass.config_entries.async_update_entry(
+        eintrag, data={**eintrag.data, CONF_URL: ALTE_URL, CONF_TOKEN: ALTER_TOKEN}
+    )
+
+
+async def _mdns_melden(hass: HomeAssistant, port: int) -> dict:
+    return await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_ZEROCONF}, data=_mdns(port)
     )
+
+
+def _port(panoptes: FakePanoptes) -> int:
+    return int(panoptes.url.rsplit(":", 1)[1])
+
+
+async def test_zeroconf_bekanntes_auto_uebernimmt_adresse_nicht_still(
+    hass: HomeAssistant, panoptes: FakePanoptes, eintrag
+) -> None:
+    """Eine mDNS-Ankündigung allein ändert nichts und schickt den gespeicherten Token nirgendwohin."""
+    _bekanntes_auto_woanders(hass, eintrag)
+    ergebnis = await _mdns_melden(hass, _port(panoptes))
+    assert ergebnis["type"] is FlowResultType.FORM
+    assert ergebnis["step_id"] == "adresse_bestaetigen"
+    assert ergebnis["description_placeholders"]["url"] == panoptes.url
+    assert ergebnis["description_placeholders"]["alt"] == ALTE_URL
+    assert eintrag.data[CONF_URL] == ALTE_URL
+    assert eintrag.data[CONF_TOKEN] == ALTER_TOKEN
+    assert panoptes.aufrufe == []  # nicht einmal ein Abruf an die neue Adresse
+
+
+async def test_zeroconf_neue_adresse_erst_nach_kopplung_und_bestaetigung(
+    hass: HomeAssistant, panoptes: FakePanoptes, eintrag
+) -> None:
+    _bekanntes_auto_woanders(hass, eintrag)
+    ergebnis = await _mdns_melden(hass, _port(panoptes))
+    ergebnis = await hass.config_entries.flow.async_configure(ergebnis["flow_id"], {})
+    assert ergebnis["type"] is FlowResultType.SHOW_PROGRESS
+    pruefzahl = ergebnis["description_placeholders"]["pruefzahl"]
+    ergebnis = await _bis_ende(hass, ergebnis)
+    # Neue Kopplung da, haId passt – trotzdem erst nach der Antwort des Menschen.
+    assert ergebnis["type"] is FlowResultType.MENU
+    assert ergebnis["step_id"] == "adresse_pruefen"
+    assert ergebnis["description_placeholders"]["pruefzahl"] == pruefzahl
+    assert eintrag.data[CONF_URL] == ALTE_URL
+
+    ergebnis = await hass.config_entries.flow.async_configure(ergebnis["flow_id"], {"next_step_id": "adresse_ja"})
+    assert ergebnis["type"] is FlowResultType.ABORT
+    assert ergebnis["reason"] == "adresse_uebernommen"
+    assert eintrag.data[CONF_URL] == panoptes.url
+    assert eintrag.data[CONF_TOKEN] == TOKEN  # der neue, an dieser Adresse erlaubte Token
+    assert ALTER_TOKEN not in panoptes.tokens_gesehen
+    await hass.async_block_till_done()
+    await hass.config_entries.async_unload(eintrag.entry_id)
+
+
+async def test_zeroconf_neue_adresse_nicht_bestaetigt(
+    hass: HomeAssistant, panoptes: FakePanoptes, eintrag
+) -> None:
+    """Keine Anfrage in Telegram gesehen → nichts übernehmen, die eben entstandene Kopplung wieder lösen."""
+    _bekanntes_auto_woanders(hass, eintrag)
+    ergebnis = await _mdns_melden(hass, _port(panoptes))
+    ergebnis = await hass.config_entries.flow.async_configure(ergebnis["flow_id"], {})
+    ergebnis = await _bis_ende(hass, ergebnis)
+    ergebnis = await hass.config_entries.flow.async_configure(ergebnis["flow_id"], {"next_step_id": "adresse_nein"})
+    assert ergebnis["type"] is FlowResultType.ABORT
+    assert ergebnis["reason"] == "nicht_bestaetigt"
+    assert eintrag.data[CONF_URL] == ALTE_URL
+    assert eintrag.data[CONF_TOKEN] == ALTER_TOKEN
+    assert panoptes.widerrufen == [TOKEN]
+    assert ALTER_TOKEN not in panoptes.tokens_gesehen
+
+
+async def test_zeroconf_neue_adresse_anderes_auto(
+    hass: HomeAssistant, panoptes: FakePanoptes, eintrag
+) -> None:
+    """Antwortet dort ein Gerät mit anderer haId: abbrechen, Kopplung lösen, nichts ändern."""
+    panoptes.zustand["geraet"]["haId"] = "h-fremd"
+    _bekanntes_auto_woanders(hass, eintrag)
+    ergebnis = await _mdns_melden(hass, _port(panoptes))
+    ergebnis = await hass.config_entries.flow.async_configure(ergebnis["flow_id"], {})
+    ergebnis = await _bis_ende(hass, ergebnis)
+    assert ergebnis["type"] is FlowResultType.ABORT
+    assert ergebnis["reason"] == "anderes_auto"
+    assert eintrag.data[CONF_URL] == ALTE_URL
+    assert panoptes.widerrufen == [TOKEN]
+    assert ALTER_TOKEN not in panoptes.tokens_gesehen
+
+
+async def test_zeroconf_alte_adresse_laeuft_nichts_tun(
+    hass: HomeAssistant, panoptes: FakePanoptes, eintrag
+) -> None:
+    """Funktioniert die gespeicherte Adresse, ist eine zweite Ankündigung kein Grund für irgendetwas."""
+    await einrichten(hass, eintrag)
+    vorher = len(panoptes.aufrufe)
+    ergebnis = await _mdns_melden(hass, _port(panoptes) + 1)
     assert ergebnis["type"] is FlowResultType.ABORT
     assert ergebnis["reason"] == "already_configured"
     assert eintrag.data[CONF_URL] == panoptes.url
-    # Keine neue Kopplungs-Anfrage für ein bekanntes Auto.
-    assert not any(a[1] == "/auth/kopplung/anfrage" for a in panoptes.aufrufe)
+    assert not any(a[1] == "/auth/kopplung/anfrage" for a in panoptes.aufrufe[vorher:])
+    await hass.config_entries.async_unload(eintrag.entry_id)
+
+
+async def test_zeroconf_gleiche_adresse(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:
+    eintrag.add_to_hass(hass)
+    ergebnis = await _mdns_melden(hass, _port(panoptes))
+    assert ergebnis["type"] is FlowResultType.ABORT
+    assert ergebnis["reason"] == "already_configured"
+    assert panoptes.aufrufe == []
 
 
 async def test_reauth(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:

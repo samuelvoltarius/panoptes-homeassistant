@@ -40,6 +40,18 @@
         "data": {
           "url": "Panoptes-Adresse"
         }
+      },
+      "adresse_bestaetigen": {
+        "title": "Panoptes unter neuer Adresse",
+        "description": "„{name}“ meldet sich unter einer neuen Adresse: {url} (bisher {alt}).\n\nEine Ankündigung im Netz kann jedes Gerät nachmachen. Darum übernimmt Home Assistant die Adresse nicht von selbst und schickt den gespeicherten Zugang nicht dorthin.\n\nWeiter = neu verbinden: Panoptes fragt danach in Telegram bzw. im Panoptes-Web nach deiner Erlaubnis."
+      },
+      "adresse_pruefen": {
+        "title": "Kam die Anfrage wirklich?",
+        "description": "Hast du eben in Telegram oder im Panoptes-Web die Anfrage mit der Prüfzahl **{pruefzahl}** gesehen und selbst erlaubt?\n\nNur dann übernimmt Home Assistant die neue Adresse {url}.",
+        "menu_options": {
+          "adresse_ja": "Ja, ich habe erlaubt – Adresse übernehmen",
+          "adresse_nein": "Nein, keine Anfrage gesehen – nichts ändern"
+        }
       }
     },
     "progress": {
@@ -68,7 +80,9 @@
       "keine_kennung": "Panoptes hat keine Kennung angekündigt.",
       "reauth_successful": "Erneut verbunden.",
       "reconfigure_successful": "Adresse geändert.",
-      "unbekannt": "Unerwarteter Fehler."
+      "unbekannt": "Unerwarteter Fehler.",
+      "adresse_uebernommen": "Neue Adresse übernommen und neu verbunden.",
+      "nicht_bestaetigt": "Nichts geändert: Die Freigabe wurde nicht bestätigt. Die bisherige Adresse bleibt."
     }
   },
   "options": {

@@ -17,9 +17,11 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.config_entries import (
+    SOURCE_IGNORE,
     SOURCE_REAUTH,
     SOURCE_RECONFIGURE,
     ConfigEntry,
+    ConfigEntryState,
     ConfigFlow,
     ConfigFlowResult,
     OptionsFlow,
@@ -72,6 +74,14 @@ _EINRICHTUNG_WARTEN_S = 600
 _schlafen = asyncio.sleep
 
 
+def _laeuft(eintrag: ConfigEntry) -> bool:
+    """Eintrag geladen und der letzte Abruf an der gespeicherten Adresse gelang (dann bleibt alles, wie es ist)."""
+    if eintrag.state is not ConfigEntryState.LOADED:
+        return False
+    koordinator = getattr(eintrag, "runtime_data", None)
+    return bool(getattr(koordinator, "last_update_success", False))
+
+
 class PanoptesConfigFlow(ConfigFlow, domain=DOMAIN):
     """Einrichtungsassistent."""
 
@@ -90,6 +100,9 @@ class PanoptesConfigFlow(ConfigFlow, domain=DOMAIN):
         self._hallo: dict[str, Any] | None = None
         self._fertig_begonnen = False
         self._reauth_webhook = False
+        # H-1: bekannter Eintrag, dessen Auto sich per mDNS unter neuer Adresse meldet
+        self._adresswechsel: ConfigEntry | None = None
+        self._adress_daten: dict[str, Any] | None = None
 
     # ------------------------------------------------------------------ Einstiege
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -172,11 +185,48 @@ class PanoptesConfigFlow(ConfigFlow, domain=DOMAIN):
             host = f"[{host}]"
         self._url = f"http://{host}:{discovery_info.port or 8180}"
         await self.async_set_unique_id(auto_id)
-        # Bekanntes Auto mit neuer IP: nur die Adresse nachziehen, keine neue Kopplung.
-        self._abort_if_unique_id_configured(updates={CONF_URL: self._url})
         self._name = discovery_info.name.split(".", 1)[0] or "Panoptes"
+        bekannt = self.hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, auto_id)
+        if bekannt is not None:
+            return await self._bekanntes_auto(bekannt)
         self.context["title_placeholders"] = {"name": self._name}
         return await self.async_step_zeroconf_confirm()
+
+    async def _bekanntes_auto(self, eintrag: ConfigEntry) -> ConfigFlowResult:
+        """Bekanntes Auto meldet sich per mDNS (H-1, Rundgang 08.12.2026).
+
+        Die Ankündigung ist nicht geschützt: Ihre ``id`` steht offen im Netz, jedes Gerät im selben WLAN kann sie
+        wiederholen. Deshalb übernimmt HA die neue Adresse nie still und schickt den gespeicherten Token nie dorthin.
+        - Gleiche Adresse, eigener Webhook-Weg, ignorierter Eintrag oder die alte Adresse funktioniert → nichts tun.
+        - Sonst fragt HA nach („Panoptes unter neuer Adresse“). Erst eine NEUE Kopplung an der neuen Adresse, die der
+          Besitzer in Telegram/Panoptes erlaubt und deren ``haId`` zum Eintrag passt, ersetzt Adresse und Token.
+        """
+        if (
+            eintrag.source == SOURCE_IGNORE
+            or eintrag.data.get(CONF_MODUS) == MODUS_WEBHOOK
+            or eintrag.data.get(CONF_URL) == self._url
+            or _laeuft(eintrag)
+        ):
+            return self.async_abort(reason="already_configured")
+        self._adresswechsel = eintrag
+        self.context["title_placeholders"] = {"name": eintrag.title or self._name or "Panoptes"}
+        return await self.async_step_adresse_bestaetigen()
+
+    async def async_step_adresse_bestaetigen(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Neue Adresse eines bekannten Autos: nur nach Rückfrage und neuer Kopplung (Prüfzahl) übernehmen."""
+        assert self._adresswechsel is not None
+        if user_input is not None:
+            return await self._starte_kopplung({}, step_id="adresse_bestaetigen")
+        return self.async_show_form(
+            step_id="adresse_bestaetigen", description_placeholders=self._platzhalter()
+        )
+
+    def _platzhalter(self) -> dict[str, str]:
+        alt = self._adresswechsel.data.get(CONF_URL, "") if self._adresswechsel else ""
+        name = self._adresswechsel.title if self._adresswechsel else None
+        return {"name": name or self._name or "Panoptes", "url": self._url or "", "alt": str(alt or "")}
 
     async def async_step_zeroconf_confirm(
         self, user_input: dict[str, Any] | None = None
@@ -283,7 +333,7 @@ class PanoptesConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
             return self.async_show_form(
                 step_id=step_id,
-                description_placeholders={"name": self._name or "Panoptes", "url": self._url},
+                description_placeholders=self._platzhalter(),
                 errors=fehler,
             )
         self._warte_task = None
@@ -374,6 +424,18 @@ class PanoptesConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_abort(reason="anderes_auto")
             return self.async_update_reload_and_abort(eintrag, data_updates=daten)
 
+        if self._adresswechsel is not None:
+            # H-1: Neue Adresse nur, wenn das Auto dort mit derselben haId antwortet. Der alte Token ging nie dorthin.
+            eintrag = self._adresswechsel
+            if not auto_id or eintrag.unique_id != auto_id:
+                await self._raeume_auf()
+                return self.async_abort(reason="anderes_auto")
+            # haId steht offen in der mDNS-Ankündigung, ein fremdes Gerät kann sie und „erlaubt“ vortäuschen. Darum
+            # zählt erst die Antwort des Menschen: Hat er die Anfrage mit dieser Prüfzahl wirklich in Telegram/Panoptes
+            # gesehen und erlaubt?
+            self._adress_daten = daten
+            return await self.async_step_adresse_pruefen()
+
         await self.async_set_unique_id(auto_id, raise_on_progress=False)
         if self._async_current_entries() and any(
             e.unique_id == auto_id for e in self._async_current_entries()
@@ -386,6 +448,34 @@ class PanoptesConfigFlow(ConfigFlow, domain=DOMAIN):
             data=daten,
             options={OPT_POSITION: False, OPT_EINSTELLUNGEN: True},
         )
+
+    async def async_step_adresse_pruefen(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Rückfrage nach der neuen Kopplung: Kam die Anfrage mit dieser Prüfzahl wirklich an?"""
+        return self.async_show_menu(
+            step_id="adresse_pruefen",
+            menu_options=["adresse_ja", "adresse_nein"],
+            description_placeholders={**self._platzhalter(), "pruefzahl": self._pruefzahl},
+        )
+
+    async def async_step_adresse_ja(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Mensch bestätigt: Anfrage mit dieser Prüfzahl kam in Telegram/Panoptes und wurde erlaubt."""
+        assert self._adresswechsel is not None and self._adress_daten is not None
+        eintrag = self._adresswechsel
+        _LOGGER.info("Panoptes „%s“: neue Adresse nach neuer Kopplung übernommen", eintrag.title)
+        return self.async_update_reload_and_abort(
+            eintrag, data_updates=self._adress_daten, reason="adresse_uebernommen"
+        )
+
+    async def async_step_adresse_nein(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Keine Anfrage gesehen: Gegenstelle ist nicht das eigene Auto. Nichts übernehmen, neue Kopplung lösen."""
+        await self._raeume_auf()
+        _LOGGER.warning(
+            "Panoptes: Gerät unter %s gab sich als bekanntes Auto aus, Freigabe nicht bestätigt – Adresse bleibt",
+            self._url,
+        )
+        return self.async_abort(reason="nicht_bestaetigt")
 
     async def _raeume_auf(self) -> None:
         """Gerade erhaltene Kopplung widerrufen (best effort)."""

@@ -150,6 +150,7 @@ class FakePanoptes:
 
     def __init__(self) -> None:
         self.aufrufe: list[tuple[str, str, Any]] = []
+        self.tokens_gesehen: list[str] = []  # Bearer-Token je Aufruf (H-1: alter Token nie an eine neue Adresse)
         self.zustand = copy.deepcopy(ZUSTAND)
         self.schema = copy.deepcopy(SCHEMA)
         self.regeln = copy.deepcopy(REGELN)
@@ -185,6 +186,7 @@ class FakePanoptes:
     @web.middleware
     async def protokoll(self, request: web.Request, handler):
         self.aufrufe.append((request.method, request.path, await self._body(request)))
+        self.tokens_gesehen.append(request.headers.get("Authorization", "").removeprefix("Bearer "))
         return await handler(request)
 
     def app(self) -> web.Application:

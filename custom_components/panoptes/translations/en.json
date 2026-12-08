@@ -40,6 +40,18 @@
         "data": {
           "url": "Panoptes address"
         }
+      },
+      "adresse_bestaetigen": {
+        "title": "Panoptes at a new address",
+        "description": "“{name}” announces a new address: {url} (previously {alt}).\n\nAny device can fake such an announcement. That is why Home Assistant does not switch on its own and does not send the stored access to that address.\n\nContinue = connect again: Panoptes will then ask for your permission in Telegram or the Panoptes web UI."
+      },
+      "adresse_pruefen": {
+        "title": "Did the request really arrive?",
+        "description": "Did you just see the request with check number **{pruefzahl}** in Telegram or the Panoptes web UI and allow it yourself?\n\nOnly then will Home Assistant take over the new address {url}.",
+        "menu_options": {
+          "adresse_ja": "Yes, I allowed it – use the new address",
+          "adresse_nein": "No, I saw no request – change nothing"
+        }
       }
     },
     "progress": {
@@ -68,7 +80,9 @@
       "keine_kennung": "Panoptes did not announce an id.",
       "reauth_successful": "Reconnected.",
       "reconfigure_successful": "Address changed.",
-      "unbekannt": "Unexpected error."
+      "unbekannt": "Unexpected error.",
+      "adresse_uebernommen": "New address taken over and connected again.",
+      "nicht_bestaetigt": "Nothing changed: the approval was not confirmed. The previous address stays."
     }
   },
   "options": {
