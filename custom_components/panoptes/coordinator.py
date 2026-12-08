@@ -40,6 +40,7 @@ from .const import (
     MQTT_DISCOVERY_AUS,
     OPT_EINSTELLUNGEN,
     OPT_POSITION,
+    POLL_HOECHSTENS,
     POLL_MIT_PUSH,
     POLL_OHNE_PUSH,
     REGELN_NEU_LADEN,
@@ -193,10 +194,15 @@ class PanoptesCoordinator(PanoptesBasis):
         # Schon gemeldete Wechsel aus meldungen.verlauf; None = erster Abruf (dann nichts auslösen).
         self._meldungen_gesehen: set[tuple[Any, ...]] | None = None
         self._sprache = hass.config.language
+        # H-2: Abrufe ohne Erfolg hintereinander; streckt den Takt bis POLL_HOECHSTENS.
+        self.fehler_in_folge = 0
 
     @property
     def verbunden(self) -> bool:
         return self.push_aktiv
+
+    def _grundtakt(self) -> timedelta:
+        return POLL_MIT_PUSH if self.push_aktiv else POLL_OHNE_PUSH
 
     async def _async_update_data(self) -> PanoptesDaten:
         alt = self.data
@@ -224,7 +230,12 @@ class PanoptesCoordinator(PanoptesBasis):
         except PanoptesAnmeldungFehlt as err:
             raise ConfigEntryAuthFailed("Kopplung widerrufen oder abgelaufen") from err
         except PanoptesFehler as err:
+            self.fehler_in_folge += 1
+            self.update_interval = takt_nach_fehlern(self.fehler_in_folge, self._grundtakt())
             raise UpdateFailed(f"Panoptes nicht erreichbar: {err.grund}") from err
+        if self.fehler_in_folge:
+            self.fehler_in_folge = 0
+            self.update_interval = self._grundtakt()
         return PanoptesDaten(
             zustand=zustand, schema=schema, werte=werte, werte_etag=etag, regeln=regeln, daten=daten
         )
@@ -321,7 +332,9 @@ class PanoptesCoordinator(PanoptesBasis):
         if aktiv == self.push_aktiv:
             return
         self.push_aktiv = aktiv
-        self.update_interval = POLL_MIT_PUSH if aktiv else POLL_OHNE_PUSH
+        if aktiv:
+            self.fehler_in_folge = 0  # Lebenszeichen: Auto wach
+        self.update_interval = takt_nach_fehlern(self.fehler_in_folge, self._grundtakt())
         if not aktiv:
             self.hass.async_create_task(self.async_request_refresh())
 
@@ -368,6 +381,17 @@ class PanoptesCoordinator(PanoptesBasis):
             await self.api.einstellung_setzen(antwort.get("etag"), MQTT_DISCOVERY_AUS, aus)
         except (PanoptesFehler, PanoptesGesperrt) as err:
             _LOGGER.debug("MQTT-Discovery-Schalter nicht gesetzt: %s", err.grund)
+
+
+def takt_nach_fehlern(fehler: int, grundtakt: timedelta) -> timedelta:
+    """H-2: 0–1 Fehler → Grundtakt; danach je Fehler doppelt so lang (ab 30 s), höchstens POLL_HOECHSTENS.
+
+    Nie kürzer als der Grundtakt (bei laufendem Push 5 min).
+    """
+    if fehler <= 1:
+        return grundtakt
+    gestreckt = POLL_OHNE_PUSH * (2 ** min(fehler - 1, 10))
+    return max(grundtakt, min(gestreckt, POLL_HOECHSTENS))
 
 
 def pruefe_aktion(typ: str) -> None:

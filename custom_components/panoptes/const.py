@@ -45,6 +45,9 @@ STANDARD_PORT: Final = 8180
 POLL_OHNE_PUSH: Final = timedelta(seconds=30)
 # Bei laufendem Push nur noch ein seltener Abgleich.
 POLL_MIT_PUSH: Final = timedelta(minutes=5)
+# H-2 (Rundgang 08.12.2026): Schläft das Auto oder ist es weg, nach jedem weiteren Fehler den Takt verdoppeln,
+# höchstens bis hierher. Der erste Erfolg setzt ihn zurück.
+POLL_HOECHSTENS: Final = timedelta(minutes=10)
 SITZUNG_ERNEUERN: Final = timedelta(hours=24)
 REGELN_NEU_LADEN: Final = timedelta(minutes=15)
 # Panoptes 0.1.43.21: GET /api/ha/v1/daten (Ladekosten, Ersparnis, Clips, Meldungen). Der Server rechnet höchstens
