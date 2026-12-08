@@ -268,6 +268,9 @@
     },
     "regel_nicht_ausloesbar": {
       "message": "Diese Regel enthält eine Fahrzeugaktion und kann aus Home Assistant nicht ausgelöst werden."
+    },
+    "klima_zu_schnell": {
+      "message": "Vorheizen wurde gerade erst gestartet. Bitte in {sekunden} s erneut."
     }
   },
   "services": {

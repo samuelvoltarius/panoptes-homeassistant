@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .api import PanoptesFehler
+from .api import KlimaZuSchnell, PanoptesFehler
 from .const import AKTION_VORHEIZEN, AKTION_VORHEIZEN_AUS, DOMAIN, RECHT_KLIMA
 from .coordinator import PanoptesConfigEntry, PanoptesCoordinator
 from .entity import PanoptesEntity
@@ -65,7 +65,13 @@ def hat_klima_recht(coordinator: PanoptesCoordinator) -> bool:
 
 
 class KlimaKnopf(PanoptesEntity, ButtonEntity):
-    """„Vorheizen + Entfrosten“ an oder aus. Nur verfügbar, solange das Recht besteht."""
+    """„Vorheizen + Entfrosten“ an oder aus. Nur verfügbar, solange das Recht besteht.
+
+    H-4 (Rundgang 08.12.2026): neu angelegt standardmäßig ausgeschaltet (erst sichtbar, wenn man die Entität
+    selbst einschaltet); Start höchstens einmal je Minute (prüft der Koordinator).
+    """
+
+    _attr_entity_registry_enabled_default = False
 
     def __init__(self, coordinator: PanoptesCoordinator, aktion: str, schluessel: str, icon: str) -> None:
         super().__init__(coordinator, schluessel)
@@ -86,6 +92,12 @@ class KlimaKnopf(PanoptesEntity, ButtonEntity):
             )
         try:
             await self.coordinator.aktion(self._aktion)
+        except KlimaZuSchnell as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="klima_zu_schnell",
+                translation_placeholders={"sekunden": str(err.sekunden)},
+            ) from err
         except PanoptesFehler as err:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,

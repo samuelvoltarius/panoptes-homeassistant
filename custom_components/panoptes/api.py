@@ -34,6 +34,14 @@ class PanoptesFehler(Exception):
         self.status = status
 
 
+class KlimaZuSchnell(PanoptesFehler):
+    """H-4: „Vorheizen + Entfrosten“ wurde vor weniger als einer Minute schon gestartet (nichts gesendet)."""
+
+    def __init__(self, sekunden: int) -> None:
+        super().__init__("zu_schnell")
+        self.sekunden = sekunden
+
+
 class PanoptesNichtErreichbar(PanoptesFehler):
     """Netzwerkfehler oder Zeitüberschreitung."""
 

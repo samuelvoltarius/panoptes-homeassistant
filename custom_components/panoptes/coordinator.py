@@ -12,6 +12,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 import logging
 import random
+import time
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -26,6 +27,7 @@ from .api import (
     PanoptesFehler,
     PanoptesGesperrt,
     PanoptesNichtVorhanden,
+    KlimaZuSchnell,
 )
 from .const import (
     CONF_TOKEN,
@@ -45,6 +47,8 @@ from .const import (
     POLL_OHNE_PUSH,
     REGELN_NEU_LADEN,
     SIGNAL_EREIGNIS,
+    AKTION_VORHEIZEN,
+    KLIMA_START_ABSTAND_S,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -355,6 +359,14 @@ class PanoptesCoordinator(PanoptesBasis):
 
     # ------------------------------------------------------------------ Schreiben
     async def aktion(self, typ: str, /, **werte: Any) -> None:
+        if typ == AKTION_VORHEIZEN:
+            # H-4: Mindestabstand vor dem Senden prüfen und merken – auch ein abgelehnter Start zählt, sonst
+            # würde eine Automation in einer Schleife das Auto weiter wecken.
+            jetzt = time.monotonic()
+            zuletzt = getattr(self, "_klima_start_zuletzt", None)
+            if zuletzt is not None and jetzt - zuletzt < KLIMA_START_ABSTAND_S:
+                raise KlimaZuSchnell(max(1, int(KLIMA_START_ABSTAND_S - (jetzt - zuletzt) + 0.999)))
+            self._klima_start_zuletzt = jetzt
         await self.api.aktion(typ, **werte)
         await self.async_request_refresh()
 

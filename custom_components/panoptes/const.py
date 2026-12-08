@@ -65,6 +65,8 @@ KOPPLUNG_HOECHSTENS_S: Final = 150.0  # Server: 2 min gültig + Puffer
 AKTION_VORHEIZEN: Final = "preheat_defrost"
 AKTION_VORHEIZEN_AUS: Final = "preheat_defrost_off"
 RECHT_KLIMA: Final = "klima"
+# H-4 (Rundgang 08.12.2026): höchstens ein Start je Minute aus HA (Automation in einer Schleife, Doppeltipp). Aus geht immer.
+KLIMA_START_ABSTAND_S: Final = 60.0
 ERLAUBTE_AKTIONEN: Final = frozenset({"waechter", "ruhezeit", "regel", AKTION_VORHEIZEN, AKTION_VORHEIZEN_AUS})
 
 # Regel A/B, zweite Sperre auf HA-Seite (der Server prüft selbst): Einstellungen mit diesen
