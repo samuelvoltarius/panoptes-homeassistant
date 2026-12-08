@@ -62,3 +62,59 @@ async def test_auto_schlaeft_takt_wird_gestreckt_und_zurueckgesetzt(
     assert c.fehler_in_folge == 0
     assert c.update_interval == POLL_OHNE_PUSH
     await hass.config_entries.async_unload(eintrag.entry_id)
+
+
+# ---------------------------------------------------------------- H-3: Rumpf ganz lesen, nicht nur den Puffer
+class _Haeppchen:
+    """Wie aiohttp.StreamReader: read(n) liefert höchstens, was gerade da ist – hier je 1000 Bytes."""
+
+    def __init__(self, daten: bytes, stueck: int = 1000) -> None:
+        self._daten = daten
+        self._stueck = stueck
+
+    async def read(self, n: int = -1) -> bytes:
+        await asyncio.sleep(0)
+        teil, self._daten = self._daten[: min(n, self._stueck)], self._daten[min(n, self._stueck):]
+        return teil
+
+
+async def test_lies_begrenzt_liest_bis_zum_ende() -> None:
+    from custom_components.panoptes.api import lies_begrenzt
+
+    daten = bytes(range(256)) * 40  # 10 240 Bytes in 11 Häppchen
+    assert await lies_begrenzt(_Haeppchen(daten), 20_000) == daten
+    assert await lies_begrenzt(_Haeppchen(daten), len(daten)) == daten  # genau an der Grenze
+    assert await lies_begrenzt(_Haeppchen(daten), len(daten) - 1) is None  # ein Byte zu viel
+    assert await lies_begrenzt(_Haeppchen(b""), 10) == b""
+
+
+async def test_grosses_bild_kommt_ganz_an(hass: HomeAssistant, panoptes: FakePanoptes) -> None:
+    from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+    from custom_components.panoptes.api import PanoptesApi
+
+    from .conftest import BILD, TOKEN
+
+    panoptes.bild = BILD + b"\0" * (1536 * 1024)  # 1,5 MB: kommt über das Netz in vielen Stücken
+    api = PanoptesApi(async_get_clientsession(hass), panoptes.url, TOKEN)
+    inhalt, art = await api.fahrzeugbild()
+    assert art == "image/png"
+    assert inhalt == panoptes.bild
+
+
+async def test_webhook_rumpf_in_haeppchen() -> None:
+    import json as _json
+
+    from custom_components.panoptes import webhook as wh
+
+    class _Anfrage:
+        content_length = None
+
+        def __init__(self, roh: bytes) -> None:
+            self.content = _Haeppchen(roh, 512)
+
+    rumpf = {"v": 1, "art": "zustand", "zustand": {"felder": [{"key": f"k{i}", "titel": "x" * 40} for i in range(200)]}}
+    roh = _json.dumps(rumpf).encode()
+    assert len(roh) > 5000
+    assert await wh._lies(_Anfrage(roh)) == rumpf  # noqa: SLF001
+    assert await wh._lies(_Anfrage(b" " * (wh.MAX_GROESSE + 1))) is None  # noqa: SLF001

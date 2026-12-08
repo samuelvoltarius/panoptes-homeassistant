@@ -27,7 +27,7 @@ from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .api import PanoptesGesperrt
+from .api import PanoptesGesperrt, lies_begrenzt
 from .const import (
     AKTION_VORHEIZEN,
     AKTION_VORHEIZEN_AUS,
@@ -60,8 +60,8 @@ async def _lies(request: web.Request) -> dict[str, Any] | None:
     if request.content_length and request.content_length > MAX_GROESSE:
         return None
     try:
-        roh = await request.content.read(MAX_GROESSE + 1)
-        if len(roh) > MAX_GROESSE:
+        roh = await lies_begrenzt(request.content, MAX_GROESSE)
+        if roh is None:
             return None
         daten = json.loads(roh)
     except (ValueError, UnicodeDecodeError):

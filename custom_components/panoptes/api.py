@@ -246,8 +246,8 @@ class PanoptesApi:
                 art = (antwort.content_type or "").lower()
                 if not art.startswith("image/"):
                     raise PanoptesFehler("kein_bild")
-                inhalt = await antwort.content.read(BILD_HOECHSTENS + 1)
-                if len(inhalt) > BILD_HOECHSTENS:
+                inhalt = await lies_begrenzt(antwort.content, BILD_HOECHSTENS)
+                if inhalt is None:
                     raise PanoptesFehler("bild_zu_gross")
                 return inhalt, art
         except (TimeoutError, aiohttp.ClientError) as err:
@@ -321,6 +321,22 @@ class PanoptesApi:
                 raise PanoptesFehler(str(antwort.status), antwort.status)
             async for art, daten in lies_sse(antwort.content):
                 yield art, daten
+
+
+async def lies_begrenzt(inhalt: aiohttp.StreamReader, hoechstens: int) -> bytes | None:
+    """Ganzen Rumpf lesen, höchstens ``hoechstens`` Bytes; mehr → None.
+
+    H-3 (Rundgang 08.12.2026): ``read(n)`` liefert nur, was gerade im Puffer liegt, nicht n Bytes. Ein einzelner Aufruf
+    schnitt große Antworten (Bild, Webhook-Rumpf) mitten drin ab. Darum bis zum Ende (leeres Stück) weiterlesen.
+    """
+    teile = bytearray()
+    while True:
+        stueck = await inhalt.read(hoechstens + 1 - len(teile))
+        if not stueck:
+            return bytes(teile)
+        teile += stueck
+        if len(teile) > hoechstens:
+            return None
 
 
 async def lies_sse(inhalt: aiohttp.StreamReader) -> AsyncIterator[tuple[str, dict[str, Any]]]:
