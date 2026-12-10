@@ -15,6 +15,8 @@ Du gibst die Adresse ein, vergleichst eine Prüfzahl und tippst in Panoptes auf 
   Sie kommen auch als HA-Events: `panoptes_ankunft`, `panoptes_abfahrt`, `panoptes_waechter_ereignis`
 - **Position** als `device_tracker` nur, wenn du sie zweimal erlaubst: in Panoptes („Position mit Home Assistant teilen“)
   **und** in den Optionen der Integration. Standard ist aus.
+  Antwortet Panoptes ohne Position (nicht geteilt, kein GPS), steht sie auf „unbekannt“, „nicht verfügbar“ nur, wenn
+  Panoptes nicht antwortet. Eine Position wird nie erfunden.
 - **Gang** als Auswahl P, R, N, D. Ist er nicht bekannt, steht „unbekannt“ da. **Kilometerstand** als Gesamtzähler
   (`total_increasing`), passend für die Langzeitstatistik.
 
@@ -36,6 +38,15 @@ Du gibst die Adresse ein, vergleichst eine Prüfzahl und tippst in Panoptes auf 
   gleichen Modells, die einzelnen Tage als Attribut. Tage ohne Fahrt bleiben leer.
 - **Fahrzeugbild**: das offizielle Bild deines Autos von BYD als Bild-Entität, nur zur Anzeige auf deinen eigenen Geräten.
 - **Ladegrenze und Ladeende laut BYD-Cloud** erscheinen als Sensoren, sobald die Cloud sie meldet.
+
+**Wallbox aus Panoptes übernehmen (ab 0.5.0, Panoptes 0.1.43.41, nur Weg „Direkt“)**
+- Die Wallbox richtest du einmal im Auto ein. In den Optionen der Integration holt **„Wallbox aus Panoptes übernehmen“** die
+  Einrichtung einer Tuya-Wallbox im Heimnetz (Gerät, Adresse, Modell, Schlüssel) ab. Je Wallbox gibt es einen Diagnose-Sensor mit dem Modell.
+- Den Schlüssel gibt Panoptes nur heraus, wenn du es im Auto erlaubst: **Wallbox → Cockpit und Home Assistant → Wallbox-Schlüssel
+  weitergeben** (ab Werk aus). Ohne Erlaubnis übernimmt Home Assistant nichts und sagt dir, wo du es einschaltest.
+- Home Assistant überschreibt nie still: Eine abweichende Einrichtung ersetzt es nur, wenn du „ersetzen“ anhakst.
+- Der Schlüssel liegt nur in dieser Integration, nie in Entitäten, Attributen oder Logs. Laden und Steuern gehen in dieser Version noch
+  nicht über Home Assistant.
 
 **Von Home Assistant ins Auto** (nur Panoptes-eigene Funktionen)
 - Schalter **Wächter** an/aus
@@ -66,7 +77,7 @@ Du gibst die Adresse ein, vergleichst eine Prüfzahl und tippst in Panoptes auf 
 
 ## Voraussetzungen
 - Home Assistant **2025.2** oder neuer
-- Panoptes **0.1.32** oder neuer (Ladekosten, Ersparnis, Clips, Meldungen und BYD-Verbrauch ab **0.1.43.21**)
+- Panoptes **0.1.32** oder neuer (Ladekosten, Ersparnis, Clips, Meldungen und BYD-Verbrauch ab **0.1.43.21**, Wallbox übernehmen ab **0.1.43.41**)
 - Home Assistant erreicht das Auto auf Port **8180**: gleiches WLAN oder gleiches Tailnet (Panoptes-Fernzugang)
 
 **Unterwegs im Mobilfunk** geht es nur über Tailscale. Dass das Auto selbst über das Internet an Home Assistant sendet, kann

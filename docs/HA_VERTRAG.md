@@ -42,6 +42,8 @@ setzen keine bestimmte HA-Installation voraus.
 - `gesundheit.zustand`: `ok | warnung` (nur mqtt_getrennt/telemetrie_alt) `| fehler`. `punkte[]` aus den Befund-Kennungen.
 - `f1.stufe`: `reicht | knapp | reicht_nicht | keine_route | unbekannt`.
 - `position` nur, wenn `ha.positionTeilen` = true (Standard aus, nurLesendExtern): `{lat, lon, genauigkeitM, zeit}`, sonst `null`.
+  Optional (HA ab 0.5.0): ohne Koordinaten `{grund: "aus"|"kein_fix"|…}`. HA zeigt dann „unbekannt“ und den Grund als Attribut;
+  „nicht verfügbar“ nur, wenn Panoptes nicht antwortet. Unvollständige oder ungültige Koordinaten gelten als keine Position.
   HA legt zusätzlich nur bei eigener Option einen device_tracker an.
 - Teil-Updates erlaubt: fehlende Schlüssel = unverändert. `null` = „nicht verfügbar“.
 
@@ -138,6 +140,19 @@ Antwort `200`:
   `einstellung`; Einstellungen über `PUT /api/einstellungen`). Alle Pfade gehören ausdrücklich in die Kopplungs-Erlaubnisliste.
 - mDNS `_panoptes._tcp` **Standard aus** (`ha.mdns`, nurLesendExtern). TXT nur eine eigene Zufalls-`id`, `api=1`.
 - Fehlt die Schnittstelle (404), bricht HA die Einrichtung ab und meldet sich selbst ab.
+
+### C1 Wallbox-Einrichtung übernehmen (ab Panoptes 0.1.43.41, HA 0.5.0, nur Weg „Direkt“)
+- Nur lesen: `GET /api/wallbox/einrichtung` (Vertrag `wallbox-einrichtung/1`, nur für Kopplungsart `homeassistant`/`cockpit`, sonst
+  403 `nur_cockpit_oder_ha`) und `GET /api/wallbox/modelle` (Tuya-/Modbus-Liste mit sha256, für die DP-Zuordnung).
+- `POST /api/wallbox/teilen` ruft HA nie auf. Den Schalter „Wallbox-Schlüssel weitergeben“ (ab Werk aus) setzt nur der Besitzer am Auto
+  oder im Heimnetz mit Login.
+- Auslöser nur von Hand: Optionen → „Wallbox aus Panoptes übernehmen“. HA zeigt Titel und Modell und speichert erst nach Bestätigung.
+  Weicht eine schon übernommene Einrichtung ab, muss „ersetzen“ ausdrücklich angehakt werden. Gleiche Einrichtung → nichts zu tun.
+- Übernommen wird nur Tuya im Heimnetz: `geraeteId` `[A-Za-z0-9]{6,40}`, private IP, `version` 3.1–3.5, `localKey` (16 Zeichen),
+  `modell`, DP-Zuordnung (eigene `zuordnung` vor Modellliste), höchstens 4 Geräte. Unvollständige Geräte werden übersprungen.
+- `schluesselGeteilt:false` → nichts übernehmen, Hinweis, wo man es im Auto erlaubt. evcc/HA als Quelle → nichts zu übernehmen.
+- Der `localKey` liegt nur in den Config-Entry-Daten (`wallbox`), nie in Logs, Entitäten, Attributen; die Diagnose schwärzt
+  `localKey`, `geraeteId`, `ip`. Entität je Gerät: Diagnose-Sensor „Wallbox …“ mit dem Modell. Steuern/Freigaben übernimmt HA nicht.
 
 ## Prüfpunkte für das Auto
 1. Ein Auftragstyp außerhalb von A3 → Quittung `unbekannt`, keine Wirkung. Auch `typ:"einstellung"` mit `key` remote./auth./adb./deterrent.* → `nurLesendExtern`.
