@@ -142,7 +142,40 @@ VERBOTENE_PRAEFIXE = (
     "/api/vehicle", "/api/quick-controls", "/api/keymap", "/api/automations", "/api/start",
     "/api/stop", "/api/stream", "/api/kopplung/", "/api/kopplungen", "/api/system/tailscale",
     "/api/surveillance/enable", "/api/surveillance/disable", "/auth/token",
+    # Wallbox: HA liest nur Einrichtung + Modellliste. Freigabe, Steuern, Einstellungen und der Schalter
+    # „teilen“ (nur am Auto) bleiben tabu.
+    "/api/wallbox/teilen", "/api/wallbox/steuern", "/api/wallbox/freigabe", "/api/wallbox/einstellungen",
+    "/api/wallbox/automation", "/api/wallbox/tuya",
 )
+
+# Wallbox wie in Panoptes 0.1.43.41 (WallboxEinrichtung.ausfuhr). Der Schlüssel ist ein Testwert.
+WALLBOX_SCHLUESSEL = "0123456789abcdef"
+WALLBOX_GERAET: dict[str, Any] = {
+    "schluessel": "garage", "titel": "Garage", "geraeteId": "bf9988776655443322", "ip": "192.168.1.30",
+    "version": "3.3", "modell": "qccdz-standard", "zuordnung": None,
+}
+WALLBOX_MODELLE: dict[str, Any] = {
+    "ok": True,
+    "tuya": {
+        "version": 1,
+        "modelle": [
+            {
+                "id": "qccdz-standard",
+                "name": "Tuya-Ladegerät (Standardkategorie qccdz)",
+                "dp": {
+                    "schalter": {"dp": "18", "code": "switch"},
+                    "strom": {"dp": "4", "code": "charge_cur_set", "min": 6, "max": 16, "faktor": 1},
+                    "status": {"dp": "3", "code": "work_state", "laedt": ["charger_charging"]},
+                    "leistung": {"dp": "9", "code": "power_total", "faktorW": 1},
+                },
+            }
+        ],
+    },
+    "tuyaSha256": "ad21b197" + "0" * 56,
+    "modbus": {"version": 1, "modelle": []},
+    "modbusSha256": "1" * 64,
+}
+
 
 
 class FakePanoptes:
@@ -169,6 +202,14 @@ class FakePanoptes:
         self.sse_offen = 0
         self.widerrufen: list[str] = []
         self.url = ""
+        # Was GET /api/ha/v1/zustand?position=1 als "position" liefert (None = Panoptes ohne Position).
+        self.position_antwort: dict[str, Any] | None = {"lat": 48.2, "lon": 16.37, "genauigkeitM": 8, "zeit": 1}
+        # Wallbox (ab 0.1.43.41): Schalter „teilen“ ab Werk aus, Kopplungsart wie bei HA.
+        self.mit_wallbox = True
+        self.kopplung_art = "homeassistant"
+        self.wallbox_quelle: str | None = "tuya"
+        self.wallbox_geraete: list[dict[str, Any]] = [dict(WALLBOX_GERAET, localKey=WALLBOX_SCHLUESSEL)]
+        self.wallbox_teilen = False
 
     def _auth(self, request: web.Request) -> str | None:
         kopf = request.headers.get("Authorization", "")
@@ -206,6 +247,8 @@ class FakePanoptes:
         r.add_get("/api/einstellungen/schema", self.get_schema)
         r.add_get("/api/einstellungen", self.get_werte)
         r.add_put("/api/einstellungen", self.put_werte)
+        r.add_get("/api/wallbox/einrichtung", self.wallbox_einrichtung)
+        r.add_get("/api/wallbox/modelle", self.wallbox_modelle)
         return app
 
     # --- Kopplung
@@ -256,7 +299,7 @@ class FakePanoptes:
             return web.json_response({"grund": "token"}, status=401)
         daten = copy.deepcopy(self.zustand)
         if request.query.get("position") == "1":
-            daten["position"] = {"lat": 48.2, "lon": 16.37, "genauigkeitM": 8, "zeit": 1}
+            daten["position"] = copy.deepcopy(self.position_antwort)
         return web.json_response(daten)
 
     async def get_daten(self, request: web.Request) -> web.Response:
@@ -334,6 +377,42 @@ class FakePanoptes:
         if gespeichert:
             self.etag += 1
         return web.json_response({"ok": not fehler, "etag": f"w-{self.etag}", "gespeichert": gespeichert, "fehler": fehler})
+
+    # --- Wallbox (Vertrag wallbox-einrichtung/1)
+    def _wallbox_gesperrt(self, request: web.Request) -> web.Response | None:
+        if not self._auth(request):
+            return web.json_response({}, status=401)
+        if not self.mit_wallbox:  # Panoptes vor 0.1.43.41: ExternGuard sperrt den unbekannten Pfad
+            return web.json_response({"error": "Nicht für gekoppelte Geräte"}, status=403)
+        return None
+
+    async def wallbox_einrichtung(self, request: web.Request) -> web.Response:
+        if (gesperrt := self._wallbox_gesperrt(request)) is not None:
+            return gesperrt
+        if self.kopplung_art not in ("cockpit", "homeassistant"):
+            return web.json_response({"ok": False, "grund": "nur_cockpit_oder_ha"}, status=403)
+        o: dict[str, Any] = {
+            "ok": True, "vertrag": "wallbox-einrichtung/1", "quelle": self.wallbox_quelle,
+            "eingerichtet": self.wallbox_quelle is not None, "schluesselGeteilt": self.wallbox_teilen,
+        }
+        if self.wallbox_quelle == "evcc":
+            o["evcc"] = {"url": "http://192.168.1.20:7070", "apiKeyGesetzt": True}
+        if self.wallbox_geraete and self.wallbox_quelle is not None:
+            aus = []
+            for g in self.wallbox_geraete:
+                a = {k: v for k, v in g.items() if k != "localKey"}
+                a["localKeyGesetzt"] = bool(g.get("localKey"))
+                if self.wallbox_teilen and g.get("localKey"):
+                    a["localKey"] = g["localKey"]
+                aus.append(a)
+            o["tuya"] = {"zugang": "lan", "geraete": aus}
+        o["modelle"] = {"pfad": "/api/wallbox/modelle", "tuyaVersion": 1, "tuyaSha256": WALLBOX_MODELLE["tuyaSha256"]}
+        return web.json_response(o)
+
+    async def wallbox_modelle(self, request: web.Request) -> web.Response:
+        if (gesperrt := self._wallbox_gesperrt(request)) is not None:
+            return gesperrt
+        return web.json_response(WALLBOX_MODELLE)
 
     async def aktion(self, request: web.Request) -> web.Response:
         if not self._auth(request):

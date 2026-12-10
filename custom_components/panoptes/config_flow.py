@@ -30,12 +30,15 @@ from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResultType, UnknownFlow
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
+from homeassistant.util import dt as dt_util
 
 from .api import (
     KopplungsAnfrage,
     KopplungsErgebnis,
+    PanoptesAnmeldungFehlt,
     PanoptesApi,
     PanoptesFehler,
+    PanoptesGesperrt,
     PanoptesNichtErreichbar,
     PanoptesNichtVorhanden,
     PanoptesZuOft,
@@ -54,6 +57,7 @@ from .const import (
     CONF_KOPPLUNG_ID,
     CONF_TOKEN,
     CONF_URL,
+    CONF_WALLBOX,
     DOMAIN,
     KOPPLUNG_HOECHSTENS_S,
     OPT_EINSTELLUNGEN,
@@ -61,6 +65,10 @@ from .const import (
     WEBHOOK_VERFUEGBAR,
 )
 
+from .wallbox import WallboxNichtUebernehmbar, WallboxVorschlag
+from .wallbox import gleich as wallbox_gleich
+from .wallbox import liste_fuer_anzeige as wallbox_liste
+from .wallbox import vorschlag as wallbox_vorschlag
 from .webhook import Einrichtung, ermittle_adressen, gueltig_bis_text, telegram_link
 
 _LOGGER = logging.getLogger(__name__)
@@ -612,14 +620,28 @@ class PanoptesConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class PanoptesOptionsFlow(OptionsFlow):
-    """Position (device_tracker) und Einstellungs-Entitäten ein-/ausschalten."""
+    """Position (device_tracker) und Einstellungs-Entitäten ein-/ausschalten; Wallbox aus Panoptes übernehmen."""
+
+    def __init__(self) -> None:
+        self._vorschlag: WallboxVorschlag | None = None
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        # Die Wallbox-Einrichtung gibt es nur über die Auto-API (Weg „Direkt“).
+        if self.config_entry.data.get(CONF_MODUS, MODUS_DIREKT) != MODUS_DIREKT:
+            return await self.async_step_einstellungen(user_input)
+        optionen = ["einstellungen", "wallbox"]
+        if self.config_entry.data.get(CONF_WALLBOX):
+            optionen.append("wallbox_entfernen")
+        return self.async_show_menu(step_id="init", menu_options=optionen)
+
+    async def async_step_einstellungen(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(data=user_input)
         optionen = self.config_entry.options
         return self.async_show_form(
-            step_id="init",
+            step_id="einstellungen",
             data_schema=vol.Schema(
                 {
                     vol.Required(
@@ -630,4 +652,88 @@ class PanoptesOptionsFlow(OptionsFlow):
                     ): bool,
                 }
             ),
+        )
+
+    # ------------------------------------------------------------------ Wallbox aus Panoptes
+    async def async_step_wallbox(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Einrichtung lesen, zeigen, erst nach Bestätigung speichern – nie still überschreiben."""
+        alt = self.config_entry.data.get(CONF_WALLBOX)
+        if self._vorschlag is None:
+            api = PanoptesApi(
+                async_get_clientsession(self.hass),
+                self.config_entry.data[CONF_URL],
+                self.config_entry.data.get(CONF_TOKEN),
+            )
+            try:
+                einrichtung = await api.wallbox_einrichtung()
+            except PanoptesNichtErreichbar:
+                return self.async_abort(reason="nicht_erreichbar")
+            except PanoptesAnmeldungFehlt:
+                return self.async_abort(reason="wallbox_anmeldung")
+            except PanoptesNichtVorhanden:
+                return self.async_abort(reason="wallbox_panoptes_zu_alt")
+            except PanoptesGesperrt as err:
+                # nur_cockpit_oder_ha = falsche Kopplungsart; alles andere = Panoptes vor 0.1.43.41 (ExternGuard).
+                grund = "wallbox_nicht_erlaubt" if err.grund == "nur_cockpit_oder_ha" else "wallbox_panoptes_zu_alt"
+                return self.async_abort(reason=grund)
+            except PanoptesFehler:
+                return self.async_abort(reason="unbekannt")
+            try:
+                modelle: dict[str, Any] | None = await api.wallbox_modelle()
+            except PanoptesFehler:
+                modelle = None  # ohne Liste nur ohne DP-Zuordnung, die Einrichtung selbst geht trotzdem
+            try:
+                self._vorschlag = wallbox_vorschlag(einrichtung, modelle)
+            except WallboxNichtUebernehmbar as err:
+                return self.async_abort(reason=err.grund, description_placeholders=err.platzhalter)
+            if wallbox_gleich(alt, self._vorschlag):
+                return self.async_abort(reason="wallbox_unveraendert")
+
+        ersetzen = bool(alt)
+        fehler: dict[str, str] = {}
+        if user_input is not None:
+            if ersetzen and user_input.get("ersetzen") is not True:
+                fehler["ersetzen"] = "wallbox_ersetzen_bestaetigen"
+            else:
+                daten = self._vorschlag.als_daten(dt_util.utcnow().isoformat(timespec="seconds"))
+                self.hass.config_entries.async_update_entry(
+                    self.config_entry, data={**self.config_entry.data, CONF_WALLBOX: daten}
+                )
+                self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+                _LOGGER.info("Wallbox-Einrichtung aus Panoptes übernommen (%d Gerät(e))", len(daten["geraete"]))
+                return self.async_create_entry(data=dict(self.config_entry.options))
+
+        schema = vol.Schema({vol.Required("ersetzen", default=False): bool}) if ersetzen else vol.Schema({})
+        return self.async_show_form(
+            step_id="wallbox_ersetzen" if ersetzen else "wallbox",
+            data_schema=schema,
+            errors=fehler,
+            description_placeholders={
+                "geraete": wallbox_liste(self._vorschlag.geraete),
+                "uebersprungen": str(self._vorschlag.uebersprungen),
+                "ohne_zuordnung": ", ".join(self._vorschlag.ohne_zuordnung) or "–",
+                "bisher": wallbox_liste((alt or {}).get("geraete") or []),
+            },
+        )
+
+    async def async_step_wallbox_ersetzen(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        return await self.async_step_wallbox(user_input)
+
+    async def async_step_wallbox_entfernen(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Übernommene Einrichtung samt Schlüssel aus HA löschen (in Panoptes bleibt alles, wie es ist)."""
+        if user_input is not None:
+            daten = {k: v for k, v in self.config_entry.data.items() if k != CONF_WALLBOX}
+            self.hass.config_entries.async_update_entry(self.config_entry, data=daten)
+            self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+            return self.async_create_entry(data=dict(self.config_entry.options))
+        return self.async_show_form(
+            step_id="wallbox_entfernen",
+            data_schema=vol.Schema({}),
+            description_placeholders={
+                "bisher": wallbox_liste((self.config_entry.data.get(CONF_WALLBOX) or {}).get("geraete") or [])
+            },
         )

@@ -89,6 +89,14 @@
     "step": {
       "init": {
         "title": "Panoptes",
+        "menu_options": {
+          "einstellungen": "Optionen",
+          "wallbox": "Wallbox aus Panoptes übernehmen",
+          "wallbox_entfernen": "Übernommene Wallbox aus Home Assistant entfernen"
+        }
+      },
+      "einstellungen": {
+        "title": "Panoptes",
         "data": {
           "position": "Position als Gerätetracker",
           "einstellungen": "Panoptes-Einstellungen als Entitäten"
@@ -97,7 +105,39 @@
           "position": "Nur wirksam, wenn „Position mit Home Assistant teilen“ auch in Panoptes eingeschaltet ist.",
           "einstellungen": "Nur gespeicherte Panoptes-Einstellungen. Fahrzeugbefehle (Klima, Schloss, Licht, Hupe, Fenster) gibt es bewusst nicht. Zugangseinstellungen bleiben nur lesbar."
         }
+      },
+      "wallbox": {
+        "title": "Wallbox aus Panoptes übernehmen",
+        "description": "Panoptes gibt diese Wallbox weiter:\n{geraete}\n\nHome Assistant speichert Gerät, Adresse im Heimnetz, Modell und Schlüssel nur in dieser Integration. Der Schlüssel erscheint nie in Entitäten, Attributen oder Logs. Angelegt wird je Wallbox ein Diagnose-Sensor mit dem Modell. Laden und Steuern gehen in dieser Version noch nicht über Home Assistant.\n\nÜbersprungen (unvollständig): {uebersprungen}. Ohne bekannte DP-Zuordnung: {ohne_zuordnung}."
+      },
+      "wallbox_ersetzen": {
+        "title": "Wallbox aus Panoptes übernehmen",
+        "description": "In Panoptes ist die Wallbox anders eingerichtet als in Home Assistant.\n\n**Bisher in Home Assistant:**\n{bisher}\n\nPanoptes gibt diese Wallbox weiter:\n{geraete}\n\nHome Assistant speichert Gerät, Adresse im Heimnetz, Modell und Schlüssel nur in dieser Integration. Der Schlüssel erscheint nie in Entitäten, Attributen oder Logs. Angelegt wird je Wallbox ein Diagnose-Sensor mit dem Modell. Laden und Steuern gehen in dieser Version noch nicht über Home Assistant.\n\nÜbersprungen (unvollständig): {uebersprungen}. Ohne bekannte DP-Zuordnung: {ohne_zuordnung}.",
+        "data": {
+          "ersetzen": "Bisherige Einrichtung ersetzen"
+        }
+      },
+      "wallbox_entfernen": {
+        "title": "Wallbox entfernen",
+        "description": "Home Assistant löscht die übernommene Einrichtung samt Schlüssel:\n{bisher}\n\nIn Panoptes bleibt alles, wie es ist."
       }
+    },
+    "error": {
+      "wallbox_ersetzen_bestaetigen": "Bitte bestätigen, dass die bisherige Einrichtung ersetzt wird."
+    },
+    "abort": {
+      "nicht_erreichbar": "Panoptes ist nicht erreichbar. Gleiches WLAN oder Tailscale? Auto wach?",
+      "unbekannt": "Unerwarteter Fehler.",
+      "wallbox_anmeldung": "Die Kopplung mit Panoptes ist abgelaufen. Bitte zuerst neu verbinden.",
+      "wallbox_panoptes_zu_alt": "Diese Panoptes-Version gibt die Wallbox-Einrichtung noch nicht weiter (ab 0.1.43.41). Bitte Panoptes aktualisieren.",
+      "wallbox_nicht_erlaubt": "Panoptes gibt die Wallbox-Einrichtung nur an Kopplungen der Art „Home Assistant“ oder „Cockpit“ weiter.",
+      "wallbox_vertrag": "Panoptes antwortet in einem unbekannten Format. Bitte die Integration aktualisieren.",
+      "wallbox_nicht_eingerichtet": "In Panoptes ist noch keine Wallbox eingerichtet. Richte sie einmal im Auto unter **Wallbox** ein.",
+      "wallbox_nichts_zu_uebernehmen": "Panoptes erreicht die Wallbox über „{quelle}“. Dafür gibt Panoptes keine Zugangsdaten weiter, in Home Assistant gibt es deshalb nichts zu übernehmen. Übernehmen lässt sich nur eine Tuya-Wallbox im Heimnetz.",
+      "wallbox_nicht_freigegeben": "Der Besitzer hat die Weitergabe in Panoptes nicht erlaubt. Home Assistant hat nichts übernommen.\n\nSo erlaubst du es: im Auto in Panoptes **Wallbox** öffnen, Karte **Cockpit und Home Assistant**, Schalter **Wallbox-Schlüssel weitergeben** einschalten. Das geht nur am Auto oder im Heimnetz mit Login. Danach hier erneut auf „Wallbox aus Panoptes übernehmen“ tippen.",
+      "wallbox_ohne_schluessel": "Die Weitergabe ist erlaubt, aber in Panoptes ist für die Wallbox kein Schlüssel hinterlegt. Hole ihn zuerst im Auto unter **Wallbox**.",
+      "wallbox_daten_unvollstaendig": "Panoptes hat die Wallbox nicht so eingerichtet, dass Home Assistant sie im Heimnetz erreicht (Geräte-ID, Adresse im Heimnetz oder Protokollversion fehlen, z. B. bei reinem Cloud-Zugang). Nichts übernommen.",
+      "wallbox_unveraendert": "Home Assistant hat diese Wallbox-Einrichtung schon. Nichts geändert."
     }
   },
   "entity": {
@@ -666,6 +706,9 @@
       },
       "t_ladeplan_ersparnis": {
         "name": "Ladeplan: Ersparnis (Schätzung)"
+      },
+      "wallbox": {
+        "name": "Wallbox {name}"
       }
     },
     "binary_sensor": {

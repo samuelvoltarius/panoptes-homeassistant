@@ -10,7 +10,9 @@ from homeassistant.core import HomeAssistant
 from .const import CONF_AUTO_ID, CONF_KOPPLUNG_ID, CONF_TOKEN, CONF_URL
 from .coordinator import PanoptesConfigEntry
 
-SCHWAERZEN = {CONF_TOKEN, "geheimnis", "webhook_id", "adressen", "haId", CONF_KOPPLUNG_ID, CONF_AUTO_ID, CONF_URL, "autoId", "position", "lat", "lon"}
+SCHWAERZEN = {CONF_TOKEN, "geheimnis", "webhook_id", "adressen", "haId", CONF_KOPPLUNG_ID, CONF_AUTO_ID, CONF_URL, "autoId", "position", "lat", "lon",
+              # Wallbox aus Panoptes: Schlüssel, Gerät und Adresse nie in den Diagnose-Download
+              "localKey", "geraeteId", "ip"}
 
 
 async def async_get_config_entry_diagnostics(

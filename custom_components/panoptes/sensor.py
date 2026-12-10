@@ -11,11 +11,13 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_WALLBOX,
     F1_STUFEN,
     FELD_REICHWEITE,
     FELD_VERBRAUCH_50KM,
@@ -103,6 +105,23 @@ async def async_setup_entry(
 
     daten_sensoren()
     entry.async_on_unload(coordinator.async_add_listener(daten_sensoren))
+
+    # Wallbox aus Panoptes übernommen (Optionen → „Wallbox aus Panoptes übernehmen“): je Gerät ein Diagnose-Sensor.
+    wallbox = entry.data.get(CONF_WALLBOX)
+    geraete = [g for g in (wallbox or {}).get("geraete") or [] if isinstance(g, dict)]
+    _alte_wallboxen_entfernen(hass, entry, {f"wallbox_{g.get('schluessel')}" for g in geraete})
+    if geraete:
+        async_add_entities(WallboxSensor(coordinator, wallbox, g) for g in geraete)
+
+
+def _alte_wallboxen_entfernen(hass: HomeAssistant, entry: PanoptesConfigEntry, behalten: set[str]) -> None:
+    """Wallbox entfernt oder ersetzt: deren Sensoren nicht als „nicht verfügbar“ liegen lassen."""
+    basis = entry.unique_id or entry.entry_id
+    reg = er.async_get(hass)
+    for eintrag in er.async_entries_for_config_entry(reg, entry.entry_id):
+        rest = eintrag.unique_id.removeprefix(f"{basis}_")
+        if eintrag.domain == "sensor" and rest.startswith("wallbox_") and rest not in behalten:
+            reg.async_remove(eintrag.entity_id)
 
 
 class TelemetrieSensor(PanoptesEntity, SensorEntity):
@@ -238,3 +257,31 @@ class AppVersionSensor(PanoptesEntity, SensorEntity):
     @property
     def native_value(self) -> str | None:
         return self.coordinator.data.geraet.get("appVersion")
+
+
+class WallboxSensor(PanoptesEntity, SensorEntity):
+    """Eine aus Panoptes übernommene Wallbox: zeigt nur das Modell.
+
+    Nie sichtbar: localKey, Geräte-ID, Adresse (stehen nur in den Config-Entry-Daten). Die Integration spricht die
+    Wallbox in dieser Version nicht selbst an, deshalb gibt es keinen Lade- oder Stromwert.
+    """
+
+    _attr_translation_key = "wallbox"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:ev-station"
+
+    def __init__(self, coordinator: PanoptesCoordinator, wallbox: dict[str, Any], geraet: dict[str, Any]) -> None:
+        super().__init__(coordinator, f"wallbox_{geraet.get('schluessel')}")
+        self._attr_translation_placeholders = {"name": str(geraet.get("titel") or "")}
+        self._attr_native_value = geraet.get("modellName") or geraet.get("modell") or None
+        self._attr_extra_state_attributes = {
+            "quelle": "panoptes",
+            "modell": geraet.get("modell"),
+            "zuordnung_bekannt": isinstance(geraet.get("dp"), dict),
+            "uebernommen": wallbox.get("uebernommen"),
+        }
+
+    @property
+    def available(self) -> bool:
+        # Gespeicherte Einrichtung, hängt nicht davon ab, ob das Auto gerade erreichbar ist.
+        return True

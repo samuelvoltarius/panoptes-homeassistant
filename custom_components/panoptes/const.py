@@ -36,6 +36,12 @@ STILLE_BIS_GETRENNT: Final = timedelta(minutes=5)
 
 MQTT_DISCOVERY_AUS: Final = "ha.mqttDiscoveryAus"
 
+# Wallbox-Einrichtung aus Panoptes (ab Panoptes 0.1.43.41, Vertrag wallbox-einrichtung/1). Liegt nur in den
+# Config-Entry-Daten – samt Tuya-localKey, der nie in Logs, Entitäten oder Attributen auftaucht.
+CONF_WALLBOX: Final = "wallbox"
+WALLBOX_VERTRAG: Final = "wallbox-einrichtung/1"
+WALLBOX_MAX_GERAETE: Final = 4
+
 OPT_POSITION: Final = "position"
 OPT_EINSTELLUNGEN: Final = "einstellungen"
 

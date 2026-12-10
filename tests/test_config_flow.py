@@ -289,6 +289,10 @@ async def test_reconfigure(hass: HomeAssistant, panoptes: FakePanoptes, eintrag)
 async def test_optionen(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:
     await einrichten(hass, eintrag)
     ergebnis = await hass.config_entries.options.async_init(eintrag.entry_id)
+    assert ergebnis["type"] is FlowResultType.MENU
+    assert ergebnis["menu_options"] == ["einstellungen", "wallbox"]
+    ergebnis = await hass.config_entries.options.async_configure(ergebnis["flow_id"], {"next_step_id": "einstellungen"})
+    assert ergebnis["step_id"] == "einstellungen"
     ergebnis = await hass.config_entries.options.async_configure(
         ergebnis["flow_id"], {OPT_POSITION: True, OPT_EINSTELLUNGEN: True}
     )

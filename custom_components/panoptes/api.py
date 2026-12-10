@@ -275,6 +275,21 @@ class PanoptesApi:
         _, daten = await self._anfrage("GET", "/api/einstellungen")
         return daten
 
+    # ------------------------------------------------------------------ Wallbox (nur lesen)
+    async def wallbox_einrichtung(self) -> dict[str, Any]:
+        """GET /api/wallbox/einrichtung (Vertrag wallbox-einrichtung/1, ab Panoptes 0.1.43.41).
+
+        Enthält den Tuya-localKey nur, wenn der Besitzer die Weitergabe im Auto erlaubt hat. Die Antwort trägt damit
+        ein Geheimnis: nie loggen. Den Schalter ``POST /api/wallbox/teilen`` kennt dieser Client absichtlich nicht.
+        """
+        _, daten = await self._anfrage("GET", "/api/wallbox/einrichtung")
+        return daten
+
+    async def wallbox_modelle(self) -> dict[str, Any]:
+        """GET /api/wallbox/modelle: Tuya-/Modbus-Modelllisten (öffentliche Datentabellen, mit sha256)."""
+        _, daten = await self._anfrage("GET", "/api/wallbox/modelle")
+        return daten
+
     # ------------------------------------------------------------------ Schreiben
     async def einstellung_setzen(self, etag: str | None, key: str, wert: Any) -> dict[str, Any]:
         """Ein Feld speichern. Bei veraltetem etag einmal mit frischem etag wiederholen."""

@@ -89,6 +89,14 @@
     "step": {
       "init": {
         "title": "Panoptes",
+        "menu_options": {
+          "einstellungen": "Options",
+          "wallbox": "Take over wallbox from Panoptes",
+          "wallbox_entfernen": "Remove taken-over wallbox from Home Assistant"
+        }
+      },
+      "einstellungen": {
+        "title": "Panoptes",
         "data": {
           "position": "Position as device tracker",
           "einstellungen": "Panoptes settings as entities"
@@ -97,7 +105,39 @@
           "position": "Only works if “Share position with Home Assistant” is also enabled in Panoptes.",
           "einstellungen": "Stored Panoptes settings only. Vehicle commands (climate, locks, lights, horn, windows) are deliberately not available. Access settings stay read-only."
         }
+      },
+      "wallbox": {
+        "title": "Take over wallbox from Panoptes",
+        "description": "Panoptes passes on this wallbox:\n{geraete}\n\nHome Assistant stores device, home network address, model and key only in this integration. The key never appears in entities, attributes or logs. One diagnostic sensor with the model is created per wallbox. Charging and control do not go through Home Assistant in this version yet.\n\nSkipped (incomplete): {uebersprungen}. Without known DP mapping: {ohne_zuordnung}."
+      },
+      "wallbox_ersetzen": {
+        "title": "Take over wallbox from Panoptes",
+        "description": "The wallbox is set up differently in Panoptes than in Home Assistant.\n\n**So far in Home Assistant:**\n{bisher}\n\nPanoptes passes on this wallbox:\n{geraete}\n\nHome Assistant stores device, home network address, model and key only in this integration. The key never appears in entities, attributes or logs. One diagnostic sensor with the model is created per wallbox. Charging and control do not go through Home Assistant in this version yet.\n\nSkipped (incomplete): {uebersprungen}. Without known DP mapping: {ohne_zuordnung}.",
+        "data": {
+          "ersetzen": "Replace the previous setup"
+        }
+      },
+      "wallbox_entfernen": {
+        "title": "Remove wallbox",
+        "description": "Home Assistant deletes the taken-over setup including the key:\n{bisher}\n\nNothing changes in Panoptes."
       }
+    },
+    "error": {
+      "wallbox_ersetzen_bestaetigen": "Please confirm that the previous setup will be replaced."
+    },
+    "abort": {
+      "nicht_erreichbar": "Panoptes is not reachable. Same Wi-Fi or Tailscale? Is the car awake?",
+      "unbekannt": "Unexpected error.",
+      "wallbox_anmeldung": "The pairing with Panoptes has expired. Please reconnect first.",
+      "wallbox_panoptes_zu_alt": "This Panoptes version does not pass on the wallbox setup yet (from 0.1.43.41). Please update Panoptes.",
+      "wallbox_nicht_erlaubt": "Panoptes only passes the wallbox setup on to pairings of type “Home Assistant” or “Cockpit”.",
+      "wallbox_vertrag": "Panoptes answers in an unknown format. Please update the integration.",
+      "wallbox_nicht_eingerichtet": "No wallbox is set up in Panoptes yet. Set it up once in the car under **Wallbox**.",
+      "wallbox_nichts_zu_uebernehmen": "Panoptes reaches the wallbox via “{quelle}”. Panoptes never passes on credentials for that, so there is nothing to take over. Only a Tuya wallbox on the home network can be taken over.",
+      "wallbox_nicht_freigegeben": "The owner has not allowed passing it on in Panoptes. Home Assistant took over nothing.\n\nTo allow it: in the car open **Wallbox** in Panoptes, card **Cockpit and Home Assistant**, turn on **Pass the wallbox key on**. This only works at the car or on the home network with login. Then tap “Take over wallbox from Panoptes” here again.",
+      "wallbox_ohne_schluessel": "Passing it on is allowed, but Panoptes has no key stored for the wallbox. Fetch it in the car under **Wallbox** first.",
+      "wallbox_daten_unvollstaendig": "Panoptes has not set up the wallbox in a way Home Assistant can reach on the home network (device id, home network address or protocol version missing, e.g. cloud-only access). Nothing taken over.",
+      "wallbox_unveraendert": "Home Assistant already has this wallbox setup. Nothing changed."
     }
   },
   "entity": {
@@ -666,6 +706,9 @@
       },
       "t_ladeplan_ersparnis": {
         "name": "Charge plan savings (estimate)"
+      },
+      "wallbox": {
+        "name": "Wallbox {name}"
       }
     },
     "binary_sensor": {
