@@ -22,7 +22,7 @@ from .const import ERLAUBTE_AKTIONEN, KOPPLUNG_ART, STANDARD_PORT
 _LOGGER = logging.getLogger(__name__)
 
 ZEITLIMIT = aiohttp.ClientTimeout(total=15)
-BILD_HOECHSTENS = 2 * 1024 * 1024
+BILD_HOECHSTENS = 3 * 1024 * 1024  # wie Panoptes selbst
 
 
 class PanoptesFehler(Exception):

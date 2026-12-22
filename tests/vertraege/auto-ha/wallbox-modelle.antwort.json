@@ -1,0 +1,78 @@
+{
+  "ok": true,
+  "tuya": {
+    "version": 1,
+    "modelle": [
+      {
+        "id": "qccdz-standard",
+        "name": "Tuya-Ladegerät (Beispiel)",
+        "hersteller": "<Hersteller>",
+        "beleg": "<Quelle + Datum>",
+        "erkennung": {
+          "lan": {
+            "3": "^charger_",
+            "4": "int",
+            "18": "bool"
+          },
+          "cloud": {
+            "work_state": "^charger_"
+          }
+        },
+        "dp": {
+          "schalter": {
+            "dp": "18",
+            "code": "switch"
+          },
+          "strom": {
+            "dp": "4",
+            "code": "charge_cur_set",
+            "min": 6,
+            "max": 16,
+            "faktor": 1
+          },
+          "status": {
+            "dp": "3",
+            "code": "work_state",
+            "laedt": [
+              "charger_charging"
+            ]
+          },
+          "leistung": {
+            "dp": "9",
+            "code": "power_total",
+            "faktorW": 1
+          }
+        }
+      }
+    ]
+  },
+  "tuyaSha256": "<sha256 der Tuya-Liste, 64 hex, über LF>",
+  "modbus": {
+    "version": 1,
+    "modelle": [
+      {
+        "id": "beispiel-modbus",
+        "name": "Modbus-Wallbox (Beispiel)",
+        "hersteller": "<Hersteller>",
+        "einheit": 255,
+        "port": 502,
+        "beleg": "<Quelle + Datum>",
+        "register": {
+          "status": {
+            "fc": 3,
+            "reg": 1000,
+            "typ": "u32",
+            "laedt": [
+              3
+            ],
+            "verbunden": [
+              2,
+              3
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "modbusSha256": "<sha256 der Modbus-Liste, 64 hex, über LF>"
+}

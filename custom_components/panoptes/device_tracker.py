@@ -64,10 +64,11 @@ class PanoptesPosition(PanoptesEntity, TrackerEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, str]:
-        """Liefert Panoptes einen Grund (``position: {"grund": …}``), steht er hier. Nie Koordinaten."""
+        """Liefert Panoptes einen Grund, steht er hier (``positionGrund`` neben der Position, ab 0.1.43.44; oder
+        ``position: {"grund": …}``). Nie Koordinaten."""
         if self._koordinaten() is not None:
             return {}
-        grund = self._position().get("grund")
+        grund = self._position().get("grund") or self.coordinator.data.zustand.get("positionGrund")
         if isinstance(grund, str) and grund.strip():
             return {"grund": grund.strip()[:40]}
         return {}

@@ -1,0 +1,260 @@
+{
+  "vertrag": "wallbox-einrichtung/1",
+  "stand": "2026-12-22",
+  "dokument": "dokumente/WALLBOX_EINRICHTUNG_VERTRAG.md",
+  "adresse": {
+    "feld": "tuya.geraete[].ip",
+    "ipv4_netze": [
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16",
+      "100.64.0.0/10"
+    ],
+    "ipv6": false,
+    "namen": true,
+    "name_muster": "^(?=.{1,100}$)[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+    "name_verboten": [
+      "localhost",
+      "*.localhost",
+      "letzter Teil nur Ziffern oder 0x…"
+    ]
+  },
+  "version": {
+    "feld": "tuya.geraete[].version",
+    "erlaubt": [
+      "3.3",
+      "3.4",
+      "3.5"
+    ],
+    "fehlt": "3.3"
+  },
+  "geraete_id": {
+    "feld": "tuya.geraete[].geraeteId",
+    "muster": "^[A-Za-z0-9]{6,64}$"
+  },
+  "zugang": {
+    "feld": "tuya.zugang",
+    "erlaubt": [
+      "lan"
+    ],
+    "fehlt": "lan"
+  },
+  "pruefdaten": {
+    "adresse": [
+      [
+        "10.0.0.1",
+        true
+      ],
+      [
+        "172.16.0.30",
+        true
+      ],
+      [
+        "172.31.255.254",
+        true
+      ],
+      [
+        "192.168.0.1",
+        true
+      ],
+      [
+        "100.64.0.1",
+        true
+      ],
+      [
+        "100.127.255.254",
+        true
+      ],
+      [
+        "wallbox-beispiel.local",
+        true
+      ],
+      [
+        "wallbox",
+        true
+      ],
+      [
+        "",
+        false
+      ],
+      [
+        null,
+        false
+      ],
+      [
+        "127.0.0.1",
+        false
+      ],
+      [
+        "0.0.0.0",
+        false
+      ],
+      [
+        "169.254.1.1",
+        false
+      ],
+      [
+        "224.0.0.1",
+        false
+      ],
+      [
+        "255.255.255.255",
+        false
+      ],
+      [
+        "172.32.0.1",
+        false
+      ],
+      [
+        "100.63.255.255",
+        false
+      ],
+      [
+        "100.128.0.1",
+        false
+      ],
+      [
+        "192.0.2.1",
+        false
+      ],
+      [
+        "198.18.0.1",
+        false
+      ],
+      [
+        "203.0.113.7",
+        false
+      ],
+      [
+        "fd00::1",
+        false
+      ],
+      [
+        "fe80::1",
+        false
+      ],
+      [
+        "::1",
+        false
+      ],
+      [
+        "localhost",
+        false
+      ],
+      [
+        "x.localhost",
+        false
+      ],
+      [
+        "127.1",
+        false
+      ],
+      [
+        "2130706433",
+        false
+      ],
+      [
+        "0x7f000001",
+        false
+      ],
+      [
+        "http://172.16.0.30",
+        false
+      ],
+      [
+        "172.16.0.30:6668",
+        false
+      ],
+      [
+        "name mit leerzeichen",
+        false
+      ],
+      [
+        "a/b",
+        false
+      ]
+    ],
+    "version": [
+      [
+        "3.3",
+        "3.3"
+      ],
+      [
+        "3.4",
+        "3.4"
+      ],
+      [
+        "3.5",
+        "3.5"
+      ],
+      [
+        null,
+        "3.3"
+      ],
+      [
+        "",
+        "3.3"
+      ],
+      [
+        "3.1",
+        null
+      ],
+      [
+        "3.2",
+        null
+      ],
+      [
+        "3.6",
+        null
+      ],
+      [
+        "9.9",
+        null
+      ]
+    ],
+    "geraete_id": [
+      [
+        "beispiel0000unecht01",
+        true
+      ],
+      [
+        "aaaaaa",
+        true
+      ],
+      [
+        "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+        true
+      ],
+      [
+        "aaaaa",
+        false
+      ],
+      [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        false
+      ],
+      [
+        "mit-strich",
+        false
+      ],
+      [
+        "",
+        false
+      ]
+    ],
+    "zugang": [
+      [
+        "lan",
+        true
+      ],
+      [
+        null,
+        true
+      ],
+      [
+        "cloud",
+        false
+      ]
+    ]
+  }
+}

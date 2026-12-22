@@ -1,0 +1,10 @@
+{
+  "typ": "_panoptes._tcp",
+  "port": 8180,
+  "name": "Panoptes <xxxx>",
+  "txt": {
+    "id": "<8 hex>",
+    "api": "1",
+    "ver": "0.1.43.36"
+  }
+}

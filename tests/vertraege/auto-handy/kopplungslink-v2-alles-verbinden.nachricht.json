@@ -1,0 +1,16 @@
+{
+  "v": 2,
+  "c": "<einmaliger Code für das Handy>",
+  "u": [
+    "http://<auto-adresse>:8180"
+  ],
+  "b": {
+    "p": "<Postfach, 43 Zeichen b64url>",
+    "a": "<X25519-Public-Key des Autos, b64url>"
+  },
+  "bruecke": "kein_internet",
+  "g": {
+    "cockpit": "<einmaliger Code für das EV-Cockpit>",
+    "homeassistant": "<einmaliger Code für Home Assistant>"
+  }
+}

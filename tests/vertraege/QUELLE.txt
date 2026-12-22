@@ -1,0 +1,20 @@
+Quelle: panoptes-gemeinsam, Commit 24a50e8 (22.12.2026), Ordner vertraege/. Nur Kopien, hier nie ändern.
+Alle Werte sind erfunden. sha256 über den Text mit LF:
+
+f4755e48292efee3bae74e356a024d564bc05fb2fe754be13d2eaab5d3013d35  auto-ha/einstellungen-put.anfrage.json
+96f2ca52f0ec68ea2c99a8d3a40aefcf0e64b4387d95e63ba6b165c3672a07c5  auto-ha/einstellungen-put.antwort.json
+791a614aefaf293d3d48d64e0930c72453ca169cf7733e7662030331ddbeb5c3  auto-ha/ha-aktion.anfrage.json
+12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f  auto-ha/ha-aktion.antwort.json
+dcf1167079c58d975daf3197c885f45b01952e01af1c320ff5cc22aa8182df5e  auto-ha/ha-daten.antwort.json
+2042f305f65e3d0e901f0fcf39f142f2f6107fe42a6386509e14d430351a392c  auto-ha/ha-fahrzeugbild-fehlt.antwort.json
+994902cb7c6cde6c74d36bbd5f920b696810a4d6787fea655e817a08f04cc92c  auto-ha/ha-regeln.antwort.json
+b7d9b26d0706ebe2d5a0b4e32e1df97859154f5b184ea1bb036538a835d06091  auto-ha/ha-zustand-ohne-position.antwort.json
+23d1a74530944cad835ee8bef501c4d6d5835da410790c85694d964ebb5be1ff  auto-ha/ha-zustand.antwort.json
+c40e006f890b44ee2d717f352d61fa0ef327e9ad5f94b7e90e10a18988a7a04d  auto-ha/mdns.nachricht.json
+71dc6fca2ed9facfee3267a251efeeb77756b0b847200a6e40a69ef336ad0036  auto-ha/sse-zustand.nachricht.json
+f4c8d999809862cd11d09bb29a458e806693dfde4abb93094a1b8b115b6fbd5d  auto-ha/wallbox-einrichtung-geteilt.antwort.json
+ee9e90e6920780f25dbb2dc25135e7d06bf2c7864b10f731a3bb45ca00e52eea  auto-ha/wallbox-einrichtung-ha.antwort.json
+80a9b645166026a6d8886035b19ee4bd0f176bd9405b7ee972d881f76a94179b  auto-ha/wallbox-einrichtung.antwort.json
+c59a3cfdfb5bb2c1c414e0d1f91121f0394e0f1cc98342f790fab6657b73b2c4  auto-ha/wallbox-modelle.antwort.json
+2e89e39e6b6989e5efc612b79512a8837537cb1e1f7f584d421b39460cf1908b  auto-handy/kopplungslink-v2-alles-verbinden.nachricht.json
+9e56a513b70220193db24b810b17b63ad107dc6fb9518fda3644cda4623c5323  wallbox-einrichtung.regeln.json

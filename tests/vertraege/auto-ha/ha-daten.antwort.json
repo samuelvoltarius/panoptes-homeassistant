@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "stand": 1796000000000,
+  "laden": {
+    "waehrung": "EUR",
+    "letzte": {
+      "start": 1795992800000,
+      "ende": 1795996400000,
+      "dc": false,
+      "kwh": 10.0,
+      "kwh_abgerechnet": 11.0,
+      "kosten": 2.2,
+      "preis_kwh": 0.2,
+      "waehrung": "EUR"
+    },
+    "monat": {
+      "von": 1794272000000,
+      "bis": 1796000000000,
+      "ladungen": 3,
+      "kwh": 30.0,
+      "kwh_abgerechnet": 33.0,
+      "kosten": 4.4,
+      "preis_kwh": 0.2,
+      "ladungen_ohne_preis": 1,
+      "vollstaendig": false,
+      "waehrung": "EUR"
+    },
+    "jahr": {
+      "von": 1767488000000,
+      "bis": 1796000000000,
+      "ladungen": 3,
+      "kwh": 30.0,
+      "kwh_abgerechnet": 33.0,
+      "kosten": 4.4,
+      "preis_kwh": 0.2,
+      "ladungen_ohne_preis": 1,
+      "vollstaendig": false,
+      "waehrung": "EUR"
+    }
+  },
+  "ersparnis": {
+    "schaetzung": true,
+    "hinweis": "<Hinweistext in der Panoptes-Sprache>",
+    "hinweis_schluessel": "ersparnis.schaetzung",
+    "verfuegbar": true,
+    "vergleichsauto": {
+      "kraftstoff": "benzin",
+      "verbrauch_l_100km": 6.0,
+      "preis_l": 1.5,
+      "preis_richtwert": false,
+      "waehrung": "EUR"
+    },
+    "monat": {
+      "ersparnis": 7.0,
+      "km": 100.0,
+      "strom_kosten": 2.0,
+      "sprit_kosten": 9.0,
+      "vollstaendig": true,
+      "grund": null
+    },
+    "jahr": {
+      "ersparnis": 70.0,
+      "km": 1000.0,
+      "strom_kosten": 20.0,
+      "sprit_kosten": 90.0,
+      "vollstaendig": true,
+      "grund": null
+    },
+    "gesamt": {
+      "ersparnis": null,
+      "km": 1000.0,
+      "strom_kosten": null,
+      "sprit_kosten": 90.0,
+      "vollstaendig": false,
+      "grund": "strom_unvollstaendig"
+    }
+  },
+  "clips": {
+    "anzahl": 3,
+    "heute": 1,
+    "behalten": 1,
+    "letzter": {
+      "zeit": 1795999400000,
+      "grund": "stoss",
+      "dauer_s": 12.5,
+      "behalten": false
+    }
+  },
+  "meldungen": {
+    "verfuegbar": true,
+    "anzahl": 1,
+    "liste": [
+      {
+        "zeit": 1795999100000,
+        "code": 13,
+        "schluessel": "reifendruck",
+        "text": "Reifendruck (Beispiel)"
+      }
+    ],
+    "verlauf": [
+      {
+        "zeit": 1795999100000,
+        "code": 13,
+        "schluessel": "reifendruck",
+        "text": "Reifendruck (Beispiel)",
+        "ereignis": "kommt"
+      }
+    ],
+    "stand": 1796000000000
+  },
+  "byd_verbrauch": {
+    "verfuegbar": true,
+    "monat": {
+      "fahrten": 4,
+      "km": 100.0,
+      "kwh": 12.0,
+      "kwh_je_100km": 12.0
+    },
+    "jahr": {
+      "fahrten": 40,
+      "km": 1000.0,
+      "kwh": 120.0,
+      "kwh_je_100km": 12.0
+    }
+  },
+  "byd_cloud": {
+    "ladeziel": {
+      "wert": 80,
+      "quelle": "cloud",
+      "stand": 1796000000000
+    },
+    "ladeEnde": {
+      "zeit": "06:00",
+      "quelle": "cloud",
+      "stand": 1796000000000
+    },
+    "roh": {
+      "wachmodus_roh": null,
+      "update_roh": null,
+      "werkstattmodus_roh": null,
+      "entfrosten_vorne_roh": null,
+      "entfrosten_hinten_roh": null,
+      "wischerheizung_roh": null,
+      "stand": 1796000000000
+    },
+    "energieWoche": {
+      "stand": 1796000000000,
+      "einheit": "kWh/100 km",
+      "selbst": [
+        12.0,
+        null,
+        14.0,
+        null,
+        null,
+        13.0,
+        null
+      ],
+      "modell": [
+        13.0,
+        13.0,
+        13.0,
+        13.0,
+        13.0,
+        13.0,
+        13.0
+      ],
+      "selbstSchnitt": 13.0,
+      "modellSchnitt": 13.0,
+      "tageMitFahrt": 3
+    },
+    "fahrzeugBild": "/api/ha/v1/fahrzeugbild",
+    "hinweise": {
+      "energie": "<Text>",
+      "roh": "<Text>",
+      "bild": "<Text>"
+    }
+  }
+}

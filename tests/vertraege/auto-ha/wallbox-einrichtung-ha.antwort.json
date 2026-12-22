@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "vertrag": "wallbox-einrichtung/1",
+  "quelle": "ha",
+  "eingerichtet": true,
+  "schluesselGeteilt": false,
+  "ha": {
+    "url": "http://172.16.0.8:8123",
+    "ladepunkte": [
+      {
+        "schluessel": "garage",
+        "titel": "Garage (Beispiel)",
+        "laedt": "binary_sensor.beispiel_laedt",
+        "leistung": "sensor.beispiel_leistung",
+        "modus": "switch.beispiel_laden",
+        "ziel": null,
+        "strom": "number.beispiel_strom",
+        "startzeit": null,
+        "modusOptionen": {
+          "aus": null,
+          "sofort": null,
+          "minpv": null,
+          "pv": null
+        }
+      }
+    ]
+  },
+  "modelle": {
+    "pfad": "/api/wallbox/modelle",
+    "tuyaVersion": 1,
+    "tuyaSha256": "<sha256 der Tuya-Liste, 64 hex, über LF>"
+  }
+}

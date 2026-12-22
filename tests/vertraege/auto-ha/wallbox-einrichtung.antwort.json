@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "vertrag": "wallbox-einrichtung/1",
+  "quelle": "tuya",
+  "eingerichtet": true,
+  "schluesselGeteilt": false,
+  "tuya": {
+    "zugang": "lan",
+    "geraete": [
+      {
+        "schluessel": "garage",
+        "titel": "Garage (Beispiel)",
+        "geraeteId": "beispiel0000unecht01",
+        "ip": "172.16.0.30",
+        "version": "3.4",
+        "modell": "qccdz-standard",
+        "zuordnung": null,
+        "localKeyGesetzt": true
+      },
+      {
+        "schluessel": "carport",
+        "titel": "Carport (Beispiel)",
+        "geraeteId": "beispiel0000unecht02",
+        "ip": "wallbox-beispiel.local",
+        "version": "3.3",
+        "modell": null,
+        "zuordnung": {
+          "schalter": {
+            "dp": "1",
+            "code": null
+          },
+          "strom": {
+            "dp": "6",
+            "code": null,
+            "min": 6,
+            "max": 10,
+            "faktor": 1
+          }
+        },
+        "localKeyGesetzt": false
+      }
+    ]
+  },
+  "modelle": {
+    "pfad": "/api/wallbox/modelle",
+    "tuyaVersion": 1,
+    "tuyaSha256": "<sha256 der Tuya-Liste, 64 hex, über LF>"
+  }
+}

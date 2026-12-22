@@ -1,0 +1,22 @@
+{
+  "regeln": [
+    {
+      "id": "<regel-id 1>",
+      "name": "Beispielregel Meldung",
+      "ausloesbar": true,
+      "grund": null
+    },
+    {
+      "id": "<regel-id 2>",
+      "name": "Beispielregel Klima",
+      "ausloesbar": false,
+      "grund": "fahrzeugaktion"
+    },
+    {
+      "id": "<regel-id 3>",
+      "name": "Beispielregel Unklar",
+      "ausloesbar": false,
+      "grund": "unsicher"
+    }
+  ]
+}

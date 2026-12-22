@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "geraet": {
+    "autoId": "<id>",
+    "haId": "<ha-id>",
+    "name": "Mein Auto",
+    "modell": "BYD Dolphin Surf",
+    "modellId": "seagull",
+    "lack": "<lack>",
+    "variante": "seagull/comfort",
+    "appVersion": "0.1.43.36",
+    "dilink": null
+  },
+  "telemetrie": {
+    "soc": 64.0,
+    "ev_range_km": 210,
+    "ext_temp": 8.5,
+    "is_charging": false
+  },
+  "felder": [
+    {
+      "key": "soc",
+      "titel": "Akku",
+      "typ": "sensor",
+      "deviceClass": "battery",
+      "stateClass": "measurement",
+      "einheit": "%",
+      "icon": "mdi:battery",
+      "erweitert": false
+    }
+  ],
+  "waechter": {
+    "zustand": "aus",
+    "grund": null,
+    "seit": null
+  },
+  "gesundheit": {
+    "zustand": "ok",
+    "punkte": [
+      {
+        "id": "<id>",
+        "ok": true,
+        "titel": "<Text>"
+      }
+    ]
+  },
+  "f1": {
+    "stufe": "reicht",
+    "grund": null
+  },
+  "ruhezeit": {
+    "aktiv": false,
+    "bis": null
+  },
+  "position": null,
+  "positionGrund": "teilen_aus",
+  "camping": {
+    "aktiv": false,
+    "probelauf": false,
+    "phase": null,
+    "naechsterZyklus": null,
+    "reichtBis": null
+  },
+  "cloud": {
+    "eingerichtet": true
+  },
+  "rechte": [
+    "klima",
+    "web"
+  ]
+}
