@@ -11,6 +11,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .auswahl import geregelt, standard_an
 from .const import DOMAIN, GESPERRTE_EINSTELLUNGS_PRAEFIXE, HERSTELLER
 from .coordinator import PanoptesCoordinator
+from .namen import BISHERIGE_NAMEN
 
 
 class PanoptesEntity(CoordinatorEntity[PanoptesCoordinator]):
@@ -35,6 +36,13 @@ class PanoptesEntity(CoordinatorEntity[PanoptesCoordinator]):
             sw_version=geraet.get("appVersion"),
             configuration_url=eintrag.data.get("url"),
         )
+
+    @property
+    def suggested_object_id(self) -> str | None:
+        """Umbenannte Entitäten bekommen auch bei neuen Einrichtungen die bisherige Entity-ID."""
+        if bisher := BISHERIGE_NAMEN.get(self.translation_key or ""):
+            return bisher[0] if self.hass.config.language == "de" else bisher[1]
+        return super().suggested_object_id
 
 
 def ist_schreibbar(feld: dict[str, Any]) -> bool:

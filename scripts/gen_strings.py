@@ -210,7 +210,12 @@ def build(sprache: str) -> dict:
                 "app_version": {"name": t("Panoptes-Version", "Panoptes version")},
             },
             "binary_sensor": {"push": {"name": t("Live-Verbindung", "Live connection")}},
-            "switch": {"waechter_schalter": {"name": t("Wächter", "Guardian")}},
+            "switch": {
+                "waechter_schalter": {
+                    "name": t("Wächter", "Guardian"),
+                    "state": {"on": t("Scharf", "Armed"), "off": t("Aus", "Off")},
+                }
+            },
             "button": {"regel": {"name": t("Regel {name}", "Rule {name}")}},
             "event": {
                 "ereignis_fahrt": {

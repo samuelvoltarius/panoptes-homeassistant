@@ -108,18 +108,18 @@
       },
       "wallbox": {
         "title": "Wallbox aus Panoptes übernehmen",
-        "description": "Panoptes gibt diese Wallbox weiter:\n{geraete}\n\nHome Assistant speichert Gerät, Adresse im Heimnetz, Modell und Schlüssel nur in dieser Integration. Der Schlüssel erscheint nie in Entitäten, Attributen oder Logs. Angelegt wird je Wallbox ein Diagnose-Sensor mit dem Modell. Laden und Steuern gehen in dieser Version noch nicht über Home Assistant.\n\nÜbersprungen (unvollständig): {uebersprungen}. Ohne bekannte DP-Zuordnung: {ohne_zuordnung}."
+        "description": "Panoptes gibt diese Wallbox weiter:\n{geraete}\n\nHome Assistant speichert Gerät, Adresse im Heimnetz und Modell nur in dieser Integration. Den Tuya-Schlüssel übernimmt es nicht, der Schalter dafür im Auto darf aus bleiben. Angelegt wird je Wallbox ein Diagnose-Sensor mit dem Modell. Laden und Steuern gehen in dieser Version noch nicht über Home Assistant.\n\nÜbersprungen (unvollständig oder mehr als vier): {uebersprungen}. Ohne bekannte DP-Zuordnung: {ohne_zuordnung}."
       },
       "wallbox_ersetzen": {
         "title": "Wallbox aus Panoptes übernehmen",
-        "description": "In Panoptes ist die Wallbox anders eingerichtet als in Home Assistant.\n\n**Bisher in Home Assistant:**\n{bisher}\n\nPanoptes gibt diese Wallbox weiter:\n{geraete}\n\nHome Assistant speichert Gerät, Adresse im Heimnetz, Modell und Schlüssel nur in dieser Integration. Der Schlüssel erscheint nie in Entitäten, Attributen oder Logs. Angelegt wird je Wallbox ein Diagnose-Sensor mit dem Modell. Laden und Steuern gehen in dieser Version noch nicht über Home Assistant.\n\nÜbersprungen (unvollständig): {uebersprungen}. Ohne bekannte DP-Zuordnung: {ohne_zuordnung}.",
+        "description": "In Panoptes ist die Wallbox anders eingerichtet als in Home Assistant.\n\n**Bisher in Home Assistant:**\n{bisher}\n\nPanoptes gibt diese Wallbox weiter:\n{geraete}\n\nHome Assistant speichert Gerät, Adresse im Heimnetz und Modell nur in dieser Integration. Den Tuya-Schlüssel übernimmt es nicht, der Schalter dafür im Auto darf aus bleiben. Angelegt wird je Wallbox ein Diagnose-Sensor mit dem Modell. Laden und Steuern gehen in dieser Version noch nicht über Home Assistant.\n\nÜbersprungen (unvollständig oder mehr als vier): {uebersprungen}. Ohne bekannte DP-Zuordnung: {ohne_zuordnung}.",
         "data": {
           "ersetzen": "Bisherige Einrichtung ersetzen"
         }
       },
       "wallbox_entfernen": {
         "title": "Wallbox entfernen",
-        "description": "Home Assistant löscht die übernommene Einrichtung samt Schlüssel:\n{bisher}\n\nIn Panoptes bleibt alles, wie es ist."
+        "description": "Home Assistant löscht die übernommene Einrichtung:\n{bisher}\n\nIn Panoptes bleibt alles, wie es ist."
       }
     },
     "error": {
@@ -133,9 +133,7 @@
       "wallbox_nicht_erlaubt": "Panoptes gibt die Wallbox-Einrichtung nur an Kopplungen der Art „Home Assistant“ oder „Cockpit“ weiter.",
       "wallbox_vertrag": "Panoptes antwortet in einem unbekannten Format. Bitte die Integration aktualisieren.",
       "wallbox_nicht_eingerichtet": "In Panoptes ist noch keine Wallbox eingerichtet. Richte sie einmal im Auto unter **Wallbox** ein.",
-      "wallbox_nichts_zu_uebernehmen": "Panoptes erreicht die Wallbox über „{quelle}“. Dafür gibt Panoptes keine Zugangsdaten weiter, in Home Assistant gibt es deshalb nichts zu übernehmen. Übernehmen lässt sich nur eine Tuya-Wallbox im Heimnetz.",
-      "wallbox_nicht_freigegeben": "Der Besitzer hat die Weitergabe in Panoptes nicht erlaubt. Home Assistant hat nichts übernommen.\n\nSo erlaubst du es: im Auto in Panoptes **Wallbox** öffnen, Karte **Cockpit und Home Assistant**, Schalter **Wallbox-Schlüssel weitergeben** einschalten. Das geht nur am Auto oder im Heimnetz mit Login. Danach hier erneut auf „Wallbox aus Panoptes übernehmen“ tippen.",
-      "wallbox_ohne_schluessel": "Die Weitergabe ist erlaubt, aber in Panoptes ist für die Wallbox kein Schlüssel hinterlegt. Hole ihn zuerst im Auto unter **Wallbox**.",
+      "wallbox_nichts_zu_uebernehmen": "Panoptes erreicht die Wallbox über „{quelle}“. Dafür gibt es in Home Assistant nichts zu übernehmen. Übernehmen lässt sich nur eine Tuya-Wallbox im Heimnetz.",
       "wallbox_daten_unvollstaendig": "Panoptes hat die Wallbox nicht so eingerichtet, dass Home Assistant sie im Heimnetz erreicht (Geräte-ID, Adresse im Heimnetz oder Protokollversion fehlen, z. B. bei reinem Cloud-Zugang). Nichts übernommen.",
       "wallbox_unveraendert": "Home Assistant hat diese Wallbox-Einrichtung schon. Nichts geändert."
     }
@@ -224,14 +222,17 @@
       "byd_cloud_woche_modell": {
         "name": "Modell-Schnitt Woche (BYD-Cloud)"
       },
+      "wallbox": {
+        "name": "Wallbox {name}"
+      },
       "t_soc": {
-        "name": "Ladestand"
+        "name": "Akku"
       },
       "t_power": {
         "name": "Motorleistung"
       },
       "t_target_soc": {
-        "name": "Ziel-Ladestand"
+        "name": "Akku-Ziel"
       },
       "t_charge_limit_cloud": {
         "name": "Ladegrenze (BYD-Cloud)"
@@ -396,10 +397,10 @@
         "name": "Zelltemperatur Spreizung"
       },
       "t_soh": {
-        "name": "Akkugesundheit (geschätzt)"
+        "name": "Akku-Gesundheit (geschätzt)"
       },
       "t_soh_oem": {
-        "name": "Akkugesundheit (laut BYD)"
+        "name": "Akku-Gesundheit (laut BYD)"
       },
       "t_capacity": {
         "name": "Nutzbare Kapazität"
@@ -420,7 +421,7 @@
         "name": "Zellspannung Spreizung"
       },
       "t_soc_hev": {
-        "name": "Ladestand Hybrid"
+        "name": "Akku Hybrid"
       },
       "t_volt_12v": {
         "name": "Starterbatterie (12 V)"
@@ -516,7 +517,7 @@
         "name": "Blinker rechts"
       },
       "t_ac_on": {
-        "name": "Klimaanlage"
+        "name": "Klima"
       },
       "t_ac_cycle": {
         "name": "Klima: Umluft"
@@ -706,9 +707,6 @@
       },
       "t_ladeplan_ersparnis": {
         "name": "Ladeplan: Ersparnis (Schätzung)"
-      },
-      "wallbox": {
-        "name": "Wallbox {name}"
       }
     },
     "binary_sensor": {
@@ -716,13 +714,13 @@
         "name": "Live-Verbindung"
       },
       "t_soc": {
-        "name": "Ladestand"
+        "name": "Akku"
       },
       "t_power": {
         "name": "Motorleistung"
       },
       "t_target_soc": {
-        "name": "Ziel-Ladestand"
+        "name": "Akku-Ziel"
       },
       "t_charge_limit_cloud": {
         "name": "Ladegrenze (BYD-Cloud)"
@@ -887,10 +885,10 @@
         "name": "Zelltemperatur Spreizung"
       },
       "t_soh": {
-        "name": "Akkugesundheit (geschätzt)"
+        "name": "Akku-Gesundheit (geschätzt)"
       },
       "t_soh_oem": {
-        "name": "Akkugesundheit (laut BYD)"
+        "name": "Akku-Gesundheit (laut BYD)"
       },
       "t_capacity": {
         "name": "Nutzbare Kapazität"
@@ -911,7 +909,7 @@
         "name": "Zellspannung Spreizung"
       },
       "t_soc_hev": {
-        "name": "Ladestand Hybrid"
+        "name": "Akku Hybrid"
       },
       "t_volt_12v": {
         "name": "Starterbatterie (12 V)"
@@ -1007,7 +1005,7 @@
         "name": "Blinker rechts"
       },
       "t_ac_on": {
-        "name": "Klimaanlage"
+        "name": "Klima"
       },
       "t_ac_cycle": {
         "name": "Klima: Umluft"
@@ -1052,19 +1050,39 @@
         "name": "Driftmodus"
       },
       "t_unlocked": {
-        "name": "Schloss"
+        "name": "Schloss",
+        "state": {
+          "on": "Aufgesperrt",
+          "off": "Zugesperrt"
+        }
       },
       "t_unlocked_lf": {
-        "name": "Schloss vorne links"
+        "name": "Schloss vorne links",
+        "state": {
+          "on": "Aufgesperrt",
+          "off": "Zugesperrt"
+        }
       },
       "t_unlocked_rf": {
-        "name": "Schloss vorne rechts"
+        "name": "Schloss vorne rechts",
+        "state": {
+          "on": "Aufgesperrt",
+          "off": "Zugesperrt"
+        }
       },
       "t_unlocked_lr": {
-        "name": "Schloss hinten links"
+        "name": "Schloss hinten links",
+        "state": {
+          "on": "Aufgesperrt",
+          "off": "Zugesperrt"
+        }
       },
       "t_unlocked_rr": {
-        "name": "Schloss hinten rechts"
+        "name": "Schloss hinten rechts",
+        "state": {
+          "on": "Aufgesperrt",
+          "off": "Zugesperrt"
+        }
       },
       "t_door_open_lf": {
         "name": "Tür vorne links"
@@ -1201,7 +1219,11 @@
     },
     "switch": {
       "waechter_schalter": {
-        "name": "Wächter"
+        "name": "Wächter",
+        "state": {
+          "on": "Scharf",
+          "off": "Aus"
+        }
       }
     },
     "button": {
@@ -1209,10 +1231,10 @@
         "name": "Regel {name}"
       },
       "vorheizen_entfrosten": {
-        "name": "Vorheizen + Entfrosten"
+        "name": "Entfrosten"
       },
       "vorheizen_entfrosten_aus": {
-        "name": "Vorheizen + Entfrosten stoppen"
+        "name": "Entfrosten stoppen"
       }
     },
     "event": {
@@ -1279,7 +1301,7 @@
       "message": "Diese Regel enthält eine Fahrzeugaktion und kann aus Home Assistant nicht ausgelöst werden."
     },
     "klima_zu_schnell": {
-      "message": "Vorheizen wurde gerade erst gestartet. Bitte in {sekunden} s erneut."
+      "message": "Entfrosten wurde gerade erst gestartet. Bitte in {sekunden} s erneut."
     }
   },
   "services": {

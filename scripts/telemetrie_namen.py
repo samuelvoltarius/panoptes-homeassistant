@@ -26,6 +26,10 @@ def eintragen(pfad: Path, de: bool) -> None:
     for key, (name_de, name_en, _stellen) in namen.TELEMETRIE.items():
         for plattform in ("sensor", "binary_sensor"):
             entity[plattform][f"t_{key}"] = {"name": name_de if de else name_en}
+    for key in namen.SCHLOESSER:
+        entity["binary_sensor"][f"t_{key}"]["state"] = (
+            {"on": "Aufgesperrt", "off": "Zugesperrt"} if de else {"on": "Unlocked", "off": "Locked"}
+        )
     pfad.write_text(json.dumps(daten, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 

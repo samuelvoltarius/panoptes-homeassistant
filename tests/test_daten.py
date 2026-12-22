@@ -333,7 +333,7 @@ async def test_u15_namen_deutsch_und_rundung(hass: HomeAssistant, panoptes: Fake
     assert strecke.attributes["friendly_name"] == "Dolphin Surf Fahrt: Strecke"
     tuer = hass.states.get(_id(hass, "binary_sensor", "t_door_open_lf"))
     assert tuer.attributes["friendly_name"] == "Dolphin Surf Tür vorne links"
-    assert hass.states.get(_id(hass, "sensor", "t_soc")).attributes["friendly_name"] == "Dolphin Surf Ladestand"
+    assert hass.states.get(_id(hass, "sensor", "t_soc")).attributes["friendly_name"] == "Dolphin Surf Akku"
     # Unbekannter Schlüssel: Titel aus Panoptes, Wert trotzdem ohne Rundungsrest
     neu = hass.states.get(_id(hass, "sensor", "t_neu_unbekannt"))
     assert neu.attributes["friendly_name"] == "Dolphin Surf Brand New Value"

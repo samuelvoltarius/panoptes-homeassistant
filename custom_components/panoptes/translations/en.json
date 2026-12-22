@@ -108,18 +108,18 @@
       },
       "wallbox": {
         "title": "Take over wallbox from Panoptes",
-        "description": "Panoptes passes on this wallbox:\n{geraete}\n\nHome Assistant stores device, home network address, model and key only in this integration. The key never appears in entities, attributes or logs. One diagnostic sensor with the model is created per wallbox. Charging and control do not go through Home Assistant in this version yet.\n\nSkipped (incomplete): {uebersprungen}. Without known DP mapping: {ohne_zuordnung}."
+        "description": "Panoptes passes on this wallbox:\n{geraete}\n\nHome Assistant stores device, home network address and model only in this integration. It does not take over the Tuya key, so the switch for it in the car can stay off. One diagnostic sensor with the model is created per wallbox. Charging and control do not go through Home Assistant in this version yet.\n\nSkipped (incomplete or more than four): {uebersprungen}. Without known DP mapping: {ohne_zuordnung}."
       },
       "wallbox_ersetzen": {
         "title": "Take over wallbox from Panoptes",
-        "description": "The wallbox is set up differently in Panoptes than in Home Assistant.\n\n**So far in Home Assistant:**\n{bisher}\n\nPanoptes passes on this wallbox:\n{geraete}\n\nHome Assistant stores device, home network address, model and key only in this integration. The key never appears in entities, attributes or logs. One diagnostic sensor with the model is created per wallbox. Charging and control do not go through Home Assistant in this version yet.\n\nSkipped (incomplete): {uebersprungen}. Without known DP mapping: {ohne_zuordnung}.",
+        "description": "The wallbox is set up differently in Panoptes than in Home Assistant.\n\n**So far in Home Assistant:**\n{bisher}\n\nPanoptes passes on this wallbox:\n{geraete}\n\nHome Assistant stores device, home network address and model only in this integration. It does not take over the Tuya key, so the switch for it in the car can stay off. One diagnostic sensor with the model is created per wallbox. Charging and control do not go through Home Assistant in this version yet.\n\nSkipped (incomplete or more than four): {uebersprungen}. Without known DP mapping: {ohne_zuordnung}.",
         "data": {
           "ersetzen": "Replace the previous setup"
         }
       },
       "wallbox_entfernen": {
         "title": "Remove wallbox",
-        "description": "Home Assistant deletes the taken-over setup including the key:\n{bisher}\n\nNothing changes in Panoptes."
+        "description": "Home Assistant deletes the taken-over setup:\n{bisher}\n\nNothing changes in Panoptes."
       }
     },
     "error": {
@@ -133,9 +133,7 @@
       "wallbox_nicht_erlaubt": "Panoptes only passes the wallbox setup on to pairings of type “Home Assistant” or “Cockpit”.",
       "wallbox_vertrag": "Panoptes answers in an unknown format. Please update the integration.",
       "wallbox_nicht_eingerichtet": "No wallbox is set up in Panoptes yet. Set it up once in the car under **Wallbox**.",
-      "wallbox_nichts_zu_uebernehmen": "Panoptes reaches the wallbox via “{quelle}”. Panoptes never passes on credentials for that, so there is nothing to take over. Only a Tuya wallbox on the home network can be taken over.",
-      "wallbox_nicht_freigegeben": "The owner has not allowed passing it on in Panoptes. Home Assistant took over nothing.\n\nTo allow it: in the car open **Wallbox** in Panoptes, card **Cockpit and Home Assistant**, turn on **Pass the wallbox key on**. This only works at the car or on the home network with login. Then tap “Take over wallbox from Panoptes” here again.",
-      "wallbox_ohne_schluessel": "Passing it on is allowed, but Panoptes has no key stored for the wallbox. Fetch it in the car under **Wallbox** first.",
+      "wallbox_nichts_zu_uebernehmen": "Panoptes reaches the wallbox via “{quelle}”. There is nothing to take over for that. Only a Tuya wallbox on the home network can be taken over.",
       "wallbox_daten_unvollstaendig": "Panoptes has not set up the wallbox in a way Home Assistant can reach on the home network (device id, home network address or protocol version missing, e.g. cloud-only access). Nothing taken over.",
       "wallbox_unveraendert": "Home Assistant already has this wallbox setup. Nothing changed."
     }
@@ -224,14 +222,17 @@
       "byd_cloud_woche_modell": {
         "name": "Weekly model average (BYD cloud)"
       },
+      "wallbox": {
+        "name": "Wallbox {name}"
+      },
       "t_soc": {
-        "name": "State of charge"
+        "name": "Battery"
       },
       "t_power": {
         "name": "Motor power"
       },
       "t_target_soc": {
-        "name": "Target state of charge"
+        "name": "Battery target"
       },
       "t_charge_limit_cloud": {
         "name": "Charge limit (BYD cloud)"
@@ -420,7 +421,7 @@
         "name": "Cell voltage spread"
       },
       "t_soc_hev": {
-        "name": "Hybrid state of charge"
+        "name": "Battery hybrid"
       },
       "t_volt_12v": {
         "name": "Starter battery (12 V)"
@@ -516,16 +517,16 @@
         "name": "Right turn signal"
       },
       "t_ac_on": {
-        "name": "Air conditioning"
+        "name": "Climate"
       },
       "t_ac_cycle": {
-        "name": "Air conditioning recirculation"
+        "name": "Climate recirculation"
       },
       "t_ac_wind": {
-        "name": "Air conditioning air distribution"
+        "name": "Climate air distribution"
       },
       "t_ac_fan": {
-        "name": "Air conditioning fan level"
+        "name": "Climate fan level"
       },
       "t_temp_unit": {
         "name": "Temperature unit"
@@ -706,9 +707,6 @@
       },
       "t_ladeplan_ersparnis": {
         "name": "Charge plan savings (estimate)"
-      },
-      "wallbox": {
-        "name": "Wallbox {name}"
       }
     },
     "binary_sensor": {
@@ -716,13 +714,13 @@
         "name": "Live connection"
       },
       "t_soc": {
-        "name": "State of charge"
+        "name": "Battery"
       },
       "t_power": {
         "name": "Motor power"
       },
       "t_target_soc": {
-        "name": "Target state of charge"
+        "name": "Battery target"
       },
       "t_charge_limit_cloud": {
         "name": "Charge limit (BYD cloud)"
@@ -911,7 +909,7 @@
         "name": "Cell voltage spread"
       },
       "t_soc_hev": {
-        "name": "Hybrid state of charge"
+        "name": "Battery hybrid"
       },
       "t_volt_12v": {
         "name": "Starter battery (12 V)"
@@ -1007,16 +1005,16 @@
         "name": "Right turn signal"
       },
       "t_ac_on": {
-        "name": "Air conditioning"
+        "name": "Climate"
       },
       "t_ac_cycle": {
-        "name": "Air conditioning recirculation"
+        "name": "Climate recirculation"
       },
       "t_ac_wind": {
-        "name": "Air conditioning air distribution"
+        "name": "Climate air distribution"
       },
       "t_ac_fan": {
-        "name": "Air conditioning fan level"
+        "name": "Climate fan level"
       },
       "t_temp_unit": {
         "name": "Temperature unit"
@@ -1052,19 +1050,39 @@
         "name": "Drift mode"
       },
       "t_unlocked": {
-        "name": "Lock"
+        "name": "Lock",
+        "state": {
+          "on": "Unlocked",
+          "off": "Locked"
+        }
       },
       "t_unlocked_lf": {
-        "name": "Lock front left"
+        "name": "Lock front left",
+        "state": {
+          "on": "Unlocked",
+          "off": "Locked"
+        }
       },
       "t_unlocked_rf": {
-        "name": "Lock front right"
+        "name": "Lock front right",
+        "state": {
+          "on": "Unlocked",
+          "off": "Locked"
+        }
       },
       "t_unlocked_lr": {
-        "name": "Lock rear left"
+        "name": "Lock rear left",
+        "state": {
+          "on": "Unlocked",
+          "off": "Locked"
+        }
       },
       "t_unlocked_rr": {
-        "name": "Lock rear right"
+        "name": "Lock rear right",
+        "state": {
+          "on": "Unlocked",
+          "off": "Locked"
+        }
       },
       "t_door_open_lf": {
         "name": "Door front left"
@@ -1201,7 +1219,11 @@
     },
     "switch": {
       "waechter_schalter": {
-        "name": "Guardian"
+        "name": "Guardian",
+        "state": {
+          "on": "Armed",
+          "off": "Off"
+        }
       }
     },
     "button": {
@@ -1209,10 +1231,10 @@
         "name": "Rule {name}"
       },
       "vorheizen_entfrosten": {
-        "name": "Preheat + defrost"
+        "name": "Defrost"
       },
       "vorheizen_entfrosten_aus": {
-        "name": "Stop preheat + defrost"
+        "name": "Stop defrost"
       }
     },
     "event": {
@@ -1279,7 +1301,7 @@
       "message": "This rule contains a vehicle action and cannot be triggered from Home Assistant."
     },
     "klima_zu_schnell": {
-      "message": "Preheating was just started. Please try again in {sekunden} s."
+      "message": "Defrosting was just started. Please try again in {sekunden} s."
     }
   },
   "services": {

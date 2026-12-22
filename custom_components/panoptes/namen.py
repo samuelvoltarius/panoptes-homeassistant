@@ -16,9 +16,9 @@ from __future__ import annotations
 # Schlüssel → (Deutsch, Englisch, Nachkommastellen wie fein Panoptes meldet; None für Ja/Nein, Text, Zeitpunkt)
 TELEMETRIE: dict[str, tuple[str, str, int | None]] = {
     # Fahren und Energie
-    "soc": ("Ladestand", "State of charge", 1),
+    "soc": ("Akku", "Battery", 1),
     "power": ("Motorleistung", "Motor power", 1),
-    "target_soc": ("Ziel-Ladestand", "Target state of charge", 0),
+    "target_soc": ("Akku-Ziel", "Battery target", 0),
     "charge_limit_cloud": ("Ladegrenze (BYD-Cloud)", "Charge limit (BYD cloud)", 0),
     "charge_end_cloud": ("Ladeende (BYD-Cloud)", "Charge end (BYD cloud)", None),
     "charge_power": ("Ladeleistung", "Charge power", 1),
@@ -77,15 +77,15 @@ TELEMETRIE: dict[str, tuple[str, str, int | None]] = {
     "cell_t_avg": ("Zelltemperatur Mittel", "Cell temperature average", 1),
     "cell_t_delta": ("Zelltemperatur Spreizung", "Cell temperature spread", 1),
     # Fahrakku
-    "soh": ("Akkugesundheit (geschätzt)", "Battery health (estimated)", 1),
-    "soh_oem": ("Akkugesundheit (laut BYD)", "Battery health (BYD)", 1),
+    "soh": ("Akku-Gesundheit (geschätzt)", "Battery health (estimated)", 1),
+    "soh_oem": ("Akku-Gesundheit (laut BYD)", "Battery health (BYD)", 1),
     "capacity": ("Nutzbare Kapazität", "Usable capacity", 1),
     "capacity_ah": ("Kapazität (Ah)", "Capacity (Ah)", 1),
     "hv_pack_v": ("Akkuspannung", "Battery voltage", 1),
     "cell_v_max": ("Zellspannung höchste", "Cell voltage max", 3),
     "cell_v_min": ("Zellspannung niedrigste", "Cell voltage min", 3),
     "cell_v_delta": ("Zellspannung Spreizung", "Cell voltage spread", 3),
-    "soc_hev": ("Ladestand Hybrid", "Hybrid state of charge", 1),
+    "soc_hev": ("Akku Hybrid", "Battery hybrid", 1),
     # 12 V
     "volt_12v": ("Starterbatterie (12 V)", "Starter battery (12 V)", 1),
     "volt_12v_level": ("Starterbatterie: Stufe", "Starter battery level", None),
@@ -122,10 +122,10 @@ TELEMETRIE: dict[str, tuple[str, str, int | None]] = {
     "light_left_turn": ("Blinker links", "Left turn signal", None),
     "light_right_turn": ("Blinker rechts", "Right turn signal", None),
     # Klima
-    "ac_on": ("Klimaanlage", "Air conditioning", None),
-    "ac_cycle": ("Klima: Umluft", "Air conditioning recirculation", None),
-    "ac_wind": ("Klima: Luftverteilung", "Air conditioning air distribution", None),
-    "ac_fan": ("Klima: Gebläsestufe", "Air conditioning fan level", 0),
+    "ac_on": ("Klima", "Climate", None),
+    "ac_cycle": ("Klima: Umluft", "Climate recirculation", None),
+    "ac_wind": ("Klima: Luftverteilung", "Climate air distribution", None),
+    "ac_fan": ("Klima: Gebläsestufe", "Climate fan level", 0),
     "temp_unit": ("Temperatureinheit", "Temperature unit", None),
     "climate_on": ("Klima läuft", "Climate running", None),
     "climate_setpoint": ("Klima-Stufe Fahrer (17–33)", "Climate level driver (17–33)", 0),
@@ -215,6 +215,25 @@ PLAUSIBEL: dict[str, tuple[float, float]] = {
     "cell_t_min": (-50, 90),
     "cell_t_avg": (-50, 90),
 }
+
+# Seit 0.5.1 umbenannte Entitäten: translation_key → bisheriger Name (Deutsch, Englisch). Daraus entsteht bei neuen
+# Einrichtungen weiter dieselbe Entity-ID wie vorher; bestehende behalten ihre ohnehin.
+BISHERIGE_NAMEN: dict[str, tuple[str, str]] = {
+    "t_soc": ("Ladestand", "State of charge"),
+    "t_target_soc": ("Ziel-Ladestand", "Target state of charge"),
+    "t_soc_hev": ("Ladestand Hybrid", "Hybrid state of charge"),
+    "t_soh": ("Akkugesundheit (geschätzt)", "Battery health (estimated)"),
+    "t_soh_oem": ("Akkugesundheit (laut BYD)", "Battery health (BYD)"),
+    "t_ac_on": ("Klimaanlage", "Air conditioning"),
+    "t_ac_cycle": ("Klima: Umluft", "Air conditioning recirculation"),
+    "t_ac_wind": ("Klima: Luftverteilung", "Air conditioning air distribution"),
+    "t_ac_fan": ("Klima: Gebläsestufe", "Air conditioning fan level"),
+    "vorheizen_entfrosten": ("Vorheizen + Entfrosten", "Preheat + defrost"),
+    "vorheizen_entfrosten_aus": ("Vorheizen + Entfrosten stoppen", "Stop preheat + defrost"),
+}
+
+# Schlösser: Panoptes meldet „nicht zugesperrt“ als an. Ohne eigene Wörter zeigt HA „Verriegelt/Entriegelt“.
+SCHLOESSER = ("unlocked", "unlocked_lf", "unlocked_rf", "unlocked_lr", "unlocked_rr")
 
 # Für Kommazahlen ohne Eintrag: so viele Stellen genügen gegen Rundungsreste.
 STELLEN_UNBEKANNT = 3
