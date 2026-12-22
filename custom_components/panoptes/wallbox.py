@@ -3,14 +3,16 @@
 Die Wallbox wird einmal im Auto eingerichtet. Home Assistant liest sie über die Kopplung
 (``GET /api/wallbox/einrichtung``), statt sie ein zweites Mal abzufragen.
 
-- Übernommen wird nur eine **Tuya-Wallbox im Heimnetz** (Gerät, Adresse, Protokollversion, Modell, DP-Zuordnung,
-  ``localKey``). Nur damit kann ein anderes Gerät die Box selbst ansprechen. Bei evcc oder Home Assistant als Quelle
-  gibt es nichts zu übernehmen, Panoptes gibt deren Zugangsdaten nie heraus.
-- Den ``localKey`` gibt Panoptes nur heraus, wenn der Besitzer im Auto unter Wallbox → „Cockpit und Home Assistant“
-  die Weitergabe einschaltet (Standard aus). Ohne Freigabe übernimmt HA nichts und sagt, wo man es erlaubt.
-- Der Schlüssel liegt danach nur in den Config-Entry-Daten. Er steht nie in Logs, Entitäten, Attributen oder der
-  Diagnose (die schwärzt ihn).
-- Freigaben zum Steuern übernimmt HA nicht. Diese Version liest und steuert die Wallbox auch noch nicht selbst.
+- Übernommen wird nur eine **Tuya-Wallbox im Heimnetz** (Gerät, Adresse, Protokollversion, Modell, DP-Zuordnung).
+  Bei evcc oder Home Assistant als Quelle gibt es nichts zu übernehmen.
+- Den Tuya-Schlüssel (``localKey``) übernimmt HA **nicht**, auch wenn Panoptes ihn mitschickt: Diese Version spricht
+  die Wallbox nicht selbst an und braucht ihn nicht. Der Schalter „Wallbox-Schlüssel weitergeben“ im Auto darf also
+  aus bleiben. Bis 0.5.0 gespeicherte Schlüssel löscht ``ohne_schluessel`` beim Start (Migration in ``__init__``).
+- Geräte-ID und Adresse stehen nie in Logs, Entitäten, Attributen oder der Diagnose (die schwärzt sie).
+- Freigaben zum Steuern übernimmt HA nicht.
+
+Welche Adressen, Protokolle und Kennungen gelten, steht mit Prüfdaten in
+``tests/vertraege/wallbox-einrichtung.regeln.json`` (gleich für alle Panoptes-Teile).
 
 Alles hier ist rein (ohne HA), damit es sich ohne Auto prüfen lässt.
 """
@@ -18,19 +20,24 @@ Alles hier ist rein (ohne HA), damit es sich ohne Auto prüfen lässt.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from ipaddress import ip_address
+from ipaddress import IPv4Network, ip_address
 import re
 from typing import Any
 
 from .const import WALLBOX_MAX_GERAETE, WALLBOX_VERTRAG
 
-_GERAETE_ID = re.compile(r"^[A-Za-z0-9]{6,40}$")
-_LOCAL_KEY_LAENGE = 16
-_VERSIONEN = frozenset({"3.1", "3.2", "3.3", "3.4", "3.5"})
+_GERAETE_ID = re.compile(r"[A-Za-z0-9]{6,64}")
+_VERSIONEN = frozenset({"3.3", "3.4", "3.5"})
+_VERSION_STANDARD = "3.3"
+# Heimnetz (RFC 1918) und das eigene Tailscale-Netz. Feste Liste statt ``is_private``: das nimmt auch Test- und
+# Reservenetze an und lehnt Tailscale ab.
+_NETZE = tuple(IPv4Network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10"))
+_NAME = re.compile(r"(?=.{1,100}$)[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*")
+_WIE_ZAHL = re.compile(r"\d+|0x.*")
 _TEXT_MAX = 60
 
 # Felder, die zusammen „dieselbe Wallbox-Einrichtung“ ausmachen (ohne Zeitstempel).
-_VERGLEICH = ("schluessel", "titel", "geraeteId", "ip", "version", "modell", "dp", "localKey")
+_VERGLEICH = ("schluessel", "titel", "geraeteId", "ip", "version", "modell", "dp")
 
 
 class WallboxNichtUebernehmbar(Exception):
@@ -44,7 +51,7 @@ class WallboxNichtUebernehmbar(Exception):
 
 @dataclass(slots=True)
 class WallboxVorschlag:
-    """Was HA aus der Panoptes-Antwort übernehmen würde. Enthält den Schlüssel: nie loggen oder anzeigen."""
+    """Was HA aus der Panoptes-Antwort übernehmen würde. Geräte-ID und Adresse nie loggen oder anzeigen."""
 
     geraete: list[dict[str, Any]]
     tuya_sha256: str | None = None
@@ -68,14 +75,41 @@ def _text(wert: Any) -> str | None:
     return text[:_TEXT_MAX] if text else None
 
 
-def _private_ip(wert: Any) -> str | None:
+def adresse(wert: Any) -> str | None:
+    """IPv4 im Heimnetz oder Tailscale-Netz, oder ein Name im Heimnetz (z. B. ``wallbox.local``); sonst None.
+
+    HA verbindet sich nicht mit der Adresse. Wer das später einbaut, muss Namen auflösen und jede Antwort gegen
+    ``_NETZE`` prüfen.
+    """
+    text = wert.strip() if isinstance(wert, str) else ""
     try:
-        adresse = ip_address(str(wert).strip())
+        ip = ip_address(text)
     except ValueError:
-        return None
-    if not adresse.is_private or adresse.is_loopback or adresse.is_link_local or adresse.is_unspecified:
-        return None
-    return str(adresse)
+        letzter = text.lower().rsplit(".", 1)[-1]
+        gut = _NAME.fullmatch(text) and letzter != "localhost" and not _WIE_ZAHL.fullmatch(letzter)
+        return text if gut else None
+    return str(ip) if ip.version == 4 and any(ip in netz for netz in _NETZE) else None
+
+
+def protokoll(wert: Any) -> str | None:
+    """Tuya-Protokoll 3.3 bis 3.5; fehlt die Angabe, gilt 3.3 wie in Panoptes."""
+    text = str(wert).strip() if wert is not None else ""
+    text = text or _VERSION_STANDARD
+    return text if text in _VERSIONEN else None
+
+
+def geraete_id_ok(wert: Any) -> bool:
+    return isinstance(wert, str) and _GERAETE_ID.fullmatch(wert) is not None
+
+
+def ohne_schluessel(wallbox: Any) -> Any:
+    """Gespeicherte Einrichtung ohne ``localKey`` (bis 0.5.0 lag er in den Config-Entry-Daten)."""
+    if not isinstance(wallbox, dict) or not isinstance(wallbox.get("geraete"), list):
+        return wallbox
+    geraete = [
+        {k: v for k, v in g.items() if k != "localKey"} if isinstance(g, dict) else g for g in wallbox["geraete"]
+    ]
+    return {**wallbox, "geraete": geraete}
 
 
 def _modell_zuordnung(modelle: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
@@ -109,31 +143,21 @@ def vorschlag(einrichtung: dict[str, Any], modelle: dict[str, Any] | None) -> Wa
         raise WallboxNichtUebernehmbar("wallbox_nichts_zu_uebernehmen", quelle=quelle or "?")
     if not roh:
         raise WallboxNichtUebernehmbar("wallbox_nicht_eingerichtet")
-    if einrichtung.get("schluesselGeteilt") is not True:
-        raise WallboxNichtUebernehmbar("wallbox_nicht_freigegeben")
+    if str(tuya.get("zugang") or "lan") != "lan":  # nur über die Tuya-Cloud: kein Weg im Heimnetz
+        raise WallboxNichtUebernehmbar("wallbox_daten_unvollstaendig")
 
     katalog = _modell_zuordnung(modelle)
     geraete: list[dict[str, Any]] = []
     uebersprungen = 0
-    mit_schluessel = 0
     ohne_zuordnung: list[str] = []
     for g in roh:
         if not isinstance(g, dict):
             uebersprungen += 1
             continue
-        schluessel = str(g.get("localKey") or "")
-        if schluessel:
-            mit_schluessel += 1
-        geraete_id = str(g.get("geraeteId") or "")
-        ip = _private_ip(g.get("ip"))
-        version = str(g.get("version") or "").strip()
-        if (
-            len(schluessel) != _LOCAL_KEY_LAENGE
-            or not _GERAETE_ID.match(geraete_id)
-            or ip is None
-            or version not in _VERSIONEN
-            or len(geraete) >= WALLBOX_MAX_GERAETE
-        ):
+        geraete_id = g.get("geraeteId")
+        ip = adresse(g.get("ip"))
+        version = protokoll(g.get("version"))
+        if not geraete_id_ok(geraete_id) or ip is None or version is None or len(geraete) >= WALLBOX_MAX_GERAETE:
             uebersprungen += 1
             continue
         modell_id = _text(g.get("modell"))
@@ -152,13 +176,11 @@ def vorschlag(einrichtung: dict[str, Any], modelle: dict[str, Any] | None) -> Wa
                 "modell": modell_id,
                 "modellName": _text(modell.get("name")) if modell else None,
                 "dp": dp,
-                "localKey": schluessel,
             }
         )
     if not geraete:
-        # Kein Schlüssel im Auto hinterlegt – oder Daten, mit denen HA die Box im Heimnetz nicht erreicht
-        # (z. B. nur über die Tuya-Cloud eingerichtet, ohne Adresse).
-        raise WallboxNichtUebernehmbar("wallbox_daten_unvollstaendig" if mit_schluessel else "wallbox_ohne_schluessel")
+        # z. B. nur über die Tuya-Cloud eingerichtet, ohne Adresse
+        raise WallboxNichtUebernehmbar("wallbox_daten_unvollstaendig")
     sha = (einrichtung.get("modelle") or {}).get("tuyaSha256") if isinstance(einrichtung.get("modelle"), dict) else None
     return WallboxVorschlag(
         geraete=geraete,
@@ -178,7 +200,7 @@ def gleich(alt: dict[str, Any] | None, neu: WallboxVorschlag) -> bool:
 
 
 def liste_fuer_anzeige(geraete: list[dict[str, Any]]) -> str:
-    """Kurzliste für den Dialog: Titel und Modell. Ohne Schlüssel, Geräte-ID und Adresse."""
+    """Kurzliste für den Dialog: Titel und Modell. Ohne Geräte-ID und Adresse."""
     zeilen = []
     for g in geraete:
         modell = g.get("modellName") or g.get("modell") or "?"

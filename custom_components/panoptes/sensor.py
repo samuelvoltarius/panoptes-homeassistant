@@ -262,7 +262,7 @@ class AppVersionSensor(PanoptesEntity, SensorEntity):
 class WallboxSensor(PanoptesEntity, SensorEntity):
     """Eine aus Panoptes übernommene Wallbox: zeigt nur das Modell.
 
-    Nie sichtbar: localKey, Geräte-ID, Adresse (stehen nur in den Config-Entry-Daten). Die Integration spricht die
+    Nie sichtbar: Geräte-ID und Adresse (stehen nur in den Config-Entry-Daten). Die Integration spricht die
     Wallbox in dieser Version nicht selbst an, deshalb gibt es keinen Lade- oder Stromwert.
     """
 

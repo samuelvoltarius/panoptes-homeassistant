@@ -1,7 +1,7 @@
 """Wallbox-Einrichtung aus Panoptes übernehmen (Vertrag wallbox-einrichtung/1, ab Panoptes 0.1.43.41).
 
-Gegen das nachgebaute Panoptes: Ohne Freigabe im Auto wird nichts übernommen, nie still überschrieben, und der
-Schlüssel taucht nie in Zuständen, Attributen, Logs oder der Diagnose auf.
+Gegen das nachgebaute Panoptes: Nie still überschreiben, und den Tuya-Schlüssel nimmt HA nicht an (0.5.1) – er steht
+weder in den gespeicherten Daten noch in Zuständen, Attributen, Logs oder der Diagnose.
 """
 
 from __future__ import annotations
@@ -41,11 +41,15 @@ def _antwort(**anders) -> dict:
     return o
 
 
-def test_vorschlag_mit_freigabe() -> None:
-    v = vorschlag(_antwort(), WALLBOX_MODELLE)
+@pytest.mark.parametrize("geteilt", [True, False])
+def test_vorschlag_nie_mit_schluessel(geteilt: bool) -> None:
+    antwort = _antwort(schluesselGeteilt=geteilt)
+    if not geteilt:
+        del antwort["tuya"]["geraete"][0]["localKey"]
+    v = vorschlag(antwort, WALLBOX_MODELLE)
     assert len(v.geraete) == 1
     g = v.geraete[0]
-    assert g["localKey"] == WALLBOX_SCHLUESSEL
+    assert "localKey" not in g
     assert g["modellName"] == "Tuya-Ladegerät (Standardkategorie qccdz)"
     assert g["dp"]["schalter"] == {"dp": "18", "code": "switch"}
     assert v.tuya_sha256 == "abc"
@@ -65,7 +69,6 @@ def test_eigene_zuordnung_vor_modellliste_und_ohne_liste() -> None:
 @pytest.mark.parametrize(
     ("anders", "grund"),
     [
-        ({"schluesselGeteilt": False}, "wallbox_nicht_freigegeben"),
         ({"eingerichtet": False, "quelle": None}, "wallbox_nicht_eingerichtet"),
         ({"quelle": "evcc", "tuya": None}, "wallbox_nichts_zu_uebernehmen"),
         ({"quelle": "ha", "tuya": None}, "wallbox_nichts_zu_uebernehmen"),
@@ -78,18 +81,17 @@ def test_vorschlag_nicht_uebernehmbar(anders: dict, grund: str) -> None:
     assert err.value.grund == grund
 
 
-def test_freigabe_ohne_hinterlegten_schluessel() -> None:
+def test_ohne_hinterlegten_schluessel() -> None:
+    """Im Auto liegt (noch) kein Schlüssel: für HA kein Hindernis, es braucht ihn nicht."""
     antwort = _antwort()
     del antwort["tuya"]["geraete"][0]["localKey"]
     antwort["tuya"]["geraete"][0]["localKeyGesetzt"] = False
-    with pytest.raises(WallboxNichtUebernehmbar) as err:
-        vorschlag(antwort, WALLBOX_MODELLE)
-    assert err.value.grund == "wallbox_ohne_schluessel"
+    assert len(vorschlag(antwort, WALLBOX_MODELLE).geraete) == 1
 
 
 @pytest.mark.parametrize(
     ("feld", "wert"),
-    [("ip", "8.8.8.8"), ("ip", None), ("ip", "127.0.0.1"), ("geraeteId", "x!"), ("version", "9.9"), ("localKey", "kurz")],
+    [("ip", "8.8.8.8"), ("ip", None), ("ip", "127.0.0.1"), ("geraeteId", "x!"), ("version", "9.9"), ("version", "3.1")],
 )
 def test_unbrauchbare_geraete_werden_uebersprungen(feld: str, wert) -> None:
     antwort = _antwort()
@@ -133,27 +135,12 @@ def _kein_schluessel_sichtbar(hass: HomeAssistant, caplog: pytest.LogCaptureFixt
     assert WALLBOX_SCHLUESSEL not in caplog.text
 
 
-async def test_nicht_freigegeben_uebernimmt_nichts(
-    hass: HomeAssistant, panoptes: FakePanoptes, eintrag, caplog: pytest.LogCaptureFixture
+@pytest.mark.parametrize("geteilt", [True, False])
+async def test_uebernehmen(
+    hass: HomeAssistant, panoptes: FakePanoptes, eintrag, caplog: pytest.LogCaptureFixture, geteilt: bool
 ) -> None:
     caplog.set_level(logging.DEBUG)
-    await einrichten(hass, eintrag)
-    ergebnis = await _wallbox_flow(hass, eintrag)
-    assert ergebnis["type"] is FlowResultType.ABORT
-    assert ergebnis["reason"] == "wallbox_nicht_freigegeben"
-    assert CONF_WALLBOX not in eintrag.data
-    assert hass.states.get(SENSOR) is None
-    # Den Schalter im Auto fasst HA nie an (VERBOTENE_PRAEFIXE prüft das zusätzlich).
-    assert not any(a[0] == "POST" and a[1].startswith("/api/wallbox") for a in panoptes.aufrufe)
-    _kein_schluessel_sichtbar(hass, caplog)
-    await hass.config_entries.async_unload(eintrag.entry_id)
-
-
-async def test_freigegeben_uebernehmen(
-    hass: HomeAssistant, panoptes: FakePanoptes, eintrag, caplog: pytest.LogCaptureFixture
-) -> None:
-    caplog.set_level(logging.DEBUG)
-    panoptes.wallbox_teilen = True
+    panoptes.wallbox_teilen = geteilt
     await einrichten(hass, eintrag)
     ergebnis = await _wallbox_flow(hass, eintrag)
     # Erst zeigen und bestätigen lassen – im Dialog nur Titel und Modell, nie Schlüssel, Geräte-ID oder Adresse.
@@ -171,7 +158,7 @@ async def test_freigegeben_uebernehmen(
 
     gespeichert = eintrag.data[CONF_WALLBOX]
     g = gespeichert["geraete"][0]
-    assert g["localKey"] == WALLBOX_SCHLUESSEL
+    assert WALLBOX_SCHLUESSEL not in json.dumps(dict(eintrag.data))
     assert g["geraeteId"] == WALLBOX_GERAET["geraeteId"] and g["ip"] == "192.168.1.30" and g["version"] == "3.3"
     assert g["dp"]["strom"]["max"] == 16
     assert eintrag.options == {"position": False, "einstellungen": True}  # Optionen unverändert
@@ -192,6 +179,8 @@ async def test_freigegeben_uebernehmen(
     ergebnis = await _wallbox_flow(hass, eintrag)
     assert ergebnis["type"] is FlowResultType.ABORT
     assert ergebnis["reason"] == "wallbox_unveraendert"
+    # Den Schalter im Auto fasst HA nie an (VERBOTENE_PRAEFIXE prüft das zusätzlich).
+    assert not any(a[0] == "POST" and a[1].startswith("/api/wallbox") for a in panoptes.aufrufe)
     await hass.config_entries.async_unload(eintrag.entry_id)
 
 
@@ -219,11 +208,9 @@ async def test_nie_still_ueberschreiben(hass: HomeAssistant, panoptes: FakePanop
     await hass.config_entries.async_unload(eintrag.entry_id)
 
 
-async def test_freigabe_im_auto_zurueckgenommen_laesst_uebernommenes_stehen(
-    hass: HomeAssistant, panoptes: FakePanoptes, eintrag
-) -> None:
-    """Auch ein Nein aus dem Auto überschreibt nicht still: HA meldet es, löschen geht nur über „entfernen“."""
-    panoptes.wallbox_teilen = False
+async def test_entfernen(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> None:
+    """Meldet das Auto keine Wallbox mehr, bleibt das Übernommene stehen; löschen geht nur über „entfernen“."""
+    panoptes.wallbox_quelle, panoptes.wallbox_geraete = None, []
     eintrag.add_to_hass(hass)
     alt = vorschlag(_antwort(), WALLBOX_MODELLE).als_daten("2026-12-01T00:00:00+00:00")
     hass.config_entries.async_update_entry(eintrag, data={**eintrag.data, CONF_WALLBOX: alt})
@@ -232,14 +219,13 @@ async def test_freigabe_im_auto_zurueckgenommen_laesst_uebernommenes_stehen(
     assert hass.states.get(SENSOR) is not None
 
     ergebnis = await _wallbox_flow(hass, eintrag)
-    assert ergebnis["reason"] == "wallbox_nicht_freigegeben"
+    assert ergebnis["reason"] == "wallbox_nicht_eingerichtet"
     assert eintrag.data[CONF_WALLBOX] == alt
 
     ergebnis = await hass.config_entries.options.async_init(eintrag.entry_id)
     assert "wallbox_entfernen" in ergebnis["menu_options"]
     ergebnis = await hass.config_entries.options.async_configure(ergebnis["flow_id"], {"next_step_id": "wallbox_entfernen"})
     assert ergebnis["step_id"] == "wallbox_entfernen"
-    assert WALLBOX_SCHLUESSEL not in json.dumps(ergebnis["description_placeholders"])
     ergebnis = await hass.config_entries.options.async_configure(ergebnis["flow_id"], {})
     assert ergebnis["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
@@ -286,3 +272,46 @@ async def test_webhook_weg_ohne_wallbox_menue(hass: HomeAssistant) -> None:
     ergebnis = await hass.config_entries.options.async_init(eintrag.entry_id)
     assert ergebnis["type"] is FlowResultType.FORM
     assert ergebnis["step_id"] == "einstellungen"
+
+
+# ---------------------------------------------------------------------------------------------- Migration 0.5.0 → 0.5.1
+async def test_migration_loescht_gespeicherten_schluessel(
+    hass: HomeAssistant, panoptes: FakePanoptes, eintrag, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Eintrag aus 0.5.0 mit localKey: Schlüssel weg, alles andere bleibt, Sensor läuft weiter, keine Neueinrichtung."""
+    caplog.set_level(logging.DEBUG)
+    alt = vorschlag(_antwort(), WALLBOX_MODELLE).als_daten("2026-12-10T00:00:00+00:00")
+    mit_schluessel = copy.deepcopy(alt)
+    mit_schluessel["geraete"][0]["localKey"] = WALLBOX_SCHLUESSEL
+    eintrag.add_to_hass(hass)
+    vorher = {**eintrag.data, CONF_WALLBOX: mit_schluessel}
+    hass.config_entries.async_update_entry(eintrag, data=vorher)
+    assert (eintrag.version, eintrag.minor_version) == (1, 1)
+
+    assert await hass.config_entries.async_setup(eintrag.entry_id)
+    await hass.async_block_till_done()
+    assert (eintrag.version, eintrag.minor_version) == (1, 2)
+    assert dict(eintrag.data) == {**vorher, CONF_WALLBOX: alt}
+    assert hass.states.get(SENSOR).state == "Tuya-Ladegerät (Standardkategorie qccdz)"
+    assert not hass.config_entries.flow.async_progress()
+    assert WALLBOX_SCHLUESSEL not in caplog.text
+
+    # Ein neuer Abgleich mit dem Auto sieht dieselbe Einrichtung, nichts zu ersetzen.
+    ergebnis = await _wallbox_flow(hass, eintrag)
+    assert ergebnis["reason"] == "wallbox_unveraendert"
+    await hass.config_entries.async_unload(eintrag.entry_id)
+
+
+@pytest.mark.parametrize("wallbox", [None, {}, {"geraete": None}, {"geraete": ["kaputt", {"titel": "x"}]}])
+async def test_migration_ohne_oder_mit_kaputter_wallbox(
+    hass: HomeAssistant, panoptes: FakePanoptes, eintrag, wallbox
+) -> None:
+    eintrag.add_to_hass(hass)
+    if wallbox is not None:
+        hass.config_entries.async_update_entry(eintrag, data={**eintrag.data, CONF_WALLBOX: wallbox})
+    vorher = copy.deepcopy(dict(eintrag.data))
+    assert await hass.config_entries.async_setup(eintrag.entry_id)
+    await hass.async_block_till_done()
+    assert eintrag.minor_version == 2
+    assert dict(eintrag.data) == vorher
+    await hass.config_entries.async_unload(eintrag.entry_id)

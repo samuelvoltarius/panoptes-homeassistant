@@ -94,6 +94,7 @@ class PanoptesConfigFlow(ConfigFlow, domain=DOMAIN):
     """Einrichtungsassistent."""
 
     VERSION = 1
+    MINOR_VERSION = 2  # 2 = Wallbox-Einrichtung ohne Tuya-Schlüssel (0.5.1), siehe async_migrate_entry
 
     def __init__(self) -> None:
         self._url: str | None = None
@@ -724,7 +725,7 @@ class PanoptesOptionsFlow(OptionsFlow):
     async def async_step_wallbox_entfernen(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Übernommene Einrichtung samt Schlüssel aus HA löschen (in Panoptes bleibt alles, wie es ist)."""
+        """Übernommene Einrichtung aus HA löschen (in Panoptes bleibt alles, wie es ist)."""
         if user_input is not None:
             daten = {k: v for k, v in self.config_entry.data.items() if k != CONF_WALLBOX}
             self.hass.config_entries.async_update_entry(self.config_entry, data=daten)

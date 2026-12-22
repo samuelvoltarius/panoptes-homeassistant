@@ -25,6 +25,7 @@ from .const import (
     CONF_MODUS,
     CONF_TOKEN,
     CONF_URL,
+    CONF_WALLBOX,
     CONF_WEBHOOK_ID,
     DOMAIN,
     MODUS_DIREKT,
@@ -33,6 +34,7 @@ from .const import (
 )
 from .coordinator import PanoptesBasis, PanoptesConfigEntry, PanoptesCoordinator
 from .services import async_registriere_dienste
+from .wallbox import ohne_schluessel
 from .webhook import Grabsteine, WebhookCoordinator
 
 _LOGGER = logging.getLogger(__name__)
@@ -63,6 +65,21 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 def modus(entry: PanoptesConfigEntry) -> str:
     return entry.data.get(CONF_MODUS, MODUS_DIREKT)
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: PanoptesConfigEntry) -> bool:
+    """1.1 → 1.2 (0.5.1): Den Tuya-Schlüssel einer übernommenen Wallbox löschen, HA benutzt ihn nicht.
+
+    Alles andere bleibt, auch der Diagnose-Sensor; niemand muss neu einrichten.
+    """
+    if entry.version > 1:
+        return False
+    if entry.minor_version < 2:
+        daten = dict(entry.data)
+        if CONF_WALLBOX in daten:
+            daten[CONF_WALLBOX] = ohne_schluessel(daten[CONF_WALLBOX])
+        hass.config_entries.async_update_entry(entry, data=daten, minor_version=2)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PanoptesConfigEntry) -> bool:
