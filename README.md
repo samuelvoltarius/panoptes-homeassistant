@@ -8,7 +8,7 @@ Du gibst die Adresse ein, vergleichst eine Prüfzahl und tippst in Panoptes auf 
 ## Was du bekommst
 
 **Vom Auto nach Home Assistant** (live per Push, sonst alle 30 s abgefragt)
-- Sensoren: Ladestand, Reichweite, 12-V-Batterie, Lädt/Geparkt, Temperaturen und mehr
+- Sensoren: Akku, Reichweite, 12-V-Batterie, Lädt/Geparkt, Temperaturen und mehr
 - **Wächter**: scharf, aus, startet, pausiert, Fehler
 - **Gesundheit** von Panoptes und **„Reicht es noch?“**
 - Ereignisse **Ankunft/Abfahrt** (nur der Name der gespeicherten Zone) und **Wächter-Ereignis** (Bewegung oder Person, ohne Bilder).
@@ -41,12 +41,12 @@ Du gibst die Adresse ein, vergleichst eine Prüfzahl und tippst in Panoptes auf 
 
 **Wallbox aus Panoptes übernehmen (ab 0.5.0, Panoptes 0.1.43.41, nur Weg „Direkt“)**
 - Die Wallbox richtest du einmal im Auto ein. In den Optionen der Integration holt **„Wallbox aus Panoptes übernehmen“** die
-  Einrichtung einer Tuya-Wallbox im Heimnetz (Gerät, Adresse, Modell, Schlüssel) ab. Je Wallbox gibt es einen Diagnose-Sensor mit dem Modell.
-- Den Schlüssel gibt Panoptes nur heraus, wenn du es im Auto erlaubst: **Wallbox → Cockpit und Home Assistant → Wallbox-Schlüssel
-  weitergeben** (ab Werk aus). Ohne Erlaubnis übernimmt Home Assistant nichts und sagt dir, wo du es einschaltest.
+  Einrichtung einer Tuya-Wallbox im Heimnetz (Gerät, Adresse, Modell) ab. Je Wallbox gibt es einen Diagnose-Sensor mit dem Modell.
+- Den Tuya-Schlüssel übernimmt Home Assistant nicht (ab 0.5.1). Der Schalter **Wallbox-Schlüssel weitergeben** im Auto darf aus
+  bleiben. Ein bis 0.5.0 gespeicherter Schlüssel wird beim ersten Start gelöscht; ältere Sicherungen von Home Assistant können
+  ihn noch enthalten.
 - Home Assistant überschreibt nie still: Eine abweichende Einrichtung ersetzt es nur, wenn du „ersetzen“ anhakst.
-- Der Schlüssel liegt nur in dieser Integration, nie in Entitäten, Attributen oder Logs. Laden und Steuern gehen in dieser Version noch
-  nicht über Home Assistant.
+- Laden und Steuern gehen in dieser Version noch nicht über Home Assistant.
 
 **Von Home Assistant ins Auto** (nur Panoptes-eigene Funktionen)
 - Schalter **Wächter** an/aus
@@ -55,7 +55,7 @@ Du gibst die Adresse ein, vergleichst eine Prüfzahl und tippst in Panoptes auf 
 - Dienste `panoptes.ruhezeit` (Telegram stummschalten) und `panoptes.regel_ausfuehren`
 
 **Übersicht statt Hunderte Werte (ab 0.4.3)**
-- Ab Werk sind nur rund 25 Alltagswerte eingeschaltet (Ladestand, Reichweite, Laden, Schloss, Reifendruck, Wächter,
+- Ab Werk sind nur rund 25 Alltagswerte eingeschaltet (Akku, Reichweite, Laden, Schloss, Reifendruck, Wächter,
   Ladekosten …). Alle anderen Werte und Einstellungen sind angelegt, aber ausgeschaltet; du schaltest sie unter
   *Einstellungen → Geräte & Dienste → Panoptes → Gerät* mit einem Klick zu.
 - Wer schon vor 0.4.3 eingerichtet hat, behält seine Auswahl. Der Dienst `panoptes.auf_alltag_beschraenken` schaltet
@@ -67,7 +67,7 @@ Du gibst die Adresse ein, vergleichst eine Prüfzahl und tippst in Panoptes auf 
 ### Was es bewusst nicht gibt
 - **Keine Fahrzeugbefehle:** kein Schloss, keine Fenster, keine Hupe, kein Licht, kein freies Klima. Die Integration kennt
   diese Endpunkte nicht. Regeln mit Fahrzeugaktion werden weder als Knopf angezeigt noch per Dienst ausgelöst.
-  **Einzige Ausnahme (ab Panoptes 0.1.43.28):** die Knöpfe „Vorheizen + Entfrosten“ und „… stoppen“. Es gibt sie nur, wenn
+  **Einzige Ausnahme (ab Panoptes 0.1.43.28):** die Knöpfe „Entfrosten“ (heizt vor und macht die Scheiben frei) und „Entfrosten stoppen“. Es gibt sie nur, wenn
   du Home Assistant in Panoptes am Autobildschirm das Recht „Klima“ gibst (Standard aus). Panoptes prüft das Recht bei
   jedem Druck selbst und schreibt jede Auslösung ins Befehlsprotokoll.
 - **Zugangseinstellungen** (Fernzugang, Login, Ports, adb) bleiben nur lesbar.

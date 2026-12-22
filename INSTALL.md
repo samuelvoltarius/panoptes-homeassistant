@@ -30,8 +30,8 @@ Unter **Optionen**:
 - **Panoptes-Einstellungen als Entitäten**: Standard an. Ausschalten, wenn Home Assistant nur lesen soll.
 
 **Wallbox aus Panoptes übernehmen** (nur Weg „Direkt“, Panoptes 0.1.43.41 oder neuer):
-1. Im Auto in Panoptes **Wallbox** öffnen, Karte **Cockpit und Home Assistant**, **Wallbox-Schlüssel weitergeben** einschalten
-   (nur am Auto oder im Heimnetz mit Login).
+1. Die Wallbox im Auto in Panoptes unter **Wallbox** einrichten. Den Schalter **Wallbox-Schlüssel weitergeben** braucht Home
+   Assistant nicht.
 2. In Home Assistant: Zahnrad an der Integration → **Wallbox aus Panoptes übernehmen** → Liste prüfen → Absenden.
 3. Wieder löschen: Zahnrad → **Übernommene Wallbox aus Home Assistant entfernen**. In Panoptes ändert sich dabei nichts.
 

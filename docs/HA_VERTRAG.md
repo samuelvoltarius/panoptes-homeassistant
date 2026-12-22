@@ -11,11 +11,13 @@ Auto-API über Tailscale oder das Heim-WLAN.
 - `GET /api/waechter/standbild/<ereignisId>` braucht das Recht `standbild` oder `kamera`, sonst 403
   `{"ok":false,"grund":"nicht_erlaubt","recht":…,"text":…}`. Die Integration ruft keine Bilder ab.
 
-Für alle gilt: Es gibt **keine** Fahrzeugbefehle (Regel A) mit **einer** Ausnahme ab Panoptes 0.1.43.28: „Vorheizen +
-Entfrosten“ starten/stoppen (`preheat_defrost`, `preheat_defrost_off`), nur wenn der Autobildschirm dieser Kopplung das Recht
+Für alle gilt: Es gibt **keine** Fahrzeugbefehle (Regel A) mit **einer** Ausnahme ab Panoptes 0.1.43.28: „Entfrosten“
+(vorheizen und Scheiben frei) starten/stoppen (`preheat_defrost`, `preheat_defrost_off`), nur wenn der Autobildschirm dieser Kopplung das Recht
 `klima` gegeben hat, Knöpfe neu standardmäßig ausgeschaltet, Start höchstens einmal je Minute (Rundgang 08.12.2026, H-4/H-5).
 Schloss, Fenster, Licht, Hupe und alles andere bleiben gesperrt. Zugangseinstellungen bleiben nur lesbar (Regel B), und wir
 setzen keine bestimmte HA-Installation voraus.
+
+Beispiele aller Anfragen und Antworten des Wegs „Direkt“: `tests/vertraege/auto-ha/` (Test: `tests/test_vertraege.py`).
 
 ---
 ## Teil A – gemeinsam für beide Wege
@@ -25,7 +27,7 @@ setzen keine bestimmte HA-Installation voraus.
 {
   "geraet": { "haId": "h-…", "name": "Dolphin Surf", "modell": "Dolphin Surf", "appVersion": "0.1.8", "dilink": 3 },
   "telemetrie": { "soc": 81.0, "ev_range_km": 260, "volt_12v": 13.1, "is_charging": false, "is_parked": true },
-  "felder": [ { "key": "soc", "titel": "Ladestand", "typ": "sensor", "deviceClass": "battery", "stateClass": "measurement",
+  "felder": [ { "key": "soc", "titel": "Akku", "typ": "sensor", "deviceClass": "battery", "stateClass": "measurement",
                 "einheit": "%", "icon": "mdi:battery", "erweitert": false } ],
   "waechter": { "zustand": "scharf", "grund": null, "seit": 1761040000000 },
   "gesundheit": { "zustand": "ok", "punkte": [ { "id": "nicht_scharf", "ok": true, "titel": "…" } ] },
@@ -42,7 +44,7 @@ setzen keine bestimmte HA-Installation voraus.
 - `gesundheit.zustand`: `ok | warnung` (nur mqtt_getrennt/telemetrie_alt) `| fehler`. `punkte[]` aus den Befund-Kennungen.
 - `f1.stufe`: `reicht | knapp | reicht_nicht | keine_route | unbekannt`.
 - `position` nur, wenn `ha.positionTeilen` = true (Standard aus, nurLesendExtern): `{lat, lon, genauigkeitM, zeit}`, sonst `null`.
-  Optional (HA ab 0.5.0): ohne Koordinaten `{grund: "aus"|"kein_fix"|…}`. HA zeigt dann „unbekannt“ und den Grund als Attribut;
+  Ohne Position nennt Panoptes ab 0.1.43.44 daneben `positionGrund` (`teilen_aus|keine_position|nicht_angefragt`). HA zeigt dann „unbekannt“ und den Grund als Attribut;
   „nicht verfügbar“ nur, wenn Panoptes nicht antwortet. Unvollständige oder ungültige Koordinaten gelten als keine Position.
   HA legt zusätzlich nur bei eigener Option einen device_tracker an.
 - Teil-Updates erlaubt: fehlende Schlüssel = unverändert. `null` = „nicht verfügbar“.
@@ -148,11 +150,14 @@ Antwort `200`:
   oder im Heimnetz mit Login.
 - Auslöser nur von Hand: Optionen → „Wallbox aus Panoptes übernehmen“. HA zeigt Titel und Modell und speichert erst nach Bestätigung.
   Weicht eine schon übernommene Einrichtung ab, muss „ersetzen“ ausdrücklich angehakt werden. Gleiche Einrichtung → nichts zu tun.
-- Übernommen wird nur Tuya im Heimnetz: `geraeteId` `[A-Za-z0-9]{6,40}`, private IP, `version` 3.1–3.5, `localKey` (16 Zeichen),
-  `modell`, DP-Zuordnung (eigene `zuordnung` vor Modellliste), höchstens 4 Geräte. Unvollständige Geräte werden übersprungen.
-- `schluesselGeteilt:false` → nichts übernehmen, Hinweis, wo man es im Auto erlaubt. evcc/HA als Quelle → nichts zu übernehmen.
-- Der `localKey` liegt nur in den Config-Entry-Daten (`wallbox`), nie in Logs, Entitäten, Attributen; die Diagnose schwärzt
-  `localKey`, `geraeteId`, `ip`. Entität je Gerät: Diagnose-Sensor „Wallbox …“ mit dem Modell. Steuern/Freigaben übernimmt HA nicht.
+- Übernommen wird nur Tuya im Heimnetz (`zugang` = `lan`): `geraeteId` `[A-Za-z0-9]{6,64}`, `version` 3.3–3.5, `modell`,
+  DP-Zuordnung (eigene `zuordnung` vor Modellliste), `ip` = IPv4 aus 10/8, 172.16/12, 192.168/16, 100.64/10 (Tailscale) oder ein
+  Name im Heimnetz. Höchstens 4 Geräte. Unvollständige Geräte werden übersprungen. Prüfdaten dazu:
+  `tests/vertraege/wallbox-einrichtung.regeln.json`. evcc/HA als Quelle → nichts zu übernehmen.
+- **`localKey` übernimmt HA nicht** (ab 0.5.1), auch wenn das Auto ihn mitschickt; `schluesselGeteilt` spielt für HA keine Rolle.
+  Bis 0.5.0 gespeicherte Schlüssel löscht die Migration auf Eintragsversion 1.2.
+- `geraeteId` und `ip` liegen nur in den Config-Entry-Daten (`wallbox`), nie in Logs, Entitäten, Attributen; die Diagnose
+  schwärzt sie. Entität je Gerät: Diagnose-Sensor „Wallbox …“ mit dem Modell. Steuern/Freigaben übernimmt HA nicht.
 
 ## Prüfpunkte für das Auto
 1. Ein Auftragstyp außerhalb von A3 → Quittung `unbekannt`, keine Wirkung. Auch `typ:"einstellung"` mit `key` remote./auth./adb./deterrent.* → `nurLesendExtern`.
