@@ -1,1 +1,2 @@
 pytest-homeassistant-custom-component
+habluetooth<8  # ab 8.0.0 (12.12.2026) fehlt eine Funktion, die das Testgeruest oben noch erwartet
