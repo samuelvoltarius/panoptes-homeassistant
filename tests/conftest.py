@@ -6,11 +6,18 @@ import asyncio
 import copy
 import json
 from collections.abc import AsyncIterator
+import sys
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from aiohttp import web
 import pytest
+
+# Die Kamera-Plattform von HA lädt PyTurboJPEG beim Import; im Testgerüst fehlt es, und gebraucht wird es hier nicht.
+try:
+    import turbojpeg  # noqa: F401
+except ImportError:
+    sys.modules["turbojpeg"] = MagicMock()
 
 from homeassistant.core import HomeAssistant
 
@@ -210,6 +217,11 @@ class FakePanoptes:
         self.wallbox_quelle: str | None = "tuya"
         self.wallbox_geraete: list[dict[str, Any]] = [dict(WALLBOX_GERAET, localKey=WALLBOX_SCHLUESSEL)]
         self.wallbox_teilen = False
+        self.standbilder: dict[str, bytes] = {}
+        self.standbild_noch_nicht = 0
+        self.mit_live = True
+        self.live_offen = 0
+        self.live_stuecke: asyncio.Queue[bytes | None] = asyncio.Queue()
 
     def _auth(self, request: web.Request) -> str | None:
         kopf = request.headers.get("Authorization", "")
@@ -249,6 +261,8 @@ class FakePanoptes:
         r.add_put("/api/einstellungen", self.put_werte)
         r.add_get("/api/wallbox/einrichtung", self.wallbox_einrichtung)
         r.add_get("/api/wallbox/modelle", self.wallbox_modelle)
+        r.add_get("/api/waechter/standbild/{id}", self.get_standbild)
+        r.add_post("/api/live/v1/bild", self.live)
         return app
 
     # --- Kopplung
@@ -317,6 +331,43 @@ class FakePanoptes:
         if self.bild is None:
             return web.json_response({"ok": False, "grund": "kein_bild"}, status=404)
         return web.Response(body=self.bild, content_type="image/png")
+
+    # --- Wächter-Bild und Live-Bild
+    async def get_standbild(self, request: web.Request) -> web.Response:
+        if not self._auth(request):
+            return web.json_response({"grund": "login"}, status=401)
+        if not {"standbild", "kamera"} & set(self.zustand.get("rechte") or []):
+            return web.json_response({"ok": False, "grund": "nicht_erlaubt", "recht": "standbild", "text": "x"}, status=403)
+        if self.standbild_noch_nicht > 0:
+            self.standbild_noch_nicht -= 1
+            return web.json_response({"ok": False, "grund": "noch_nicht", "erneutInSekunden": 3}, status=202)
+        bild = self.standbilder.get(request.match_info["id"])
+        if bild is None:
+            return web.json_response({"ok": False, "grund": "nicht_gefunden"}, status=404)
+        return web.Response(body=bild, content_type="image/jpeg")
+
+    async def live(self, request: web.Request) -> web.StreamResponse:
+        if not self._auth(request):
+            return web.json_response({"grund": "login"}, status=401)
+        if not self.mit_live:  # Panoptes ohne diesen Weg: ExternGuard sperrt den unbekannten Pfad
+            return web.json_response({"error": "Nicht für gekoppelte Geräte"}, status=403)
+        if "live" not in (self.zustand.get("rechte") or []):
+            return web.json_response({"ok": False, "grund": "nicht_erlaubt", "recht": "live", "text": "x"}, status=403)
+        if self.live_offen:
+            return web.json_response({"ok": False, "grund": "live_belegt"}, status=409)
+        antwort = web.StreamResponse(headers={"Content-Type": "application/vnd.panoptes.live", "Connection": "close"})
+        await antwort.prepare(request)
+        self.live_offen += 1
+        try:
+            while (stueck := await self.live_stuecke.get()) is not None:
+                await antwort.write(stueck)
+        finally:
+            self.live_offen -= 1
+        return antwort
+
+    def live_sende(self, typ: int, daten: bytes) -> None:
+        stueck = bytes([typ]) + (1).to_bytes(4, "big") + daten
+        self.live_stuecke.put_nowait(len(stueck).to_bytes(4, "big") + stueck)
 
     async def sse(self, request: web.Request) -> web.StreamResponse:
         if not self.mit_sse:
@@ -473,6 +524,7 @@ async def panoptes(socket_enabled) -> AsyncIterator[FakePanoptes]:
     # Regel A: Die Integration hat nie einen Fahrzeug- oder Zugangs-Endpunkt aufgerufen.
     verboten = [a for a in fake.aufrufe if a[1].startswith(VERBOTENE_PRAEFIXE)]
     assert verboten == [], verboten
+    fake.live_stuecke.put_nowait(None)
     for _ in range(3):
         fake.ereignisse.put_nowait(None)  # offene SSE-Streams beenden
     await runner.cleanup()

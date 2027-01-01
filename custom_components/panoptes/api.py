@@ -8,10 +8,12 @@ Er spricht nur Kopplung, Zustand, Ereignisse, Einstellungen und die Erlaubnislis
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 import json
 import logging
+import re
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
@@ -23,6 +25,9 @@ _LOGGER = logging.getLogger(__name__)
 
 ZEITLIMIT = aiohttp.ClientTimeout(total=15)
 BILD_HOECHSTENS = 3 * 1024 * 1024  # wie Panoptes selbst
+EREIGNIS_ID = re.compile(r"[0-9a-f]{32}")
+LIVE_INHALT = "application/vnd.panoptes.live"
+LIVE_START_S = 40  # eine kalte Kamera braucht bis zu 25 s
 
 
 class PanoptesFehler(Exception):
@@ -261,6 +266,64 @@ class PanoptesApi:
         except (TimeoutError, aiohttp.ClientError) as err:
             raise PanoptesNichtErreichbar("nicht_erreichbar") from err
 
+    async def standbild(self, ereignis_id: str) -> bytes | None:
+        """Standbild zu einem Wächter-Ereignis (Recht ``standbild`` oder ``kamera``).
+
+        ``None`` = Panoptes schreibt das Bild noch (202), gleich noch einmal fragen.
+        """
+        if not EREIGNIS_ID.fullmatch(ereignis_id):
+            raise PanoptesFehler("ereignis_id")
+        try:
+            async with self._session.get(
+                f"{self.url}/api/waechter/standbild/{ereignis_id}", headers=self._kopf(), timeout=ZEITLIMIT
+            ) as antwort:
+                if antwort.status == 202:
+                    return None
+                if antwort.status != 200:
+                    daten = await _json_oder_leer(antwort)
+                    grund = str(daten.get("grund") or antwort.status)
+                    if antwort.status == 401:
+                        raise PanoptesAnmeldungFehlt(grund, 401)
+                    if antwort.status == 403:
+                        raise PanoptesGesperrt("recht_bild" if daten.get("recht") else "update", 403)
+                    raise PanoptesFehler(grund, antwort.status)
+                if (antwort.content_type or "").lower() != "image/jpeg":
+                    raise PanoptesFehler("kein_bild")
+                inhalt = await lies_begrenzt(antwort.content, BILD_HOECHSTENS)
+                if not inhalt:
+                    raise PanoptesFehler("bild_zu_gross" if inhalt is None else "kein_bild")
+                return inhalt
+        except (TimeoutError, aiohttp.ClientError) as err:
+            raise PanoptesNichtErreichbar("nicht_erreichbar") from err
+
+    async def live_bild(self, kamera: int) -> aiohttp.ClientResponse:
+        """Live-Bild starten (Recht ``live``). Nur auf ausdrücklichen Wunsch aufrufen, siehe live.py.
+
+        Der Aufrufer liest den Strom und schließt die Antwort; damit endet die Übertragung im Auto.
+        """
+        antwort: aiohttp.ClientResponse | None = None
+        try:
+            async with asyncio.timeout(LIVE_START_S):
+                antwort = await self._session.post(
+                    f"{self.url}/api/live/v1/bild",
+                    json={"kamera": kamera},
+                    headers=self._kopf(),
+                    timeout=aiohttp.ClientTimeout(total=None, sock_connect=15, sock_read=LIVE_START_S),
+                )
+                if antwort.status == 200 and antwort.content_type == LIVE_INHALT:
+                    return antwort
+                fehler = live_fehler(antwort.status, await _json_oder_leer(antwort))
+        except (TimeoutError, aiohttp.ClientError) as err:
+            if antwort is not None:
+                antwort.close()
+            raise PanoptesNichtErreichbar("nicht_erreichbar") from err
+        except BaseException:
+            if antwort is not None:
+                antwort.close()
+            raise
+        antwort.close()
+        raise fehler
+
     async def regeln(self) -> list[dict[str, Any]]:
         _, daten = await self._anfrage("GET", "/api/ha/v1/regeln")
         regeln = daten.get("regeln")
@@ -344,6 +407,31 @@ class PanoptesApi:
                 raise PanoptesFehler(str(antwort.status), antwort.status)
             async for art, daten in lies_sse(antwort.content):
                 yield art, daten
+
+
+def live_fehler(status: int, daten: dict[str, Any]) -> PanoptesFehler:
+    """Antwort von ``POST /api/live/v1/bild`` in einen Fehler übersetzen.
+
+    403 mit ``recht`` heißt: Recht fehlt. 403 ohne ``recht`` oder 404: diese Panoptes-Version kennt den Weg noch nicht.
+    """
+    grund = str(daten.get("grund") or status)
+    if status == 401:
+        return PanoptesAnmeldungFehlt(grund, status)
+    if status == 403:
+        return PanoptesGesperrt("recht_live" if daten.get("recht") == "live" else "update", status)
+    if status == 404:
+        return PanoptesNichtVorhanden("update", status)
+    return PanoptesFehler(grund, status)
+
+
+async def _json_oder_leer(antwort: aiohttp.ClientResponse) -> dict[str, Any]:
+    """Kleine JSON-Antwort oder ``{}``; eine fremde, große Antwort wird nicht gelesen."""
+    inhalt = await lies_begrenzt(antwort.content, 64 * 1024)
+    try:
+        daten = json.loads(inhalt or b"{}")
+    except ValueError:
+        return {}
+    return daten if isinstance(daten, dict) else {}
 
 
 async def lies_begrenzt(inhalt: aiohttp.StreamReader, hoechstens: int) -> bytes | None:

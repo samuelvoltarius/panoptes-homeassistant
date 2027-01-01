@@ -2,7 +2,8 @@
   "domain": "panoptes",
   "name": "Panoptes",
   "after_dependencies": [
-    "cloud"
+    "cloud",
+    "stream"
   ],
   "codeowners": [
     "@samuelvoltarius"
@@ -17,7 +18,7 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/samuelvoltarius/panoptes-homeassistant/issues",
   "requirements": [],
-  "version": "0.5.1",
+  "version": "0.5.2",
   "zeroconf": [
     "_panoptes._tcp.local."
   ]

@@ -1224,6 +1224,9 @@
           "on": "Armed",
           "off": "Off"
         }
+      },
+      "live_bild": {
+        "name": "Start live view"
       }
     },
     "button": {
@@ -1281,6 +1284,26 @@
     "image": {
       "fahrzeugbild": {
         "name": "Vehicle image"
+      },
+      "waechter_bild": {
+        "name": "Last Guardian image"
+      }
+    },
+    "camera": {
+      "live_bild": {
+        "name": "Live view"
+      }
+    },
+    "select": {
+      "live_kamera": {
+        "name": "Live view: camera",
+        "state": {
+          "rundum": "Surround view",
+          "vorne": "Front",
+          "rechts": "Right",
+          "hinten": "Rear",
+          "links": "Left"
+        }
       }
     }
   },
@@ -1302,6 +1325,24 @@
     },
     "klima_zu_schnell": {
       "message": "Defrosting was just started. Please try again in {sekunden} s."
+    },
+    "live_recht": {
+      "message": "The “Live view” permission is missing. Turn it on in Panoptes in the car under “Paired devices” for Home Assistant."
+    },
+    "live_update": {
+      "message": "This Panoptes version does not support this yet. Please update Panoptes in the car."
+    },
+    "live_belegt": {
+      "message": "The live view is already running on another device."
+    },
+    "live_grenze": {
+      "message": "The limit for live views has been reached. Please try again later."
+    },
+    "live_decoder": {
+      "message": "Home Assistant cannot convert the video. The package “av” is missing; it comes with the “stream” integration."
+    },
+    "live_weg": {
+      "message": "There is no live view from the car right now."
     }
   },
   "services": {

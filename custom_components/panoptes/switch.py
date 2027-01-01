@@ -16,6 +16,7 @@ from .api import PanoptesFehler
 from .const import DOMAIN
 from .coordinator import PanoptesConfigEntry, PanoptesCoordinator
 from .entity import PanoptesEntity, einstellungs_name, felder, wert_von
+from .live import KAMERAS, grund_schluessel
 
 
 async def async_setup_entry(
@@ -39,8 +40,48 @@ async def async_setup_entry(
             async_add_entities(neu)
 
     async_add_entities([WaechterSchalter(coordinator)])
+    if isinstance(coordinator, PanoptesCoordinator):
+        async_add_entities([LiveSchalter(coordinator)])
     neue_felder()
     entry.async_on_unload(coordinator.async_add_listener(neue_felder))
+
+
+class LiveSchalter(PanoptesEntity, SwitchEntity):
+    """„Live-Bild“ starten und beenden. Der einzige Weg, auf dem HA das Live-Bild vom Auto holt.
+
+    Ab Werk ausgeschaltet; nach drei Minuten geht er von selbst aus. Nach einem Neustart ist er immer aus.
+    """
+
+    _attr_translation_key = "live_bild"
+    _attr_icon = "mdi:cctv"
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, coordinator: PanoptesCoordinator) -> None:
+        super().__init__(coordinator, "live_schalter")
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.live.laeuft
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        live = self.coordinator.live
+        return {"endet_um": live.bis.isoformat() if live.bis else None, "kamera": KAMERAS[live.kamera]}
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.coordinator.live.hoeren(self.async_write_ha_state))
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        try:
+            await self.coordinator.live.starten()
+        except PanoptesFehler as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key=grund_schluessel(err.grund)
+            ) from err
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.coordinator.live.beenden()
 
 
 class WaechterSchalter(PanoptesEntity, SwitchEntity):

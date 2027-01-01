@@ -9,7 +9,16 @@ Auto-API über Tailscale oder das Heim-WLAN.
 - `geraet` liefert `autoId` statt `haId`, `dilink` ist `null`.
 - Wächter-Ereignisse kommen per SSE als `{"art":"bewegung"|"person","zeit":ms,"ereignisId":"<32 hex>"}`. `erschuetterung` kommt nicht vor.
 - `GET /api/waechter/standbild/<ereignisId>` braucht das Recht `standbild` oder `kamera`, sonst 403
-  `{"ok":false,"grund":"nicht_erlaubt","recht":…,"text":…}`. Die Integration ruft keine Bilder ab.
+  `{"ok":false,"grund":"nicht_erlaubt","recht":…,"text":…}`. Ab 0.5.2 holt die Integration
+  es nach einem Ereignis, wenn die Entität „Letztes Wächter-Bild“ eingeschaltet ist und `rechte` im Zustand eines der beiden nennt.
+  202 `noch_nicht` → bis zu fünf Versuche im Abstand von 3 s.
+- `POST /api/live/v1/bild` `{"kamera":0–4}` (0 Rundumsicht, 1 vorne, 2 rechts, 3 hinten, 4 links) braucht das Recht `live`; `kamera`
+  genügt nicht. Die Integration ruft es **nur** beim Einschalten des Schalters „Live-Bild starten“ auf, nie aus einer Kamera-Abfrage.
+  - 403 mit `recht:"live"` = Recht fehlt · 403 ohne `recht` oder 404 = Panoptes zu alt · 409 `live_belegt` · 429 `zu_oft` oder
+    `medien_tageslimit`.
+  - 200 `application/vnd.panoptes.live`, bis die Verbindung endet. Stücke: 4 Byte Länge (big endian) des Rests, 1 Byte Typ, 4 Byte
+    Kennung, Daten. Typ `0x10` Kopf (JSON), `0x11` Teil und `0x14` letzter Teil einer H.264-Nachricht (Annex B), `0x13` Ende (JSON mit `grund`).
+  - Panoptes beendet nach 3 Minuten; die Integration zählt zusätzlich selbst. Beenden = Verbindung schließen.
 
 Für alle gilt: Es gibt **keine** Fahrzeugbefehle (Regel A) mit **einer** Ausnahme ab Panoptes 0.1.43.28: „Entfrosten“
 (vorheizen und Scheiben frei) starten/stoppen (`preheat_defrost`, `preheat_defrost_off`), nur wenn der Autobildschirm dieser Kopplung das Recht

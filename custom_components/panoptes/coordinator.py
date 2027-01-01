@@ -50,6 +50,7 @@ from .const import (
     AKTION_VORHEIZEN,
     KLIMA_START_ABSTAND_S,
 )
+from .live import LiveSitzung
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -200,6 +201,13 @@ class PanoptesCoordinator(PanoptesBasis):
         self._sprache = hass.config.language
         # H-2: Abrufe ohne Erfolg hintereinander; streckt den Takt bis POLL_HOECHSTENS.
         self.fehler_in_folge = 0
+        self.live = LiveSitzung(self)
+
+    @property
+    def rechte(self) -> list[str] | None:
+        """Rechte dieser Kopplung laut Panoptes; ``None``, wenn es sie nicht meldet."""
+        rechte = (self.data.zustand or {}).get("rechte") if self.data else None
+        return rechte if isinstance(rechte, list) else None
 
     @property
     def verbunden(self) -> bool:

@@ -11,6 +11,7 @@ from .api import PanoptesFehler
 from .const import DOMAIN
 from .coordinator import PanoptesConfigEntry, PanoptesCoordinator
 from .entity import PanoptesEntity, einstellungs_name, felder, wert_von
+from .live import KAMERAS
 
 
 async def async_setup_entry(
@@ -33,8 +34,30 @@ async def async_setup_entry(
         if neu:
             async_add_entities(neu)
 
+    if isinstance(coordinator, PanoptesCoordinator):
+        async_add_entities([LiveKamera(coordinator)])
     neue_felder()
     entry.async_on_unload(coordinator.async_add_listener(neue_felder))
+
+
+class LiveKamera(PanoptesEntity, SelectEntity):
+    """Welche Außenkamera das nächste Live-Bild zeigt. Nur eine Merkhilfe in HA, ruft das Auto nicht."""
+
+    _attr_translation_key = "live_kamera"
+    _attr_icon = "mdi:camera-switch"
+    _attr_entity_registry_enabled_default = False
+    _attr_options = list(KAMERAS)
+
+    def __init__(self, coordinator: PanoptesCoordinator) -> None:
+        super().__init__(coordinator, "live_kamera")
+
+    @property
+    def current_option(self) -> str:
+        return KAMERAS[self.coordinator.live.kamera]
+
+    async def async_select_option(self, option: str) -> None:
+        self.coordinator.live.kamera = KAMERAS.index(option)
+        self.async_write_ha_state()
 
 
 class EinstellungsAuswahl(PanoptesEntity, SelectEntity):

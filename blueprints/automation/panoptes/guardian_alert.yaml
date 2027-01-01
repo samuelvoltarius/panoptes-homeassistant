@@ -1,0 +1,121 @@
+blueprint:
+  name: "Panoptes: Guardian alert on your phone"
+  description: >-
+    Sends a message to your phone when the Guardian reports a person or motion at the car. Optionally with the image of the event. Needs the Home Assistant app on the phone. Use the Guardian on your own property only.
+  domain: automation
+  author: samuelvoltarius
+  source_url: https://github.com/samuelvoltarius/panoptes-homeassistant/blob/main/blueprints/automation/panoptes/guardian_alert.yaml
+  homeassistant:
+    min_version: "2025.2.0"
+  input:
+    ereignis:
+      name: "Guardian event"
+      description: "The “Guardian event” entity of your car."
+      selector:
+        entity:
+          filter:
+            - integration: panoptes
+              domain: event
+    handy:
+      name: "Phone"
+      description: "Device with the Home Assistant app."
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    arten:
+      name: "Alert on"
+      default:
+        - person
+        - bewegung
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: "Person"
+              value: person
+            - label: "Motion"
+              value: bewegung
+    bild:
+      name: "Attach image (optional)"
+      description: >-
+        The “Last Guardian image” entity. It is turned off by default; enable it on the device page first. In Panoptes, Home Assistant needs the “Still image on event” permission. Leave empty for messages without an image.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - integration: panoptes
+              domain: image
+    sperrzeit:
+      name: "Quiet time"
+      description: "After a message no other one is sent for this long, not even for the other kind."
+      default: 5
+      selector:
+        number:
+          min: 0
+          max: 120
+          unit_of_measurement: min
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input ereignis
+
+variables:
+  arten: !input arten
+  bild: !input bild
+  sperrzeit: !input sperrzeit
+  art: "{{ trigger.to_state.attributes.event_type if trigger.to_state else none }}"
+  ereignis_id: "{{ trigger.to_state.attributes.ereignis_id | default('', true) if trigger.to_state else '' }}"
+  titel: "{{ 'Guardian: person at the car' if art == 'person' else 'Guardian: motion at the car' }}"
+  text: "{{ device_attr(trigger.entity_id, 'name_by_user') or device_attr(trigger.entity_id, 'name') or 'Panoptes' }}, {{ now().strftime('%H:%M') }}"
+
+conditions:
+  # After a restart Home Assistant restores the last event: only report new ones.
+  - condition: template
+    value_template: >-
+      {{ trigger.to_state is not none and as_datetime(trigger.to_state.state, none) is not none
+         and now() - as_datetime(trigger.to_state.state) < timedelta(minutes=2) }}
+  - condition: template
+    value_template: "{{ art in arten }}"
+  # Quiet time against many messages in a row.
+  - condition: template
+    value_template: >-
+      {{ this is not defined or this is none or this.attributes.last_triggered is none
+         or now() - this.attributes.last_triggered >= timedelta(minutes=sperrzeit | float(5)) }}
+
+actions:
+  # The image arrives a few seconds after the alert. Without one the message is sent anyway.
+  - if:
+      - condition: template
+        value_template: "{{ bild | length > 0 and ereignis_id | length > 0 }}"
+    then:
+      - wait_template: "{{ state_attr(bild, 'ereignis_id') == ereignis_id }}"
+        timeout:
+          seconds: 15
+        continue_on_timeout: true
+  # The app fetches the image with your own Home Assistant login. Never enter a Panoptes address here.
+  - if:
+      - condition: template
+        value_template: "{{ bild | length > 0 and ereignis_id | length > 0 and state_attr(bild, 'ereignis_id') == ereignis_id }}"
+    then:
+      - device_id: !input handy
+        domain: mobile_app
+        type: notify
+        title: "{{ titel }}"
+        message: "{{ text }}"
+        data:
+          tag: panoptes-waechter
+          channel: "Guardian"
+          image: "/api/image_proxy/{{ bild }}"
+    else:
+      - device_id: !input handy
+        domain: mobile_app
+        type: notify
+        title: "{{ titel }}"
+        message: "{{ text }}"
+        data:
+          tag: panoptes-waechter
+          channel: "Guardian"

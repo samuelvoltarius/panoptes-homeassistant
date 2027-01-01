@@ -1224,6 +1224,9 @@
           "on": "Scharf",
           "off": "Aus"
         }
+      },
+      "live_bild": {
+        "name": "Live-Bild starten"
       }
     },
     "button": {
@@ -1281,6 +1284,26 @@
     "image": {
       "fahrzeugbild": {
         "name": "Fahrzeugbild"
+      },
+      "waechter_bild": {
+        "name": "Letztes Wächter-Bild"
+      }
+    },
+    "camera": {
+      "live_bild": {
+        "name": "Live-Bild"
+      }
+    },
+    "select": {
+      "live_kamera": {
+        "name": "Live-Bild: Kamera",
+        "state": {
+          "rundum": "Rundumsicht",
+          "vorne": "Vorne",
+          "rechts": "Rechts",
+          "hinten": "Hinten",
+          "links": "Links"
+        }
       }
     }
   },
@@ -1302,6 +1325,24 @@
     },
     "klima_zu_schnell": {
       "message": "Entfrosten wurde gerade erst gestartet. Bitte in {sekunden} s erneut."
+    },
+    "live_recht": {
+      "message": "Das Recht „Live-Bild“ fehlt. Schalte es in Panoptes am Auto bei „Gekoppelte Geräte“ für Home Assistant ein."
+    },
+    "live_update": {
+      "message": "Diese Panoptes-Version kann das noch nicht. Bitte Panoptes im Auto aktualisieren."
+    },
+    "live_belegt": {
+      "message": "Das Live-Bild läuft gerade schon auf einem anderen Gerät."
+    },
+    "live_grenze": {
+      "message": "Die Grenze für Live-Bilder ist erreicht. Bitte später noch einmal versuchen."
+    },
+    "live_decoder": {
+      "message": "Home Assistant kann das Video nicht umwandeln. Es fehlt das Paket „av“, das die Integration „stream“ mitbringt."
+    },
+    "live_weg": {
+      "message": "Gerade kommt kein Live-Bild vom Auto."
     }
   },
   "services": {

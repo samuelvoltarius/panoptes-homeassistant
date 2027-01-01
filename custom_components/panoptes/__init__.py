@@ -42,6 +42,7 @@ _LOGGER = logging.getLogger(__name__)
 PLATTFORMEN: list[Platform] = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
+    Platform.CAMERA,
     Platform.DEVICE_TRACKER,
     Platform.EVENT,
     Platform.IMAGE,
@@ -101,6 +102,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PanoptesConfigEntry) -> 
         await coordinator.async_config_entry_first_refresh()
         entry.async_create_background_task(hass, coordinator.push_schleife(), f"{DOMAIN}_push_{entry.entry_id}")
         entry.async_on_unload(async_track_time_interval(hass, coordinator.sitzung_erneuern, SITZUNG_ERNEUERN))
+        entry.async_on_unload(coordinator.live.beenden)
 
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATTFORMEN)

@@ -2,6 +2,16 @@
 
 Frühere Versionen (bis 0.4.3) sind in den GitHub-Releases beschrieben.
 
+## 0.5.2
+- **Letztes Wächter-Bild** als Bild-Entität: das Standbild zum letzten Wächter-Ereignis. Ab Werk aus; braucht in Panoptes das Recht
+  „Standbild bei Ereignis“ oder „Aufnahmen“. Ohne Recht steht ein Hinweis im Bild.
+- **Live-Bild** als Kamera mit Schalter „Live-Bild starten“ und Auswahl der Außenkamera. Ab Werk aus; braucht in Panoptes das neue
+  Recht „Live-Bild“. Ohne Druck auf den Schalter wird das Auto nie gefragt, auch nicht von Dashboards. Endet nach 3 Minuten, beim
+  Ausschalten oder ohne Zuschauer. Kein Ton, kein Innenraum.
+- **Vorlage für die Nachricht aufs Handy** bei Person oder Bewegung, wahlweise mit Bild, mit Sperrzeit, auf Deutsch und Englisch.
+- Kennt Panoptes im Auto das Live-Bild noch nicht, sagt die Integration, dass ein Update nötig ist.
+- Die Form des Wächter-Ereignisses ist unverändert; bestehende Automationen laufen weiter.
+
 ## 0.5.1
 - **Tuya-Schlüssel wird nicht mehr gespeichert.** Home Assistant spricht die Wallbox nicht selbst an und braucht ihn nicht.
   Beim ersten Start löscht die Integration einen schon gespeicherten Schlüssel; die übernommene Wallbox und ihr
