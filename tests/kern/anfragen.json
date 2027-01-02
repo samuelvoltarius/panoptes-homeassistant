@@ -1,0 +1,479 @@
+{
+ "steuerung": [
+  {
+   "aktion": "akku_heizen",
+   "an": false
+  },
+  {
+   "aktion": "akku_heizen",
+   "an": true
+  },
+  {
+   "aktion": "camping",
+   "an": false
+  },
+  {
+   "aktion": "camping",
+   "an": true
+  },
+  {
+   "aktion": "fenster",
+   "bestaetigt": true,
+   "fenster": "alle",
+   "ziel": "auf"
+  },
+  {
+   "aktion": "fenster",
+   "bestaetigt": true,
+   "fenster": "alle",
+   "ziel": "spalt"
+  },
+  {
+   "aktion": "fenster",
+   "bestaetigt": true,
+   "fenster": "dach",
+   "ziel": "auf"
+  },
+  {
+   "aktion": "fenster",
+   "bestaetigt": true,
+   "fenster": "hl",
+   "ziel": "auf"
+  },
+  {
+   "aktion": "fenster",
+   "bestaetigt": true,
+   "fenster": "hr",
+   "ziel": "auf"
+  },
+  {
+   "aktion": "fenster",
+   "bestaetigt": true,
+   "fenster": "rollo",
+   "ziel": "auf"
+  },
+  {
+   "aktion": "fenster",
+   "bestaetigt": true,
+   "fenster": "vl",
+   "ziel": "auf"
+  },
+  {
+   "aktion": "fenster",
+   "bestaetigt": true,
+   "fenster": "vr",
+   "ziel": "auf"
+  },
+  {
+   "aktion": "fenster",
+   "fenster": "alle",
+   "ziel": "zu"
+  },
+  {
+   "aktion": "fenster",
+   "fenster": "dach",
+   "ziel": "zu"
+  },
+  {
+   "aktion": "fenster",
+   "fenster": "hl",
+   "ziel": "zu"
+  },
+  {
+   "aktion": "fenster",
+   "fenster": "hr",
+   "ziel": "zu"
+  },
+  {
+   "aktion": "fenster",
+   "fenster": "rollo",
+   "ziel": "zu"
+  },
+  {
+   "aktion": "fenster",
+   "fenster": "vl",
+   "ziel": "zu"
+  },
+  {
+   "aktion": "fenster",
+   "fenster": "vr",
+   "ziel": "zu"
+  },
+  {
+   "aktion": "heizen_stoppen"
+  },
+  {
+   "aktion": "hybrid",
+   "prozent": 15,
+   "was": "zielladung"
+  },
+  {
+   "aktion": "hybrid",
+   "prozent": 70,
+   "was": "zielladung"
+  },
+  {
+   "aktion": "hybrid",
+   "was": "ev"
+  },
+  {
+   "aktion": "hybrid",
+   "was": "hev"
+  },
+  {
+   "aktion": "klima_an",
+   "minuten": 15,
+   "stufe": 9
+  },
+  {
+   "aktion": "klima_aus"
+  },
+  {
+   "aktion": "komfort",
+   "was": "auto_an"
+  },
+  {
+   "aktion": "komfort",
+   "was": "auto_aus"
+  },
+  {
+   "aktion": "komfort",
+   "was": "entfrosten_hinten_an"
+  },
+  {
+   "aktion": "komfort",
+   "was": "entfrosten_hinten_aus"
+  },
+  {
+   "aktion": "komfort",
+   "was": "entfrosten_vorn_an"
+  },
+  {
+   "aktion": "komfort",
+   "was": "entfrosten_vorn_aus"
+  },
+  {
+   "aktion": "komfort",
+   "was": "lenkrad"
+  },
+  {
+   "aktion": "komfort",
+   "was": "lueftung_beifahrer"
+  },
+  {
+   "aktion": "komfort",
+   "was": "lueftung_fahrer"
+  },
+  {
+   "aktion": "komfort",
+   "was": "luft_hoch"
+  },
+  {
+   "aktion": "komfort",
+   "was": "luft_runter"
+  },
+  {
+   "aktion": "komfort",
+   "was": "nur_geblaese_an"
+  },
+  {
+   "aktion": "komfort",
+   "was": "nur_geblaese_aus"
+  },
+  {
+   "aktion": "komfort",
+   "was": "temp_hoch"
+  },
+  {
+   "aktion": "komfort",
+   "was": "temp_runter"
+  },
+  {
+   "aktion": "komfort",
+   "was": "umluft"
+  },
+  {
+   "aktion": "ladegrenze",
+   "prozent": 100
+  },
+  {
+   "aktion": "ladegrenze",
+   "prozent": 50
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "abfahrt": {
+     "werktag": {
+      "an": false
+     }
+    }
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "abfahrt": {
+     "werktag": {
+      "an": true
+     }
+    }
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "abfahrt": {
+     "werktag": {
+      "zeit": "06:30"
+     }
+    }
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "abfahrt": {
+     "wochenende": {
+      "an": false
+     }
+    }
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "abfahrt": {
+     "wochenende": {
+      "an": true
+     }
+    }
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "abfahrt": {
+     "wochenende": {
+      "zeit": "06:30"
+     }
+    }
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "akkuwarm": {
+     "an": false,
+     "ohneKabelAb": 50,
+     "unterC": 10,
+     "vorlaufMin": 30
+    }
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "akkuwarm": {
+     "an": true,
+     "ohneKabelAb": 50,
+     "unterC": 10,
+     "vorlaufMin": 30
+    }
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "mindestladung": 0
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "mindestladung": 80
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "modus": "aus"
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "modus": "guenstig"
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "modus": "zeitfenster"
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "vorklima": {
+     "an": false,
+     "vorlaufMin": 15
+    }
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "vorklima": {
+     "an": true,
+     "vorlaufMin": 15
+    }
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "ziel": 100
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "einstellungen": {
+    "ziel": 20
+   }
+  },
+  {
+   "aktion": "ladeplan",
+   "was": "sofort"
+  },
+  {
+   "aktion": "ladeplan",
+   "was": "sofort_aus"
+  },
+  {
+   "aktion": "ladeplan",
+   "was": "weiter"
+  },
+  {
+   "aktion": "sitzheizung",
+   "sitz": "beifahrer",
+   "stufe": 0
+  },
+  {
+   "aktion": "sitzheizung",
+   "sitz": "beifahrer",
+   "stufe": 1
+  },
+  {
+   "aktion": "sitzheizung",
+   "sitz": "beifahrer",
+   "stufe": 2
+  },
+  {
+   "aktion": "sitzheizung",
+   "sitz": "fahrer",
+   "stufe": 0
+  },
+  {
+   "aktion": "sitzheizung",
+   "sitz": "fahrer",
+   "stufe": 1
+  },
+  {
+   "aktion": "sitzheizung",
+   "sitz": "fahrer",
+   "stufe": 2
+  },
+  {
+   "aktion": "vorheizen_entfrosten",
+   "minuten": 15,
+   "stufe": 9
+  },
+  {
+   "aktion": "vorheizen_entfrosten",
+   "was": "aus"
+  },
+  {
+   "aktion": "wallbox",
+   "ladepunkt": "ha:garage",
+   "strom": 16,
+   "was": "strom"
+  },
+  {
+   "aktion": "wallbox",
+   "ladepunkt": "ha:garage",
+   "strom": 6,
+   "was": "strom"
+  },
+  {
+   "aktion": "wallbox",
+   "ladepunkt": "ha:garage",
+   "was": "start"
+  },
+  {
+   "aktion": "wallbox",
+   "ladepunkt": "ha:garage",
+   "was": "stop"
+  },
+  {
+   "aktion": "zusperren"
+  }
+ ],
+ "ziele": [
+  {
+   "aktion": "senden",
+   "ziel": {
+    "ort_id": "o_3"
+   },
+   "zwischenziele": [
+    {
+     "adresse": "Hafen"
+    },
+    {
+     "lat": 49.1,
+     "lon": 0.5,
+     "name": "Camping"
+    },
+    {
+     "lat": 49.0,
+     "lon": 1.0,
+     "name": "Halt"
+    }
+   ]
+  },
+  {
+   "aktion": "senden",
+   "ziel": {
+    "adresse": "Hafen"
+   },
+   "zwischenziele": []
+  },
+  {
+   "aktion": "senden",
+   "ziel": {
+    "lat": 49.95,
+    "lon": 0.2
+   },
+   "zwischenziele": []
+  },
+  {
+   "adresse": "Hafen",
+   "aktion": "speichern",
+   "name": "Kai"
+  },
+  {
+   "aktion": "speichern",
+   "lat": 49.1,
+   "lon": 0.5,
+   "name": "Zelt"
+  },
+  {
+   "aktion": "loeschen",
+   "bestaetigt": true,
+   "id": "o_3"
+  },
+  {
+   "aktion": "beenden"
+  }
+ ]
+}

@@ -1,0 +1,1177 @@
+{
+  "mehrdeutig": {
+    "grund": "mehrdeutig",
+    "ok": false,
+    "stelle": 0,
+    "treffer": [
+      {
+        "lat": 49.95,
+        "lon": 0.2,
+        "name": "Hafen",
+        "zusatz": "Hafen, Nord"
+      },
+      {
+        "lat": 49.85,
+        "lon": 0.3,
+        "name": "Hafen",
+        "zusatz": "Hafen, Süd"
+      }
+    ]
+  },
+  "steuerung": [
+    {
+      "anfrage": {
+        "aktion": "akku_heizen",
+        "an": false
+      },
+      "antwort": {
+        "an": false,
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "akku_heizen",
+        "an": true
+      },
+      "antwort": {
+        "an": true,
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "camping",
+        "an": false
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "camping",
+        "an": true
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "bestaetigt": true,
+        "fenster": "alle",
+        "ziel": "auf"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "bestaetigt": true,
+        "fenster": "alle",
+        "ziel": "spalt"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "bestaetigt": true,
+        "fenster": "dach",
+        "ziel": "auf"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "bestaetigt": true,
+        "fenster": "hl",
+        "ziel": "auf"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "bestaetigt": true,
+        "fenster": "hr",
+        "ziel": "auf"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "bestaetigt": true,
+        "fenster": "rollo",
+        "ziel": "auf"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "bestaetigt": true,
+        "fenster": "vl",
+        "ziel": "auf"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "bestaetigt": true,
+        "fenster": "vr",
+        "ziel": "auf"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "fenster": "alle",
+        "ziel": "zu"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "fenster": "dach",
+        "ziel": "zu"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "fenster": "hl",
+        "ziel": "zu"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "fenster": "hr",
+        "ziel": "zu"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "fenster": "rollo",
+        "ziel": "zu"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "fenster": "vl",
+        "ziel": "zu"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "fenster",
+        "fenster": "vr",
+        "ziel": "zu"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "heizen_stoppen"
+      },
+      "antwort": {
+        "akku": {
+          "bestaetigt": false,
+          "ok": true,
+          "weg": "cloud"
+        },
+        "bestaetigt": false,
+        "gesendet": true,
+        "klima": {
+          "grund": "nichts_zu_stoppen",
+          "ok": false,
+          "weg": "nichts"
+        },
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "hybrid",
+        "prozent": 15,
+        "was": "zielladung"
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "hybrid",
+        "prozent": 70,
+        "was": "zielladung"
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "hybrid",
+        "was": "ev"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "hybrid",
+        "was": "hev"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "klima_an",
+        "minuten": 15,
+        "stufe": 9
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "klima_aus"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "auto_an"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "auto_an",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "auto_aus"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "auto_aus",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "entfrosten_hinten_an"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "entfrosten_hinten_an",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "entfrosten_hinten_aus"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "entfrosten_hinten_aus",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "entfrosten_vorn_an"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "entfrosten_vorn_an",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "entfrosten_vorn_aus"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "entfrosten_vorn_aus",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "lenkrad"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "lenkrad",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "lueftung_beifahrer"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "lueftung_beifahrer",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "lueftung_fahrer"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "lueftung_fahrer",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "luft_hoch"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "luft_hoch",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "luft_runter"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "luft_runter",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "nur_geblaese_an"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "nur_geblaese_an",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "nur_geblaese_aus"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "nur_geblaese_aus",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "temp_hoch"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "temp_hoch",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "temp_runter"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "temp_runter",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "komfort",
+        "was": "umluft"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "was": "umluft",
+        "weg": "lokal"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladegrenze",
+        "prozent": 100
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "prozent": 100,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladegrenze",
+        "prozent": 50
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "prozent": 50,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "abfahrt": {
+            "werktag": {
+              "an": false
+            }
+          }
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "abfahrt": {
+            "werktag": {
+              "an": true
+            }
+          }
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "abfahrt": {
+            "werktag": {
+              "zeit": "06:30"
+            }
+          }
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "abfahrt": {
+            "wochenende": {
+              "an": false
+            }
+          }
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "abfahrt": {
+            "wochenende": {
+              "an": true
+            }
+          }
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "abfahrt": {
+            "wochenende": {
+              "zeit": "06:30"
+            }
+          }
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "akkuwarm": {
+            "an": false,
+            "ohneKabelAb": 50,
+            "unterC": 10,
+            "vorlaufMin": 30
+          }
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "akkuwarm": {
+            "an": true,
+            "ohneKabelAb": 50,
+            "unterC": 10,
+            "vorlaufMin": 30
+          }
+        }
+      },
+      "antwort": {
+        "_status": 409,
+        "bestaetigt": false,
+        "gesendet": false,
+        "grund": "nur_am_auto",
+        "ok": false
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "mindestladung": 0
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "mindestladung": 80
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "modus": "aus"
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "modus": "guenstig"
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "modus": "zeitfenster"
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "vorklima": {
+            "an": false,
+            "vorlaufMin": 15
+          }
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "vorklima": {
+            "an": true,
+            "vorlaufMin": 15
+          }
+        }
+      },
+      "antwort": {
+        "_status": 409,
+        "bestaetigt": false,
+        "gesendet": false,
+        "grund": "nur_am_auto",
+        "ok": false
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "ziel": 100
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "einstellungen": {
+          "ziel": 20
+        }
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "was": "sofort"
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "was": "sofort_aus"
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "ladeplan",
+        "was": "weiter"
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "sitzheizung",
+        "sitz": "beifahrer",
+        "stufe": 0
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "sitz": "beifahrer",
+        "stufe": 0,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "sitzheizung",
+        "sitz": "beifahrer",
+        "stufe": 1
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "sitz": "beifahrer",
+        "stufe": 1,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "sitzheizung",
+        "sitz": "beifahrer",
+        "stufe": 2
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "sitz": "beifahrer",
+        "stufe": 2,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "sitzheizung",
+        "sitz": "fahrer",
+        "stufe": 0
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "sitz": "fahrer",
+        "stufe": 0,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "sitzheizung",
+        "sitz": "fahrer",
+        "stufe": 1
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "sitz": "fahrer",
+        "stufe": 1,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "sitzheizung",
+        "sitz": "fahrer",
+        "stufe": 2
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "sitz": "fahrer",
+        "stufe": 2,
+        "weg": "cloud"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "wallbox",
+        "ladepunkt": "ha:garage",
+        "strom": 16,
+        "was": "strom"
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true,
+        "strom": 16,
+        "was": "strom"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "wallbox",
+        "ladepunkt": "ha:garage",
+        "strom": 6,
+        "was": "strom"
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true,
+        "strom": 6,
+        "was": "strom"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "wallbox",
+        "ladepunkt": "ha:garage",
+        "was": "start"
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true,
+        "was": "start"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "wallbox",
+        "ladepunkt": "ha:garage",
+        "was": "stop"
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true,
+        "was": "stop"
+      }
+    },
+    {
+      "anfrage": {
+        "aktion": "zusperren"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "weg": "cloud"
+      }
+    }
+  ],
+  "ziele": [
+    {
+      "anfrage": {
+        "aktion": "senden",
+        "ziel": {
+          "ort_id": "o_1"
+        },
+        "zwischenziele": [
+          {
+            "adresse": "Hafen"
+          },
+          {
+            "lat": 49.1,
+            "lon": 0.5,
+            "name": "Camping"
+          },
+          {
+            "lat": 49,
+            "lon": 1,
+            "name": "Halt"
+          }
+        ]
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "status": "wird_berechnet"
+      },
+      "status": 200
+    },
+    {
+      "anfrage": {
+        "aktion": "senden",
+        "ziel": {
+          "adresse": "Hafen"
+        },
+        "zwischenziele": []
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "status": "wird_berechnet"
+      },
+      "status": 200
+    },
+    {
+      "anfrage": {
+        "aktion": "senden",
+        "ziel": {
+          "lat": 49.95,
+          "lon": 0.2
+        },
+        "zwischenziele": []
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true,
+        "status": "wird_berechnet"
+      },
+      "status": 200
+    },
+    {
+      "anfrage": {
+        "adresse": "Hafen",
+        "aktion": "speichern",
+        "name": "Kai"
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "id": "o_2",
+        "name": "Kai",
+        "ok": true
+      },
+      "status": 200
+    },
+    {
+      "anfrage": {
+        "aktion": "speichern",
+        "lat": 49.1,
+        "lon": 0.5,
+        "name": "Zelt"
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "id": "o_3",
+        "name": "Zelt",
+        "ok": true
+      },
+      "status": 200
+    },
+    {
+      "anfrage": {
+        "aktion": "loeschen",
+        "bestaetigt": true,
+        "id": "o_1"
+      },
+      "antwort": {
+        "bestaetigt": true,
+        "gesendet": true,
+        "ok": true
+      },
+      "status": 200
+    },
+    {
+      "anfrage": {
+        "aktion": "beenden"
+      },
+      "antwort": {
+        "bestaetigt": false,
+        "gesendet": true,
+        "ok": true
+      },
+      "status": 200
+    }
+  ]
+}

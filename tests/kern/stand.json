@@ -1,0 +1,411 @@
+{
+  "steuerung": {
+    "ausstattung": {
+      "heckklappe": "unbekannt",
+      "hybrid": "unbekannt",
+      "klimaautomatik": "unbekannt",
+      "lenkradheizung": "unbekannt",
+      "schiebedach": "unbekannt",
+      "sitzheizung_hinten": "unbekannt",
+      "sitzlueftung": "unbekannt",
+      "sonnenrollo": "unbekannt"
+    },
+    "ausstattungQuelle": {
+      "heckklappe": "keine",
+      "hybrid": "keine",
+      "klimaautomatik": "keine",
+      "lenkradheizung": "keine",
+      "schiebedach": "keine",
+      "sitzheizung_hinten": "keine",
+      "sitzlueftung": "keine",
+      "sonnenrollo": "keine"
+    },
+    "auto_aus": true,
+    "camping": {
+      "aktiv": false,
+      "phase": null,
+      "trockenlauf": true
+    },
+    "fahrten": {
+      "woche": {
+        "fahrten": 4,
+        "jahr": 2027,
+        "km": 51.5,
+        "kw": 1,
+        "kwh": 7.1
+      }
+    },
+    "fahrzeug": {
+      "akku_heizen": null,
+      "klima": {
+        "befohlen": false,
+        "zustand": "unbekannt"
+      },
+      "sitze": {
+        "beifahrer": null,
+        "fahrer": null
+      }
+    },
+    "im_stand": true,
+    "komfort": [
+      "entfrosten_hinten_an",
+      "entfrosten_hinten_aus",
+      "entfrosten_vorn_an",
+      "entfrosten_vorn_aus",
+      "luft_hoch",
+      "luft_runter",
+      "nur_geblaese_an",
+      "nur_geblaese_aus",
+      "temp_hoch",
+      "temp_runter",
+      "umluft"
+    ],
+    "ladegrenze": {
+      "max": 100,
+      "min": 50,
+      "prozent": null
+    },
+    "ladeplan": {
+      "abfahrt": {
+        "werktag": {
+          "an": true,
+          "zeit": "07:00",
+          "ziel": 80
+        },
+        "wochenende": {
+          "an": false,
+          "zeit": "09:00",
+          "ziel": 80
+        }
+      },
+      "akkuwarm": {
+        "an": false,
+        "ohneKabelAb": 50,
+        "unterC": 10,
+        "vorlaufMin": 30
+      },
+      "freigegeben": false,
+      "mindestladung": 30,
+      "modus": "guenstig",
+      "phase": "probelauf",
+      "sofort": false,
+      "vorklima": {
+        "an": false,
+        "vorlaufMin": 15
+      },
+      "ziel": 80
+    },
+    "ok": true,
+    "rechte": [
+      "standheizung",
+      "ziel",
+      "service",
+      "laden",
+      "wallbox",
+      "zusperren",
+      "fenster",
+      "ziele_verwalten"
+    ],
+    "service": {
+      "auto": {
+        "restKm": 900,
+        "restTage": 40,
+        "stufe": "bald"
+      },
+      "termine": [
+        {
+          "datum": "2027-05-31",
+          "name": "Pickerl",
+          "restKm": null,
+          "restTage": 141,
+          "stufe": "ok"
+        }
+      ]
+    },
+    "temperatur": {
+      "art": "stufe",
+      "max": 17,
+      "min": 1
+    },
+    "tiermodus": {
+      "aktiv": false
+    },
+    "version": 1,
+    "wallbox": {
+      "eingerichtet": true,
+      "erreichbar": true,
+      "ladepunkte": [
+        {
+          "id": "evcc:1",
+          "laedt": false,
+          "leistungW": 0,
+          "modus": "pv",
+          "strom": null,
+          "stromA": null,
+          "titel": "Carport",
+          "verbunden": true
+        }
+      ],
+      "steuernGesperrt": null
+    }
+  },
+  "steuerungAlleExtras": {
+    "ausstattung": {
+      "heckklappe": "ja",
+      "hybrid": "ja",
+      "klimaautomatik": "ja",
+      "lenkradheizung": "ja",
+      "schiebedach": "ja",
+      "sitzheizung_hinten": "ja",
+      "sitzlueftung": "ja",
+      "sonnenrollo": "ja"
+    },
+    "ausstattungQuelle": {
+      "heckklappe": "auto",
+      "hybrid": "auto",
+      "klimaautomatik": "auto",
+      "lenkradheizung": "auto",
+      "schiebedach": "auto",
+      "sitzheizung_hinten": "auto",
+      "sitzlueftung": "auto",
+      "sonnenrollo": "auto"
+    },
+    "auto_aus": true,
+    "camping": {
+      "aktiv": false,
+      "phase": null,
+      "trockenlauf": true
+    },
+    "fahrten": {
+      "woche": {
+        "fahrten": 4,
+        "jahr": 2027,
+        "km": 51.5,
+        "kw": 1,
+        "kwh": 7.1
+      }
+    },
+    "fahrzeug": {
+      "akku_heizen": null,
+      "klima": {
+        "befohlen": false,
+        "zustand": "unbekannt"
+      },
+      "sitze": {
+        "beifahrer": null,
+        "fahrer": null
+      }
+    },
+    "hybrid": {
+      "max": 70,
+      "min": 15,
+      "modus": null,
+      "zielladung": null
+    },
+    "im_stand": true,
+    "komfort": [
+      "auto_an",
+      "auto_aus",
+      "entfrosten_hinten_an",
+      "entfrosten_hinten_aus",
+      "entfrosten_vorn_an",
+      "entfrosten_vorn_aus",
+      "lenkrad",
+      "lueftung_beifahrer",
+      "lueftung_fahrer",
+      "luft_hoch",
+      "luft_runter",
+      "nur_geblaese_an",
+      "nur_geblaese_aus",
+      "temp_hoch",
+      "temp_runter",
+      "umluft"
+    ],
+    "ladegrenze": {
+      "max": 100,
+      "min": 50,
+      "prozent": null
+    },
+    "ladeplan": {
+      "abfahrt": {
+        "werktag": {
+          "an": true,
+          "zeit": "07:00",
+          "ziel": 80
+        },
+        "wochenende": {
+          "an": false,
+          "zeit": "09:00",
+          "ziel": 80
+        }
+      },
+      "akkuwarm": {
+        "an": false,
+        "ohneKabelAb": 50,
+        "unterC": 10,
+        "vorlaufMin": 30
+      },
+      "freigegeben": false,
+      "mindestladung": 30,
+      "modus": "guenstig",
+      "phase": "probelauf",
+      "sofort": false,
+      "vorklima": {
+        "an": false,
+        "vorlaufMin": 15
+      },
+      "ziel": 80
+    },
+    "ok": true,
+    "rechte": [
+      "standheizung",
+      "ziel",
+      "service",
+      "laden",
+      "wallbox",
+      "zusperren",
+      "fenster",
+      "ziele_verwalten"
+    ],
+    "service": {
+      "auto": {
+        "restKm": 900,
+        "restTage": 40,
+        "stufe": "bald"
+      },
+      "termine": [
+        {
+          "datum": "2027-05-31",
+          "name": "Pickerl",
+          "restKm": null,
+          "restTage": 141,
+          "stufe": "ok"
+        }
+      ]
+    },
+    "temperatur": {
+      "art": "stufe",
+      "max": 17,
+      "min": 1
+    },
+    "tiermodus": {
+      "aktiv": false
+    },
+    "version": 1,
+    "wallbox": {
+      "eingerichtet": true,
+      "erreichbar": true,
+      "ladepunkte": [
+        {
+          "id": "ha:garage",
+          "laedt": false,
+          "leistungW": 0,
+          "modus": "aus",
+          "strom": {
+            "max": 16,
+            "min": 6
+          },
+          "stromA": 10,
+          "titel": "Garage",
+          "verbunden": null
+        }
+      ],
+      "steuernGesperrt": null
+    }
+  },
+  "steuerungOhneRecht": {
+    "ausstattung": {
+      "heckklappe": "ja",
+      "hybrid": "ja",
+      "klimaautomatik": "ja",
+      "lenkradheizung": "ja",
+      "schiebedach": "ja",
+      "sitzheizung_hinten": "ja",
+      "sitzlueftung": "ja",
+      "sonnenrollo": "ja"
+    },
+    "ausstattungQuelle": {
+      "heckklappe": "auto",
+      "hybrid": "auto",
+      "klimaautomatik": "auto",
+      "lenkradheizung": "auto",
+      "schiebedach": "auto",
+      "sitzheizung_hinten": "auto",
+      "sitzlueftung": "auto",
+      "sonnenrollo": "auto"
+    },
+    "auto_aus": true,
+    "im_stand": true,
+    "ok": true,
+    "rechte": [],
+    "version": 1
+  },
+  "ziele": {
+    "darf": {
+      "senden": true,
+      "verwalten": true
+    },
+    "fuehrung": {
+      "grund": null,
+      "zustand": "keine"
+    },
+    "gleichStarten": false,
+    "ok": true,
+    "orte": [
+      {
+        "aenderbar": false,
+        "art": "zuhause",
+        "id": "o_1",
+        "name": "Daheim"
+      },
+      {
+        "aenderbar": false,
+        "art": "arbeit",
+        "id": "o_2",
+        "name": "Firma"
+      },
+      {
+        "aenderbar": true,
+        "art": "ort",
+        "id": "o_3",
+        "name": "Oma"
+      }
+    ],
+    "version": 1,
+    "ziel": {
+      "grund": null,
+      "km": null,
+      "status": "keiner",
+      "zeit": null
+    }
+  },
+  "zieleNurVerwalten": {
+    "darf": {
+      "senden": false,
+      "verwalten": true
+    },
+    "gleichStarten": false,
+    "ok": true,
+    "orte": [
+      {
+        "aenderbar": false,
+        "art": "zuhause",
+        "id": "o_1",
+        "name": "Daheim"
+      },
+      {
+        "aenderbar": false,
+        "art": "arbeit",
+        "id": "o_2",
+        "name": "Firma"
+      },
+      {
+        "aenderbar": true,
+        "art": "ort",
+        "id": "o_3",
+        "name": "Oma"
+      }
+    ],
+    "version": 1
+  }
+}
