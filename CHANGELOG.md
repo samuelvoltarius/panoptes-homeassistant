@@ -2,6 +2,17 @@
 
 Frühere Versionen (bis 0.4.3) sind in den GitHub-Releases beschrieben.
 
+## Nächste Version
+- **Auto steuern wie mit der Handy-App:** Klima und Standheizung, Entfrosten, Sitzheizung, Akku heizen, Camping, Ladeplan, Abfahrtszeit,
+  Ladegrenze, Wallbox, Zusperren und Fenster. Jede Gruppe braucht ein neues Ja am Autobildschirm; wer bisher nur „Klima“
+  erlaubt hat, bekommt dadurch nichts dazu. Alle neuen Entitäten sind ab Werk aus. Braucht ein neues Panoptes im Auto.
+- **Ziele und Navigation:** Favorit, Adresse, Zone oder Koordinaten ans Auto schicken, mit Zwischenstopps; Favoriten speichern und löschen;
+  Navigation beenden. Der Dienst `ziel_senden` gibt bei mehreren Treffern die Liste zurück.
+- **Sonderausstattung** (Lenkradheizung, Klima-Automatik, Sitzlüftung, Schiebedach, Sonnenrollo, Hybrid) erscheint nur, wenn das Auto sie hat.
+- Service, Pickerl und Fahrten dieser Woche als Sensoren.
+- „Letzter Befehl“ unterscheidet gesendet, bestätigt, abgelehnt und unklar.
+- Aufsperren, Kofferraum, Hupe und Licht gibt es weiter nicht.
+
 ## 0.5.2
 - **Letztes Wächter-Bild** als Bild-Entität: das Standbild zum letzten Wächter-Ereignis. Ab Werk aus; braucht in Panoptes das Recht
   „Standbild bei Ereignis“ oder „Aufnahmen“. Ohne Recht steht ein Hinweis im Bild.

@@ -4,7 +4,8 @@ Zwei Wege (Vertrag docs/HA_VERTRAG.md):
 - „Direkt“: HA spricht die Auto-API über Tailscale oder das Heim-WLAN (Push per SSE).
 - „Über das Internet“ (Webhook): Das Auto sendet ausgehend an dieses HA. Ausgeblendet, bis Panoptes das kann.
 Panoptes → HA: Telemetrie, Wächter, Gesundheit, F1, Ankunft/Abfahrt.
-HA → Panoptes: nur gespeicherte Einstellungen und Panoptes-eigene Funktionen, nie Fahrzeugbefehle.
+HA → Panoptes: gespeicherte Einstellungen, Panoptes-eigene Funktionen und – nur „Direkt“, je Gruppe mit eigenem Recht am
+Auto – die Steuerung nach Vertrag Teil E (steuerung.py) und Ziele nach Teil G (ziele.py). Nie Aufsperren, Kofferraum, Hupe oder Licht.
 Entfernen trennt die Verbindung auch in Panoptes.
 """
 
@@ -43,6 +44,8 @@ PLATTFORMEN: list[Platform] = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
     Platform.CAMERA,
+    Platform.CLIMATE,
+    Platform.COVER,
     Platform.DEVICE_TRACKER,
     Platform.EVENT,
     Platform.IMAGE,
@@ -50,6 +53,8 @@ PLATTFORMEN: list[Platform] = [
     Platform.SELECT,
     Platform.SENSOR,
     Platform.SWITCH,
+    Platform.TEXT,
+    Platform.TIME,
 ]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)

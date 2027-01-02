@@ -20,10 +20,10 @@ Auto-API über Tailscale oder das Heim-WLAN.
     Kennung, Daten. Typ `0x10` Kopf (JSON), `0x11` Teil und `0x14` letzter Teil einer H.264-Nachricht (Annex B), `0x13` Ende (JSON mit `grund`).
   - Panoptes beendet nach 3 Minuten; die Integration zählt zusätzlich selbst. Beenden = Verbindung schließen.
 
-Für alle gilt: Es gibt **keine** Fahrzeugbefehle (Regel A) mit **einer** Ausnahme ab Panoptes 0.1.43.28: „Entfrosten“
+Für Teil A bis C gilt: Es gibt **keine** Fahrzeugbefehle (Regel A) mit **einer** Ausnahme ab Panoptes 0.1.43.28: „Entfrosten“
 (vorheizen und Scheiben frei) starten/stoppen (`preheat_defrost`, `preheat_defrost_off`), nur wenn der Autobildschirm dieser Kopplung das Recht
 `klima` gegeben hat, Knöpfe neu standardmäßig ausgeschaltet, Start höchstens einmal je Minute (Rundgang 08.12.2026, H-4/H-5).
-Schloss, Fenster, Licht, Hupe und alles andere bleiben gesperrt. Zugangseinstellungen bleiben nur lesbar (Regel B), und wir
+Alles Weitere regelt **Teil E** (eigene Rechte, nur Weg „Direkt“). Aufsperren, Kofferraum, Licht und Hupe bleiben gesperrt. Zugangseinstellungen bleiben nur lesbar (Regel B), und wir
 setzen keine bestimmte HA-Installation voraus.
 
 Beispiele aller Anfragen und Antworten des Wegs „Direkt“: `tests/vertraege/auto-ha/` (Test: `tests/test_vertraege.py`).
@@ -69,7 +69,7 @@ Beispiele aller Anfragen und Antworten des Wegs „Direkt“: `tests/vertraege/a
 | `einstellung` | `key`, `wert` | wie `PUT /api/einstellungen` mit den Rechten einer Kopplung `art=homeassistant` (nurLesendExtern, gefahr, bestaetigung, min/max/option) |
 | `waechter` | `an` (bool) | Wächter scharf/aus |
 | `ruhezeit` | `minuten` 0–1440 | Telegram-Ruhezeit (0 = beenden) |
-| `ziel` | `text` **oder** `name`,`lat`,`lon` | **nur ins Planer-Postfach** (wie „An Auto senden“ auf /ev/), nie direkt ins Navi; ohne Planer → `kein_planer` |
+| `ziel` | `text` **oder** `name`,`lat`,`lon` | über diesen Weg `nicht_verfuegbar`; Ziele gehen über Teil G |
 | `regel` | `id` | nur bei `ausloesbar:true` (siehe A4) |
 Alles andere → Quittung `{ok:false, grund:"unbekannt"}`, und es passiert **nichts**.
 Jeder Auftrag hat eine `id` (`a-<hex>`). Das Auto führt jede id höchstens **einmal** aus und merkt sich die letzten 200 ids.
@@ -168,11 +168,142 @@ Antwort `200`:
 - `geraeteId` und `ip` liegen nur in den Config-Entry-Daten (`wallbox`), nie in Logs, Entitäten, Attributen; die Diagnose
   schwärzt sie. Entität je Gerät: Diagnose-Sensor „Wallbox …“ mit dem Modell. Steuern/Freigaben übernimmt HA nicht.
 
+---
+## Teil E – Steuerung (ab der Panoptes-Version nach 0.1.43.67, nur Weg „Direkt“)
+Home Assistant kann, was auch die Handy-App kann, mit den Ausnahmen unten. Ein Pfad: `/api/ha/v1/steuerung`, nur für Kopplungen der
+Art `homeassistant`. Jede andere Art, der Login ohne Kopplung und der Webhook-Weg (Teil B) bekommen 403 bzw. kennen die Aktionen nicht.
+
+**Rechte.** Je Gruppe ein eigenes Recht, neu immer **aus**, vergeben nur am Autobildschirm. Das alte Recht `klima` („Vorheizen +
+Entfrosten“ über `/api/ha/v1/aktion`) öffnet hier nichts. Ohne Recht: 403 `nicht_erlaubt` mit `recht`, und HA legt die Entität nicht an.
+
+| Recht | `aktion` | Felder |
+|---|---|---|
+| `standheizung` | `klima_an` | `stufe` 1–17 **oder** `tempC` 17–33, `minuten` 5–30 |
+| | `klima_aus`, `heizen_stoppen` | – |
+| | `vorheizen_entfrosten` | `stufe` oder `tempC`, `minuten` 10–30; oder `was:"aus"` |
+| | `sitzheizung` | `sitz` `fahrer`/`beifahrer`, `stufe` 0–2 |
+| | `komfort` | `was` aus der Liste `komfort` im Stand |
+| | `akku_heizen`, `camping` | `an` |
+| `laden` | `ladegrenze` | `prozent` |
+| | `ladeplan` | `einstellungen` (`modus`, `abfahrt`, `mindestladung`, `ziel`, `vorklima`, `akkuwarm`) oder `was` `sofort`/`sofort_aus`/`weiter` |
+| `wallbox` | `wallbox` | `was` `start`/`stop`/`strom`, `strom`, `ladepunkt` |
+| `ziel` | – | Ziele, Favoriten und Navigation laufen über Teil G |
+| `zusperren` | `zusperren` | – |
+| `fenster` | `fenster` | `fenster` `vl`/`vr`/`hl`/`hr`/`alle`, `dach` und `rollo` nur bei Ausstattung `ja` (Teil F); `ziel` `zu`/`auf`/(`spalt` nur `alle`), `bestaetigt` beim Öffnen |
+| `laden` | `hybrid` | nur bei Ausstattung `hybrid` = `ja`, nur wach und im Stand: `was` `ev`/`hev`/`zielladung`, bei `zielladung` `prozent` 15–70 |
+| `service` | nur lesen | – |
+
+**Antwort auf POST:** `{"ok":true,"gesendet":true,"bestaetigt":false,…}`. `bestaetigt` ist nur `true`, wenn das Auto, die Wallbox oder der
+Plan die Änderung zurückgemeldet hat. Ablehnung: `{"ok":false,"gesendet":false,"bestaetigt":false,"grund":"…"}` mit 400, 403, 409 oder 429.
+Wichtige Gründe: `auto_aus` (geht nur bei wachem Auto), `auto_laeuft` (geht nur bei ausgeschaltetem Auto), `nicht_im_stand`, `aktion_bestaetigen`, `nicht_unterstuetzt`, `tiermodus_aktiv`,
+`nur_am_auto`, `ratenlimit`.
+
+**Sperren.** Alles läuft über denselben Einstieg wie die Handy-App: Cloud-Befehle nur bei ausgeschaltetem Auto, Fenster nur im Stand,
+gemeinsames Limit je Kopplung. Dazu 60 s Abstand zwischen zwei Starts derselben Heiz-Aktion. Solange der Tiermodus läuft, nimmt das Auto
+von HA keine Klima-Befehle an. `POST /api/ladeplan` und `/api/camping*` sind für HA zu; `camping` mit `an:true` über `/api/ha/v1/aktion`
+braucht `standheizung`.
+
+**GET** liefert nur Blöcke, deren Recht da ist (nicht lesbar = `null`): `version`, `rechte`, `im_stand`, `auto_aus`, `fahrzeug`
+(`klima`, `sitze`, `akku_heizen`), `komfort` (was dieses Auto kann), `temperatur` `{art: stufe|grad|unbekannt, min, max}`, `camping`
+(mit `trockenlauf`: Panoptes heizt dann nicht wirklich), `tiermodus`, `ladegrenze`, `ladeplan` (mit `freigegeben`; `false` = nur Probelauf),
+`wallbox` (nur am Auto freigegebene Ladepunkte), `service`, `fahrten` (Summen der Woche). **Nie Koordinaten oder VIN.**
+
+**Ältere Panoptes-Version:** 403 ohne `recht` oder 404 → HA zeigt „Panoptes im Auto aktualisieren“, keinen Fehler.
+
+**Absichtlich nicht dabei:** Aufsperren und Kofferraum (das Auto verlangt je Vorgang eine frische Unterschrift mit Fingerabdruck oder
+Gesicht; ein HA-Code beweist das nicht), Hupe, Licht, Warnblinker und Tiermodus einschalten (brauchen immer einen Menschen; HA kann das
+nicht beweisen, auch ein fremdes Programm mit Zugriffsschlüssel trägt eine Benutzerkennung), Lenkradheizung, Klima-Automatik und
+Schiebedach (Panoptes erkennt nicht, ob das Auto sie hat), „Warm zur Abfahrt“ einschalten und die Erlaubnis zum Schalten (nur am Auto).
+Die **Ladegrenze** gibt es nie per Sprache; HA gibt sie für Assist nicht frei.
+
+## Teil F – Sonderausstattung (für alle Apps)
+
+`GET /api/system/capabilities` und `GET /api/ha/v1/steuerung` tragen:
+
+```json
+"ausstattung":       {"lenkradheizung":"nein","klimaautomatik":"nein","sitzlueftung":"unbekannt","sitzheizung_hinten":"nein",
+                      "schiebedach":"nein","sonnenrollo":"unbekannt","heckklappe":"unbekannt","hybrid":"nein"},
+"ausstattungQuelle": {"lenkradheizung":"modell","sonnenrollo":"keine", "…":"auto | modell | nutzer | keine"}
+```
+
+- Werte immer `ja`, `nein` oder `unbekannt`. Ein Knopf erscheint nur bei `ja`.
+- Reihenfolge: „Mein Auto hat …“ (Einstellung `ausstattung.<name>`, ab Werk aus, nur am Auto), dann Meldung des Autos bzw.
+  der BYD-Cloud, dann belegtes Modellprofil, sonst `unbekannt`. Der Schalter übersteuert auch ein `nein`.
+- `sitzheizung_hinten` ist nur Auskunft: Panoptes hat dafür keinen Befehl und keinen Schalter.
+- Diese Befehle bestätigt das Auto meist nicht: „gesendet“ anzeigen, nicht „erledigt“.
+
+`GET /api/pflege` ist für Cockpit und Home Assistant (dort nur mit Recht `service`) gekürzt lesbar:
+`{ok, service:{restTage,restKm,stufe}|null, eintraege:[{art:"pickerl|service|reifen|eigener", name|null, datum, restTage, restKm, stufe}]}`.
+Eigene Bezeichnungen kommen als `art:"eigener"` ohne Namen, Radsätze gar nicht. Ändern geht nur am Auto.
+
+## Teil G – Ziele und Navigation (für alle Apps)
+
+`GET|POST /api/ziele/v1`, nur gekoppelte Geräte (Handy, Cockpit, Home Assistant). `capabilities.ziele` = 1 heißt: vorhanden.
+
+| Recht | Handy | Cockpit, Home Assistant | erlaubt |
+|---|---|---|---|
+| Ziel senden | `route` (wie bisher) | `ziel`, ab Werk aus, nur am Auto vergeben | Stand, `suche`, `adresse`, `senden`, `beenden` |
+| Ziele verwalten | `ziele_verwalten` | `ziele_verwalten` | `speichern`, `umbenennen`, `loeschen`, dazu `suche`; überall ab Werk aus, nur am Auto vergeben |
+
+Clients fragen nicht nach Rechtenamen, sondern lesen `darf`.
+
+**GET** (eines der beiden Rechte nötig):
+
+```json
+{"ok":true,"version":1,"darf":{"senden":true,"verwalten":false},"gleichStarten":false,
+ "fuehrung":{"zustand":"keine | startet | laeuft | fehler","grund":null},
+ "ziel":{"status":"…","grund":null,"km":42.5,"zeit":1800000000000},
+ "orte":[{"id":"o_1a2b3c4d","name":"Hafen","art":"zuhause | arbeit | ort","aenderbar":true}]}
+```
+
+`orte` sind Favoriten und Zuhause, nie mit Koordinaten. `ziel` gilt nur für das fragende Gerät:
+
+| `ziel.status` | Bedeutung |
+|---|---|
+| `keiner` | nichts gesendet (auch nach einem Neustart von Panoptes) |
+| `wird_berechnet` | das Auto plant gerade |
+| `wartet` | liegt bereit, das Auto ist ausgeschaltet |
+| `angekommen` | die Karte ist im Auto, noch ohne Antwort |
+| `angenommen` / `abgelehnt` | Tipp am Auto |
+| `gestartet` | die Navigation wurde ohne Tipp gestartet (Schalter unten); ob sie läuft, sagt `fuehrung` |
+| `ersetzt` | inzwischen kam ein anderes Ziel |
+| `fehler` | siehe `grund` |
+
+**POST** `{aktion, …}`; einen Punkt beschreibt `ort_id` **oder** `lat`, `lon`, (`name`) **oder** `adresse` (3–80 Zeichen):
+
+| `aktion` | Felder | Antwort |
+|---|---|---|
+| `suche` | `q` | `treffer:[{name, zusatz?, lat, lon}]`, höchstens 6, ohne Entfernung |
+| `adresse` | `lat`, `lon` | `name` |
+| `senden` | `ziel` Punkt, `zwischenziele` höchstens 5 Punkte in Reihenfolge | `gesendet:true, bestaetigt:false, status:"wird_berechnet"` |
+| `beenden` | – | nur im Stand: `gesendet:true, bestaetigt:false` |
+| `speichern` | `name`, dazu `lat`/`lon` oder `adresse` | `id, name`, `bestaetigt:true` |
+| `umbenennen` | `id, name` | `id, name`, `bestaetigt:true` |
+| `loeschen` | `id, bestaetigt:true` | `bestaetigt:true` |
+
+- **Nie raten:** Passt eine `adresse` auf mehrere Orte, kommt 409 `mehrdeutig` mit `treffer` und `stelle` (0 = Ziel, 1–5 =
+  Zwischenziel). Die App zeigt die Treffer, der Nutzer wählt, sie sendet Koordinaten. Kein Treffer: 404 `nicht_gefunden`.
+- **Starten:** Ab Werk erscheint am Auto nur die Karte; erst der Tipp dort startet. Mit dem Schalter „Ziele von meinen
+  Geräten gleich starten“ (`navi.gleichStarten`, ab Werk aus, nur am Auto) startet die Navigation von selbst, aber nur bei
+  eingeschaltetem, stehendem Auto und ohne laufende Navigation. Sonst bleibt es bei der Karte, auch nach dem Aufwachen.
+- **Geschützt:** Zuhause, Arbeit und Orte mit weiterer Aufgabe (Ruhezone, privater Bereich, Stromtarif) ändert kein Gerät
+  aus der Ferne: 409 `geschuetzt` (`aenderbar:false`).
+- Gründe: `nicht_erlaubt` (mit `recht`), `werte`, `mehrdeutig`, `nicht_gefunden`, `ort_unbekannt`, `geschuetzt`,
+  `name_vergeben`, `bestaetigung_fehlt`, `zu_viele`, `nicht_im_stand`, `keine_fuehrung`, `kein_planer`, `keine_position`,
+  `laeuft_schon`, `zu_oft`, `kein_netz`, `planer`.
+- Suchtext, Namen und Koordinaten stehen nur im Rumpf, nie in Adresse, Protokoll oder Diagnose. Die Position des Autos wird
+  nie herausgegeben.
+
+Der Launcher am Auto benutzt dieselbe Ausführung unter `POST /api/launcher/v1/navi/`: `angebot` (wartende Karte), `angebot_start`
+`{id}`, `angebot_nein` `{id}` und `ziele` `{aktion: liste | speichern | umbenennen | loeschen, …}`. `plan` und `start` nehmen als `ziel`
+auch `{"ort_id":"o_…"}`.
+
 ## Prüfpunkte für das Auto
 1. Ein Auftragstyp außerhalb von A3 → Quittung `unbekannt`, keine Wirkung. Auch `typ:"einstellung"` mit `key` remote./auth./adb./deterrent.* → `nurLesendExtern`.
 2. Gleiche Auftrags-id zweimal → nur einmal ausgeführt.
-3. `ziel` landet nur im Planer-Postfach.
+3. `ziel` über A3 hat keine Wirkung; Ziele aus Teil G zeigen am Auto eine Karte; gleich starten sie nur mit dem Schalter am Auto, im Stand und ohne laufende Navigation.
 4. `regel` mit Fahrzeugaktion → `fahrzeugaktion`, keine Wirkung.
 5. Einrichtungstext abgelaufen, falscher Schlüssel oder fremder Chat → nichts passiert.
 6. Kein HTTP an öffentliche Adressen. Geheimnis, Webhook-id und Einrichtungstext nie im Log.
 7. Grabstein-Antwort → Geheimnis gelöscht. Leerer 200 → kein Löschen.
+8. Teil E: ohne Recht 403 und keine Wirkung; alte Kopplung mit `klima` bekommt nichts Neues; Webhook nie (`HaSteuerungTest`).

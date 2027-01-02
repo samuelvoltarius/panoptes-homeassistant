@@ -82,12 +82,41 @@ Benutze den Wächter nur auf eigenem Grund.
 - Werte, die Panoptes nur zeitweise meldet (z. B. nur beim Laden), zeigen dazwischen „–“ (Text) bzw. „Unbekannt“ (Zahl)
   statt „Nicht verfügbar“.
 
+### Auto steuern (nur Weg „Direkt“)
+Erst am Auto erlauben: System → Home Assistant → „Was Home Assistant darf“. Jede Gruppe hat ein eigenes Recht, alle sind ab Werk
+aus. Danach gibt es die Entitäten in Home Assistant, dort sind sie ebenfalls ausgeschaltet, bis du sie einschaltest.
+
+| Recht am Auto | Was Home Assistant dann kann | Bedingung |
+|---|---|---|
+| Standheizung und Klima | Klima an/aus mit Stufe oder Temperatur und Dauer, Entfrosten, Sitzheizung, Sitzlüftung, Umluft, Akku heizen, Camping | je nach Befehl nur bei eingeschaltetem oder nur bei ausgeschaltetem Auto |
+| Laden | Ladegrenze, Ladeplan, Abfahrtszeit, „Jetzt laden“; bei Hybriden Antrieb und Zielladung | „Warm zur Abfahrt“ schaltest du am Auto ein |
+| Wallbox | Start, Stopp, Ladestrom | Wallbox in Panoptes eingerichtet |
+| Zusperren | Zusperren | Auto ausgeschaltet |
+| Fenster | Öffnen, schließen, Spalt | nur im Stand; Automationen dürfen nur schließen |
+| Service | Service, Pickerl und andere Termine, Fahrten dieser Woche als Summe | nur lesen |
+| Ziel senden | Ziel ans Auto schicken, Navigation beenden | siehe unten |
+| Ziele verwalten | Favoriten speichern und löschen | Zuhause und Arbeit sind geschützt |
+
+- **Lenkradheizung, Klima-Automatik, Sitzlüftung, Schiebedach, Sonnenrollo und Hybrid** erscheinen nur, wenn dein Auto sie hat. Weiß
+  Panoptes es nicht, schaltest du am Auto „Mein Auto hat: …“ ein.
+- **„Letzter Befehl“** sagt, was bekannt ist: gesendet, vom Auto bestätigt, abgelehnt oder unklar. Gesendet heißt noch nicht erledigt.
+- Ist Panoptes im Auto zu alt, steht beim Sensor „Steuerung“, dass ein Update nötig ist.
+
+**Ziele:** Wähle einen Favoriten oder gib eine Adresse ein und drücke „Ins Auto schicken“. Oder nimm den Dienst `panoptes.ziel_senden`
+mit `favorit`, `adresse`, `zone` oder Koordinaten, dazu bis zu 5 `zwischenstopps`. Passen mehrere Orte zur Adresse, gibt der Dienst
+die Treffer zurück und sendet nichts. Am Auto erscheint eine Karte, dort startest du. Schaltest du am Auto „Ziele von meinen Geräten
+gleich starten“ ein, startet die Navigation ohne Tipp, aber nur im Stand und wenn noch keine läuft.
+Weitere Dienste: `ziel_speichern`, `ziel_loeschen` (nur durch eine Person, mit Ja), `navigation_beenden` (nur im Stand).
+
+Gut zu wissen: Home Assistant schreibt Adresse und gewählten Favoriten in seinen eigenen Verlauf, wie jeden Zustand. Willst du das
+nicht, nimm den Dienst oder schließe die beiden Entitäten in `recorder:` aus.
+
 ### Was es bewusst nicht gibt
-- **Keine Fahrzeugbefehle:** kein Schloss, keine Fenster, keine Hupe, kein Licht, kein freies Klima. Die Integration kennt
-  diese Endpunkte nicht. Regeln mit Fahrzeugaktion werden weder als Knopf angezeigt noch per Dienst ausgelöst.
-  **Einzige Ausnahme (ab Panoptes 0.1.43.28):** die Knöpfe „Entfrosten“ (heizt vor und macht die Scheiben frei) und „Entfrosten stoppen“. Es gibt sie nur, wenn
-  du Home Assistant in Panoptes am Autobildschirm das Recht „Klima“ gibst (Standard aus). Panoptes prüft das Recht bei
-  jedem Druck selbst und schreibt jede Auslösung ins Befehlsprotokoll.
+- **Kein Aufsperren, kein Kofferraum, keine Hupe, kein Licht.** Das braucht jedes Mal einen Menschen mit Fingerabdruck oder
+  Rückfrage am Handy. Home Assistant kann das nicht sicher nachweisen, deshalb gibt es diese Knöpfe hier nicht.
+- **Tiermodus** zeigt Home Assistant nur an. Solange er läuft, nimmt das Auto keine Klima-Befehle an.
+- **Die Ladegrenze geht nie per Sprache.** Laden, Fenster und Zusperren gibt die Integration für Sprachassistenten nicht frei.
+- Regeln mit Fahrzeugaktion werden weder als Knopf angezeigt noch per Dienst ausgelöst.
 - **Zugangseinstellungen** (Fernzugang, Login, Ports, adb) bleiben nur lesbar.
 - **Keine Kamerabilder ohne dein Zutun.** Ab Werk ruft die Integration kein Kamerabild ab. Das Wächter-Bild und das Live-Bild
   brauchen je ein eigenes Recht in Panoptes und müssen hier eingeschaltet werden; das Live-Bild läuft außerdem nur nach einem

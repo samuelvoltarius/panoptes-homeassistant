@@ -20,6 +20,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from .api import (
     PanoptesAnmeldungFehlt,
@@ -49,6 +50,8 @@ from .const import (
     SIGNAL_EREIGNIS,
     AKTION_VORHEIZEN,
     KLIMA_START_ABSTAND_S,
+    STEUER_RECHTE,
+    ZIELE_RECHTE,
 )
 from .live import LiveSitzung
 
@@ -68,6 +71,10 @@ class PanoptesDaten:
     regeln: list[dict[str, Any]] = field(default_factory=list)
     # GET /api/ha/v1/daten (ab Panoptes 0.1.43.21); None = noch nie gelesen oder Panoptes zu alt.
     daten: dict[str, Any] | None = None
+    # GET /api/ha/v1/steuerung (Vertrag Teil E); None = noch nie gelesen, kein Recht oder Panoptes zu alt.
+    steuerung: dict[str, Any] | None = None
+    # GET /api/ziele/v1 (Vertrag Teil G); None wie oben.
+    ziele: dict[str, Any] | None = None
 
     def block(self, name: str) -> dict[str, Any] | None:
         """Ein Block aus ``daten`` (laden, ersparnis, clips, meldungen, byd_verbrauch); None = gerade nicht lesbar."""
@@ -202,6 +209,15 @@ class PanoptesCoordinator(PanoptesBasis):
         # H-2: Abrufe ohne Erfolg hintereinander; streckt den Takt bis POLL_HOECHSTENS.
         self.fehler_in_folge = 0
         self.live = LiveSitzung(self)
+        # Vertrag Teil E. Vorwahl gilt für den nächsten Start und liegt nur in HA.
+        self.steuerung_fehlt_seit: datetime | None = None
+        self._steuerung_geladen: datetime | None = None
+        self.vorwahl: dict[str, float] = {"stufe": 9, "tempC": 22, "minuten": 15}
+        self.letzter_befehl: dict[str, Any] | None = None
+        # Vertrag Teil G. Gewähltes Ziel für „Ins Auto schicken“: {"ort_id"} oder {"adresse"}, nur in HA.
+        self.ziel_wahl: dict[str, str] | None = None
+        self.ziele_fehlt_seit: datetime | None = None
+        self._ziele_geladen: datetime | None = None
 
     @property
     def rechte(self) -> list[str] | None:
@@ -239,6 +255,10 @@ class PanoptesCoordinator(PanoptesBasis):
                     regeln = []
                 self._regeln_geladen = jetzt
             daten = await self._daten_holen(alt.daten, jetzt)
+            rechte = zustand.get("rechte")
+            rechte = rechte if isinstance(rechte, list) else []
+            steuerung = await self._steuerung_holen(alt.steuerung, rechte, jetzt)
+            ziele = await self._ziele_holen(alt.ziele, rechte, jetzt)
         except PanoptesAnmeldungFehlt as err:
             raise ConfigEntryAuthFailed("Kopplung widerrufen oder abgelaufen") from err
         except PanoptesFehler as err:
@@ -249,8 +269,95 @@ class PanoptesCoordinator(PanoptesBasis):
             self.fehler_in_folge = 0
             self.update_interval = self._grundtakt()
         return PanoptesDaten(
-            zustand=zustand, schema=schema, werte=werte, werte_etag=etag, regeln=regeln, daten=daten
+            zustand=zustand, schema=schema, werte=werte, werte_etag=etag, regeln=regeln, daten=daten,
+            steuerung=steuerung, ziele=ziele,
         )
+
+    async def _steuerung_holen(
+        self, alt: dict[str, Any] | None, rechte: list[str], jetzt: datetime
+    ) -> dict[str, Any] | None:
+        """Nur mit einem Recht aus Teil E, höchstens alle 60 s, nach einem Befehl sofort. Zu alt → stündlich neu fragen."""
+        if not STEUER_RECHTE.intersection(rechte):
+            self._steuerung_geladen = None
+            return None
+        if self.steuerung_fehlt_seit is not None and jetzt - self.steuerung_fehlt_seit < DATEN_FEHLT_NEU_FRAGEN:
+            return None
+        if (
+            alt is not None
+            and set(alt.get("rechte") or []) == set(rechte)
+            and self._steuerung_geladen is not None
+            and jetzt - self._steuerung_geladen < DATEN_ABRUF
+        ):
+            return alt
+        try:
+            neu = await self.api.steuerung()
+        except PanoptesNichtVorhanden:
+            self.steuerung_fehlt_seit = jetzt
+            return None
+        except PanoptesAnmeldungFehlt:
+            raise
+        except PanoptesFehler as err:
+            _LOGGER.debug("/steuerung nicht gelesen (%s), behalte den letzten Stand", err.grund)
+            return alt
+        self.steuerung_fehlt_seit = None
+        self._steuerung_geladen = jetzt
+        return neu
+
+    async def _ziele_holen(
+        self, alt: dict[str, Any] | None, rechte: list[str], jetzt: datetime
+    ) -> dict[str, Any] | None:
+        """Wie ``_steuerung_holen``; solange das Auto noch rechnet, bei jedem Abruf."""
+        if not ZIELE_RECHTE.intersection(rechte):
+            self._ziele_geladen = None
+            return None
+        if self.ziele_fehlt_seit is not None and jetzt - self.ziele_fehlt_seit < DATEN_FEHLT_NEU_FRAGEN:
+            return None
+        darf = (alt or {}).get("darf") or {}
+        if (
+            alt is not None
+            and (darf.get("senden"), darf.get("verwalten")) == ("ziel" in rechte, "ziele_verwalten" in rechte)
+            and (alt.get("ziel") or {}).get("status") != "wird_berechnet"
+            and self._ziele_geladen is not None
+            and jetzt - self._ziele_geladen < DATEN_ABRUF
+        ):
+            return alt
+        try:
+            neu = await self.api.ziele()
+        except PanoptesNichtVorhanden:
+            self.ziele_fehlt_seit = jetzt
+            return None
+        except PanoptesAnmeldungFehlt:
+            raise
+        except PanoptesFehler as err:
+            _LOGGER.debug("/ziele nicht gelesen (%s), behalte den letzten Stand", err.grund)
+            return alt
+        self.ziele_fehlt_seit = None
+        self._ziele_geladen = jetzt
+        return neu
+
+    async def ziele_aktion(self, aktion: str, /, **werte: Any) -> dict[str, Any]:
+        antwort = await self.api.ziele_aktion(aktion, **werte)
+        self._ziele_geladen = None
+        await self.async_request_refresh()
+        return antwort
+
+    async def steuern(self, aktion: str, /, **werte: Any) -> dict[str, Any]:
+        """Befehl senden und merken, was wirklich bekannt ist: abgelehnt, gesendet oder bestätigt."""
+        ergebnis, grund = "abgelehnt", None
+        try:
+            antwort = await self.api.steuern(aktion, **werte)
+            ergebnis = "bestaetigt" if antwort.get("bestaetigt") is True else "gesendet"
+        except PanoptesFehler as err:
+            # Ohne Antwort ist offen, ob der Befehl ankam – weder „gesendet“ noch „abgelehnt“ behaupten.
+            ergebnis = "offen" if err.status is None else "abgelehnt"
+            grund = err.grund
+            raise
+        finally:
+            self.letzter_befehl = {"ergebnis": ergebnis, "aktion": aktion, "grund": grund, "zeit": dt_util.utcnow()}
+            self.async_update_listeners()
+        self._steuerung_geladen = None
+        await self.async_request_refresh()
+        return antwort
 
     async def _daten_holen(self, alt: dict[str, Any] | None, jetzt: datetime) -> dict[str, Any] | None:
         """/daten höchstens alle 60 s; nur nach erfolgreichem Zustand (Auto erreichbar).

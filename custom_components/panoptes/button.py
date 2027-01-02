@@ -15,6 +15,7 @@ from .api import KlimaZuSchnell, PanoptesFehler
 from .const import AKTION_VORHEIZEN, AKTION_VORHEIZEN_AUS, DOMAIN, RECHT_KLIMA
 from .coordinator import PanoptesConfigEntry, PanoptesCoordinator
 from .entity import PanoptesEntity
+from .steuerung import steuerung_anlegen
 
 
 async def async_setup_entry(
@@ -23,6 +24,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    steuerung_anlegen(entry, async_add_entities, "button")
     bekannt: set[str] = set()
 
     @callback

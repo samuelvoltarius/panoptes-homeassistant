@@ -707,6 +707,102 @@
       },
       "t_ladeplan_ersparnis": {
         "name": "Charge plan savings (estimate)"
+      },
+      "st_service_tage": {
+        "name": "Service in days"
+      },
+      "st_service_km": {
+        "name": "Service in km"
+      },
+      "st_termin_tage": {
+        "name": "Next appointment",
+        "state_attributes": {
+          "name": {
+            "name": "Name"
+          },
+          "termine": {
+            "name": "Appointments"
+          }
+        }
+      },
+      "st_fahrten_woche_km": {
+        "name": "Distance this week",
+        "state_attributes": {
+          "fahrten": {
+            "name": "Trips"
+          },
+          "kwh": {
+            "name": "kWh"
+          },
+          "kw": {
+            "name": "Calendar week"
+          },
+          "jahr": {
+            "name": "Year"
+          }
+        }
+      },
+      "st_status": {
+        "name": "Control",
+        "state": {
+          "bereit": "Ready",
+          "kein_recht": "Not allowed in the car yet",
+          "update_noetig": "Update Panoptes in the car",
+          "nicht_lesbar": "Not readable right now"
+        },
+        "state_attributes": {
+          "rechte": {
+            "name": "Permissions"
+          }
+        }
+      },
+      "st_letzter_befehl": {
+        "name": "Last command",
+        "state": {
+          "gesendet": "Sent, not confirmed",
+          "bestaetigt": "Confirmed by the car",
+          "abgelehnt": "Rejected",
+          "offen": "Unclear, no answer"
+        },
+        "state_attributes": {
+          "aktion": {
+            "name": "Action"
+          },
+          "grund": {
+            "name": "Reason"
+          },
+          "zeit": {
+            "name": "Time"
+          }
+        }
+      },
+      "st_ziel_status": {
+        "name": "Destination",
+        "state": {
+          "keiner": "Nothing sent",
+          "wird_berechnet": "Being planned",
+          "wartet": "Waiting, car is off",
+          "angekommen": "Shown in the car",
+          "angenommen": "Accepted",
+          "abgelehnt": "Declined",
+          "gestartet": "Started without a tap",
+          "ersetzt": "Replaced by another destination",
+          "fehler": "Error"
+        },
+        "state_attributes": {
+          "grund": {
+            "name": "Reason"
+          },
+          "km": {
+            "name": "km"
+          },
+          "navigation": {
+            "name": "Navigation"
+          },
+          "startet_ohne_tipp": {
+            "name": "Starts without a tap"
+          }
+        }
       }
     },
     "binary_sensor": {
@@ -1215,6 +1311,9 @@
       },
       "t_ladeplan_ersparnis": {
         "name": "Charge plan savings (estimate)"
+      },
+      "st_tiermodus": {
+        "name": "Pet mode"
       }
     },
     "switch": {
@@ -1227,6 +1326,47 @@
       },
       "live_bild": {
         "name": "Start live view"
+      },
+      "st_akku_heizen": {
+        "name": "Battery heating"
+      },
+      "st_camping": {
+        "name": "Camping",
+        "state_attributes": {
+          "nur_probelauf": {
+            "name": "Trial run only"
+          }
+        }
+      },
+      "st_abfahrt_werktag": {
+        "name": "Departure on weekdays",
+        "state_attributes": {
+          "nur_probelauf": {
+            "name": "Trial run only"
+          }
+        }
+      },
+      "st_abfahrt_wochenende": {
+        "name": "Departure at weekends",
+        "state_attributes": {
+          "nur_probelauf": {
+            "name": "Trial run only"
+          }
+        }
+      },
+      "st_warm_zur_abfahrt": {
+        "name": "Warm for departure"
+      },
+      "st_akku_warm_zur_abfahrt": {
+        "name": "Battery warm for departure"
+      },
+      "st_sofort_laden": {
+        "name": "Charge now",
+        "state_attributes": {
+          "nur_probelauf": {
+            "name": "Trial run only"
+          }
+        }
       }
     },
     "button": {
@@ -1238,6 +1378,84 @@
       },
       "vorheizen_entfrosten_aus": {
         "name": "Stop defrost"
+      },
+      "st_entfrosten": {
+        "name": "Defrost with chosen temperature"
+      },
+      "st_entfrosten_aus": {
+        "name": "Stop defrosting"
+      },
+      "st_heizen_stoppen": {
+        "name": "Stop heating"
+      },
+      "st_komfort_temp_hoch": {
+        "name": "Warmer"
+      },
+      "st_komfort_temp_runter": {
+        "name": "Cooler"
+      },
+      "st_komfort_luft_hoch": {
+        "name": "More air"
+      },
+      "st_komfort_luft_runter": {
+        "name": "Less air"
+      },
+      "st_komfort_umluft": {
+        "name": "Recirculation"
+      },
+      "st_komfort_entfrosten_vorn_an": {
+        "name": "Front defrost on"
+      },
+      "st_komfort_entfrosten_vorn_aus": {
+        "name": "Front defrost off"
+      },
+      "st_komfort_entfrosten_hinten_an": {
+        "name": "Rear defrost on"
+      },
+      "st_komfort_entfrosten_hinten_aus": {
+        "name": "Rear defrost off"
+      },
+      "st_komfort_nur_geblaese_an": {
+        "name": "Fan only on"
+      },
+      "st_komfort_nur_geblaese_aus": {
+        "name": "Fan only off"
+      },
+      "st_komfort_lueftung_fahrer": {
+        "name": "Driver seat ventilation"
+      },
+      "st_komfort_lueftung_beifahrer": {
+        "name": "Passenger seat ventilation"
+      },
+      "st_komfort_lenkrad": {
+        "name": "Steering wheel heating"
+      },
+      "st_komfort_auto_an": {
+        "name": "Automatic climate on"
+      },
+      "st_komfort_auto_aus": {
+        "name": "Automatic climate off"
+      },
+      "st_plan_weiter": {
+        "name": "Resume charging plan"
+      },
+      "st_zusperren": {
+        "name": "Lock car"
+      },
+      "st_fenster_spalt": {
+        "name": "Open all windows a crack"
+      },
+      "st_wallbox_start": {
+        "name": "Start {name}"
+      },
+      "st_wallbox_stop": {
+        "name": "Stop {name}"
+      },
+      "st_ziel_senden": {
+        "name": "Send destination to car"
+      },
+      "st_navigation_beenden": {
+        "name": "End navigation"
       }
     },
     "event": {
@@ -1304,6 +1522,112 @@
           "hinten": "Rear",
           "links": "Left"
         }
+      },
+      "st_sitzheizung_fahrer": {
+        "name": "Driver seat heating",
+        "state": {
+          "aus": "Off",
+          "stufe_1": "Level 1",
+          "stufe_2": "Level 2"
+        }
+      },
+      "st_sitzheizung_beifahrer": {
+        "name": "Passenger seat heating",
+        "state": {
+          "aus": "Off",
+          "stufe_1": "Level 1",
+          "stufe_2": "Level 2"
+        }
+      },
+      "st_plan_modus": {
+        "name": "Charging plan",
+        "state": {
+          "aus": "Off",
+          "guenstig": "Cheapest",
+          "zeitfenster": "Time window"
+        }
+      },
+      "st_hybrid_modus": {
+        "name": "Drive mode",
+        "state": {
+          "ev": "Electric",
+          "hev": "Hybrid"
+        }
+      },
+      "st_ziel_favorit": {
+        "name": "Destination: favourite"
+      }
+    },
+    "climate": {
+      "st_klima": {
+        "name": "Climate",
+        "state_attributes": {
+          "gestartet_unbestaetigt": {
+            "name": "Started, not confirmed"
+          },
+          "minuten": {
+            "name": "Minutes"
+          }
+        }
+      }
+    },
+    "number": {
+      "st_vorwahl_minuten": {
+        "name": "Climate duration"
+      },
+      "st_vorwahl_stufe": {
+        "name": "Climate level"
+      },
+      "st_ladegrenze": {
+        "name": "Charge limit (not by voice)"
+      },
+      "st_plan_ziel": {
+        "name": "Charge to"
+      },
+      "st_plan_mindestladung": {
+        "name": "Minimum charge"
+      },
+      "st_ladestrom": {
+        "name": "Charging current {name}"
+      },
+      "st_zielladung": {
+        "name": "Hybrid target charge"
+      }
+    },
+    "text": {
+      "st_ziel_adresse": {
+        "name": "Destination: address"
+      }
+    },
+    "time": {
+      "st_abfahrtszeit_werktag": {
+        "name": "Departure time weekdays"
+      },
+      "st_abfahrtszeit_wochenende": {
+        "name": "Departure time weekend"
+      }
+    },
+    "cover": {
+      "st_fenster_alle": {
+        "name": "All windows"
+      },
+      "st_fenster_vl": {
+        "name": "Window front left"
+      },
+      "st_fenster_vr": {
+        "name": "Window front right"
+      },
+      "st_fenster_hl": {
+        "name": "Window rear left"
+      },
+      "st_fenster_hr": {
+        "name": "Window rear right"
+      },
+      "st_fenster_dach": {
+        "name": "Sunroof"
+      },
+      "st_fenster_rollo": {
+        "name": "Sunshade"
       }
     }
   },
@@ -1343,6 +1667,81 @@
     },
     "live_weg": {
       "message": "There is no live view from the car right now."
+    },
+    "steuern_auto_aus": {
+      "message": "This only works while the car is on."
+    },
+    "steuern_auto_laeuft": {
+      "message": "This only works while the car is off."
+    },
+    "steuern_nicht_im_stand": {
+      "message": "This only works while the car is parked."
+    },
+    "steuern_nicht_unterstuetzt": {
+      "message": "This car does not support that."
+    },
+    "steuern_tiermodus": {
+      "message": "Pet mode is running. Climate commands are blocked until it ends."
+    },
+    "steuern_nur_am_auto": {
+      "message": "You can only change this on the car screen."
+    },
+    "steuern_recht": {
+      "message": "The permission is missing. Allow it in the car under System → “What Home Assistant may do”."
+    },
+    "steuern_zu_oft": {
+      "message": "Too many commands in a short time. Please try again in a minute."
+    },
+    "steuern_nur_person": {
+      "message": "Opening needs a person. Automations may only close."
+    },
+    "steuern_nur_direkt": {
+      "message": "This only works with the “Direct” connection."
+    },
+    "steuern_update": {
+      "message": "This Panoptes version cannot do that yet. Please update Panoptes in the car."
+    },
+    "steuern_offen": {
+      "message": "The car did not answer. It is unclear whether the command arrived. Please check before trying again."
+    },
+    "ziel_mehrdeutig": {
+      "message": "Several places match. Please be more precise: {treffer}"
+    },
+    "ziel_nicht_gefunden": {
+      "message": "No place found for this address."
+    },
+    "ziel_ort_unbekannt": {
+      "message": "There is no single saved destination with this name."
+    },
+    "ziel_geschuetzt": {
+      "message": "This place can only be changed in the car."
+    },
+    "ziel_name_vergeben": {
+      "message": "A destination with this name already exists."
+    },
+    "ziel_keine_fuehrung": {
+      "message": "No navigation is running."
+    },
+    "ziel_kein_planer": {
+      "message": "The route planner is not connected in the car."
+    },
+    "ziel_keine_position": {
+      "message": "The car does not know its position right now."
+    },
+    "ziel_laeuft_schon": {
+      "message": "The car is still planning the previous destination."
+    },
+    "ziel_kein_netz": {
+      "message": "The car cannot reach the search right now."
+    },
+    "ziel_zone": {
+      "message": "This zone does not exist or has no location."
+    },
+    "ziel_keine_wahl": {
+      "message": "Choose a favourite or enter an address first."
+    },
+    "ziel_loeschen_ja": {
+      "message": "Deleting needs a clear yes from a person. Automations may not delete destinations."
     }
   },
   "services": {
@@ -1385,6 +1784,102 @@
         "rueckgaengig": {
           "name": "Undo",
           "description": "Turn the other entities back on again (all except those you turned off yourself)."
+        }
+      }
+    },
+    "ziel_senden": {
+      "name": "Send destination",
+      "description": "Sends a destination to the car. Give exactly one of favourite, address, zone or coordinates. A card appears in the car; you start there, unless “Start destinations from my devices right away” is on in the car.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Car",
+          "description": "Which Panoptes."
+        },
+        "favorit": {
+          "name": "Favourite",
+          "description": "Name or ID of a destination saved in the car."
+        },
+        "adresse": {
+          "name": "Address",
+          "description": "Address or place. If several match, you get the matches back and nothing is sent."
+        },
+        "zone": {
+          "name": "Zone",
+          "description": "A zone from Home Assistant."
+        },
+        "latitude": {
+          "name": "Latitude",
+          "description": "Together with longitude."
+        },
+        "longitude": {
+          "name": "Longitude",
+          "description": "Together with latitude."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Shown in the car."
+        },
+        "zwischenstopps": {
+          "name": "Stops",
+          "description": "Up to 5 stops in order. Each with favorit, adresse, zone or latitude and longitude."
+        }
+      }
+    },
+    "ziel_speichern": {
+      "name": "Save destination",
+      "description": "Saves a favourite in the car. Needs the permission “Manage destinations”.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Car",
+          "description": "Which Panoptes."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name of the new destination."
+        },
+        "adresse": {
+          "name": "Address",
+          "description": "Address or place. If several match, you get the matches back and nothing is sent."
+        },
+        "zone": {
+          "name": "Zone",
+          "description": "A zone from Home Assistant."
+        },
+        "latitude": {
+          "name": "Latitude",
+          "description": "Together with longitude."
+        },
+        "longitude": {
+          "name": "Longitude",
+          "description": "Together with latitude."
+        }
+      }
+    },
+    "ziel_loeschen": {
+      "name": "Delete destination",
+      "description": "Deletes a favourite in the car. Home and work are protected. Not possible from automations.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Car",
+          "description": "Which Panoptes."
+        },
+        "favorit": {
+          "name": "Favourite",
+          "description": "Name or ID of a destination saved in the car."
+        },
+        "bestaetigt": {
+          "name": "Yes, delete",
+          "description": "Must be switched on."
+        }
+      }
+    },
+    "navigation_beenden": {
+      "name": "End navigation",
+      "description": "Ends the navigation in the car. Only while parked.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Car",
+          "description": "Which Panoptes."
         }
       }
     }

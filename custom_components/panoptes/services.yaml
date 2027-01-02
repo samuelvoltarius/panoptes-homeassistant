@@ -39,3 +39,109 @@ auf_alltag_beschraenken:
       default: false
       selector:
         boolean:
+
+ziel_senden:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: panoptes
+    favorit:
+      required: false
+      selector:
+        text:
+    adresse:
+      required: false
+      selector:
+        text:
+    zone:
+      required: false
+      selector:
+        entity:
+          domain: zone
+    latitude:
+      required: false
+      selector:
+        number:
+          min: -90
+          max: 90
+          step: any
+          mode: box
+    longitude:
+      required: false
+      selector:
+        number:
+          min: -180
+          max: 180
+          step: any
+          mode: box
+    name:
+      required: false
+      selector:
+        text:
+    zwischenstopps:
+      required: false
+      selector:
+        object:
+
+ziel_speichern:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: panoptes
+    name:
+      required: true
+      selector:
+        text:
+    adresse:
+      required: false
+      selector:
+        text:
+    zone:
+      required: false
+      selector:
+        entity:
+          domain: zone
+    latitude:
+      required: false
+      selector:
+        number:
+          min: -90
+          max: 90
+          step: any
+          mode: box
+    longitude:
+      required: false
+      selector:
+        number:
+          min: -180
+          max: 180
+          step: any
+          mode: box
+
+ziel_loeschen:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: panoptes
+    favorit:
+      required: true
+      selector:
+        text:
+    bestaetigt:
+      required: true
+      selector:
+        boolean:
+
+navigation_beenden:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: panoptes

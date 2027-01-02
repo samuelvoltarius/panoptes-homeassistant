@@ -34,6 +34,22 @@ async def async_get_config_entry_diagnostics(
             if c.data.daten is None
             else {k: isinstance(v, dict) for k, v in c.data.daten.items() if k not in ("version", "stand")}
         ),
+        # Steuerung: nur Rechte und lesbare Blöcke, keine Werte
+        "steuerung": (
+            None
+            if c.data.steuerung is None
+            else {k: v if k == "rechte" else v is not None for k, v in c.data.steuerung.items()}
+        ),
+        # Ziele: nur was erlaubt ist und wie viele es gibt, nie Namen
+        "ziele": (
+            None
+            if c.data.ziele is None
+            else {
+                "darf": c.data.ziele.get("darf"),
+                "status": (c.data.ziele.get("ziel") or {}).get("status"),
+                "anzahl": len(c.data.ziele.get("orte") or []),
+            }
+        ),
         "regeln": [
             {"ausloesbar": r.get("ausloesbar"), "grund": r.get("grund")} for r in c.data.regeln
         ],

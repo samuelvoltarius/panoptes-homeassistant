@@ -35,6 +35,38 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 TOKEN = "jwt-ha-1"
 AUTO_ID = "a-7f3c"
 
+# Vertrag Teil E/F (GET /api/ha/v1/steuerung) und Teil G (GET /api/ziele/v1), erfundene Werte
+STEUERUNG: dict[str, Any] = {
+    "ok": True, "version": 1, "im_stand": True, "auto_aus": False,
+    "ausstattung": {"lenkradheizung": "nein", "klimaautomatik": "nein", "sitzlueftung": "unbekannt",
+                    "sitzheizung_hinten": "nein", "schiebedach": "nein", "sonnenrollo": "unbekannt",
+                    "heckklappe": "unbekannt", "hybrid": "nein"},
+    "fahrzeug": {"klima": {"zustand": "aus", "befohlen": False}, "sitze": {"fahrer": 1, "beifahrer": None}, "akku_heizen": False},
+    "komfort": ["temp_hoch", "umluft", "entfrosten_vorn_an", "etwas_neues"],
+    "temperatur": {"art": "stufe", "min": 1, "max": 17},
+    "camping": {"aktiv": False, "trockenlauf": True}, "tiermodus": {"aktiv": False},
+    "ladegrenze": {"prozent": None, "min": 50, "max": 100},
+    "ladeplan": {"modus": "guenstig", "abfahrt": {"werktag": {"an": True, "zeit": "07:00", "ziel": 80},
+                                                  "wochenende": {"an": False, "zeit": "09:00", "ziel": 70}},
+                 "mindestladung": 20, "ziel": 80, "vorklima": {"an": False, "vorlaufMin": 15}, "akkuwarm": {"an": False},
+                 "phase": "wartet", "sofort": False, "freigegeben": False},
+    "wallbox": {"eingerichtet": True, "ladepunkte": [{"id": "evcc:1", "titel": "Garage", "stromA": 10, "strom": {"min": 6, "max": 16}}]},
+    "service": {"auto": {"restTage": 40, "restKm": 900, "stufe": "bald"},
+                "termine": [{"name": "Pickerl", "datum": "2027-05-31", "restTage": 149, "restKm": None, "stufe": "ok"}]},
+    "fahrten": {"woche": {"jahr": 2027, "kw": 1, "fahrten": 4, "km": 51.5, "kwh": 7.1}},
+}
+BLOECKE = {
+    "standheizung": ("fahrzeug", "komfort", "temperatur", "camping", "tiermodus"), "laden": ("ladegrenze", "ladeplan", "hybrid"),
+    "wallbox": ("wallbox",), "service": ("service", "fahrten"),
+}
+ZIELE: dict[str, Any] = {
+    "ok": True, "version": 1, "gleichStarten": False, "fuehrung": {"zustand": "keine", "grund": None},
+    "ziel": {"status": "keiner", "grund": None, "km": None, "zeit": None},
+    "orte": [{"id": "o_1", "name": "Daheim", "art": "zuhause", "aenderbar": False},
+             {"id": "o_2", "name": "Hafen", "art": "ort", "aenderbar": True}],
+}
+TREFFER = [{"name": "Hafen", "zusatz": "Hafen, Nord", "lat": 49.95, "lon": 0.2}, {"name": "Hafen", "zusatz": "Hafen, Süd", "lat": 49.85, "lon": 0.3}]
+
 ZUSTAND: dict[str, Any] = {
     "version": 1,
     "geraet": {"autoId": AUTO_ID, "name": "Dolphin Surf", "modell": "Dolphin Surf", "appVersion": "0.1.7", "dilink": 3},
@@ -220,6 +252,10 @@ class FakePanoptes:
         self.standbilder: dict[str, bytes] = {}
         self.standbild_noch_nicht = 0
         self.mit_live = True
+        self.steuerung: dict[str, Any] | None = copy.deepcopy(STEUERUNG)  # None = ältere Panoptes (403 vom ExternGuard)
+        self.steuer_antwort: tuple[int, dict[str, Any]] = (200, {"ok": True, "gesendet": True, "bestaetigt": False})
+        self.ziele: dict[str, Any] | None = copy.deepcopy(ZIELE)
+        self.treffer = TREFFER[:1]
         self.live_offen = 0
         self.live_stuecke: asyncio.Queue[bytes | None] = asyncio.Queue()
 
@@ -256,6 +292,10 @@ class FakePanoptes:
         r.add_get("/api/ha/v1/ereignisse", self.sse)
         r.add_get("/api/ha/v1/regeln", self.get_regeln)
         r.add_post("/api/ha/v1/aktion", self.aktion)
+        r.add_get("/api/ha/v1/steuerung", self.get_steuerung)
+        r.add_post("/api/ha/v1/steuerung", self.steuern)
+        r.add_get("/api/ziele/v1", self.get_ziele)
+        r.add_post("/api/ziele/v1", self.ziele_aktion)
         r.add_get("/api/einstellungen/schema", self.get_schema)
         r.add_get("/api/einstellungen", self.get_werte)
         r.add_put("/api/einstellungen", self.put_werte)
@@ -464,6 +504,51 @@ class FakePanoptes:
         if (gesperrt := self._wallbox_gesperrt(request)) is not None:
             return gesperrt
         return web.json_response(WALLBOX_MODELLE)
+
+    # --- Steuerung (Teil E) und Ziele (Teil G)
+    def _rechte(self) -> list[str]:
+        return list(self.zustand.get("rechte") or [])
+
+    async def get_steuerung(self, request: web.Request) -> web.Response:
+        if not self._auth(request):
+            return web.json_response({"grund": "token"}, status=401)
+        if self.steuerung is None:
+            return web.json_response({"error": "Nicht für gekoppelte Geräte"}, status=403)
+        nur_mit = {b: r for r, bloecke in BLOECKE.items() for b in bloecke}
+        daten = {k: v for k, v in self.steuerung.items() if k not in nur_mit or nur_mit[k] in self._rechte()}
+        return web.json_response({**daten, "rechte": self._rechte()})
+
+    async def steuern(self, request: web.Request) -> web.Response:
+        if self.steuerung is None:
+            return web.json_response({"error": "Nicht für gekoppelte Geräte"}, status=403)
+        status, daten = self.steuer_antwort
+        return web.json_response(daten, status=status)
+
+    async def get_ziele(self, request: web.Request) -> web.Response:
+        if self.ziele is None:
+            return web.json_response({"error": "Nicht für gekoppelte Geräte"}, status=403)
+        darf = {"senden": "ziel" in self._rechte(), "verwalten": "ziele_verwalten" in self._rechte()}
+        return web.json_response({**self.ziele, "darf": darf})
+
+    async def ziele_aktion(self, request: web.Request) -> web.Response:
+        body = await request.json()
+        recht = "ziele_verwalten" if body["aktion"] in ("speichern", "loeschen") else "ziel"
+        if self.ziele is None:
+            return web.json_response({"error": "Nicht für gekoppelte Geräte"}, status=403)
+        if recht not in self._rechte():
+            return web.json_response({"ok": False, "grund": "nicht_erlaubt", "recht": recht}, status=403)
+        punkte = [body.get("ziel") or {}, *(body.get("zwischenziele") or []), body]
+        if any("adresse" in p for p in punkte):
+            if not self.treffer:
+                return web.json_response({"ok": False, "grund": "nicht_gefunden", "stelle": 0}, status=404)
+            if len(self.treffer) > 1:
+                return web.json_response({"ok": False, "grund": "mehrdeutig", "stelle": 0, "treffer": self.treffer}, status=409)
+        if body["aktion"] == "beenden" and self.ziele["fuehrung"]["zustand"] == "keine":
+            return web.json_response({"ok": False, "grund": "keine_fuehrung"}, status=409)
+        if body["aktion"] == "senden":
+            self.ziele["ziel"]["status"] = "angekommen"
+            return web.json_response({"ok": True, "gesendet": True, "bestaetigt": False, "status": "wird_berechnet"})
+        return web.json_response({"ok": True, "gesendet": True, "bestaetigt": True, "id": "o_9", "name": body.get("name")})
 
     async def aktion(self, request: web.Request) -> web.Response:
         if not self._auth(request):

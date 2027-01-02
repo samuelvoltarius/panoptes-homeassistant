@@ -67,13 +67,46 @@ KOPPLUNG_HOECHSTENS_S: Final = 150.0  # Server: 2 min gültig + Puffer
 
 # Regel A: HA darf nur diese Panoptes-eigenen Aktionen auslösen. Einzige Ausnahme (Alfred 03.12.2026, ab Panoptes
 # 0.1.43.28): „Vorheizen + Entfrosten“ an/aus. Panoptes nimmt es nur an, wenn der Besitzer der Kopplung am Autobildschirm
-# das Recht „klima“ gegeben hat; ohne das Recht legt HA die Knöpfe gar nicht an. Sonst keine Fahrzeugbefehle.
+# das Recht „klima“ gegeben hat; ohne das Recht legt HA die Knöpfe gar nicht an. Alles Weitere nur über STEUER_AKTIONEN.
 AKTION_VORHEIZEN: Final = "preheat_defrost"
 AKTION_VORHEIZEN_AUS: Final = "preheat_defrost_off"
 RECHT_KLIMA: Final = "klima"
 # H-4 (Rundgang 08.12.2026): höchstens ein Start je Minute aus HA (Automation in einer Schleife, Doppeltipp). Aus geht immer.
 KLIMA_START_ABSTAND_S: Final = 60.0
 ERLAUBTE_AKTIONEN: Final = frozenset({"waechter", "ruhezeit", "regel", AKTION_VORHEIZEN, AKTION_VORHEIZEN_AUS})
+
+# Vertrag Teil E: /api/ha/v1/steuerung, nur Weg „Direkt“. Aktion → Recht dieser Kopplung (vergibt nur der Autobildschirm, neu immer
+# aus). Das Auto prüft selbst; diese Liste ist die zweite Sperre. Absichtlich nicht dabei: Aufsperren, Kofferraum, Hupe,
+# Licht, Warnblinker, Tiermodus.
+RECHT_STANDHEIZUNG: Final = "standheizung"
+RECHT_LADEN: Final = "laden"
+RECHT_WALLBOX: Final = "wallbox"
+RECHT_ZIEL: Final = "ziel"
+RECHT_ZUSPERREN: Final = "zusperren"
+RECHT_FENSTER: Final = "fenster"
+RECHT_SERVICE: Final = "service"
+STEUER_AKTIONEN: Final[dict[str, str]] = {
+    "klima_an": RECHT_STANDHEIZUNG,
+    "klima_aus": RECHT_STANDHEIZUNG,
+    "vorheizen_entfrosten": RECHT_STANDHEIZUNG,
+    "sitzheizung": RECHT_STANDHEIZUNG,
+    "komfort": RECHT_STANDHEIZUNG,
+    "akku_heizen": RECHT_STANDHEIZUNG,
+    "heizen_stoppen": RECHT_STANDHEIZUNG,
+    "camping": RECHT_STANDHEIZUNG,
+    "ladegrenze": RECHT_LADEN,
+    "ladeplan": RECHT_LADEN,
+    "wallbox": RECHT_WALLBOX,
+    "hybrid": RECHT_LADEN,
+    "zusperren": RECHT_ZUSPERREN,
+    "fenster": RECHT_FENSTER,
+}
+STEUER_RECHTE: Final = frozenset(STEUER_AKTIONEN.values()) | {RECHT_SERVICE}
+
+# Vertrag Teil G: /api/ziele/v1 (Ziele, gespeicherte Orte, Navigation beenden), ebenfalls nur „Direkt“ und je ein eigenes Recht.
+RECHT_ZIELE_VERWALTEN: Final = "ziele_verwalten"
+ZIELE_AKTIONEN: Final = frozenset({"senden", "beenden", "speichern", "loeschen"})
+ZIELE_RECHTE: Final = frozenset({RECHT_ZIEL, RECHT_ZIELE_VERWALTEN})
 
 # Regel A/B, zweite Sperre auf HA-Seite (der Server prüft selbst): Einstellungen mit diesen
 # Präfixen legt HA nie als schreibbare Entität an, egal was das Schema sagt.

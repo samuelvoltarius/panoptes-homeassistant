@@ -148,8 +148,13 @@ async def test_dienste(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> 
     )
     aktionen = [a[2] for a in panoptes.aufrufe if a[1] == "/api/ha/v1/aktion"]
     assert {"aktion": "ruhezeit", "minuten": 90} in aktionen
-    # Panoptes 0.1.32 hat kein Planer-Postfach für Ziele: Der Dienst fehlt, statt immer zu scheitern.
-    assert not hass.services.has_service(DOMAIN, "ziel_senden")
+    # Panoptes ohne Vertrag Teil G: Der Dienst sagt, dass ein Update nötig ist.
+    panoptes.ziele = None
+    with pytest.raises(HomeAssistantError) as err:
+        await hass.services.async_call(
+            DOMAIN, "ziel_senden", {"config_entry_id": eintrag.entry_id, "latitude": 49.95, "longitude": 0.2}, blocking=True
+        )
+    assert err.value.translation_key == "steuern_update"
     await hass.config_entries.async_unload(eintrag.entry_id)
 
 

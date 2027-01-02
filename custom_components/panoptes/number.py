@@ -11,6 +11,7 @@ from .api import PanoptesFehler
 from .const import DOMAIN
 from .coordinator import PanoptesConfigEntry, PanoptesCoordinator
 from .entity import PanoptesEntity, einstellungs_name, felder, wert_von
+from .steuerung import steuerung_anlegen
 
 
 async def async_setup_entry(
@@ -19,6 +20,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    steuerung_anlegen(entry, async_add_entities, "number")
     bekannt: set[str] = set()
 
     @callback

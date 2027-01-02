@@ -32,6 +32,7 @@ from .coordinator import PanoptesConfigEntry, PanoptesCoordinator
 from .daten import DATEN_SENSOREN, DatenSensor
 from .entity import PanoptesEntity
 from .namen import anzeige_stellen, plausibel, runde, uebersetzungs_schluessel
+from .steuerung import steuerung_anlegen
 
 # Ortsdaten nie als Sensor – Position gibt es nur als device_tracker mit doppelter Zustimmung.
 NIE_ALS_SENSOR = frozenset({"lat", "lon", "elevation", "heading", "vin"})
@@ -62,6 +63,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    steuerung_anlegen(entry, async_add_entities, "sensor")
     bekannt: set[str] = set()
 
     @callback

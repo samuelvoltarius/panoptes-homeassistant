@@ -2,8 +2,8 @@
 
 Vertrag: HA_VERTRAG.md (Koordination) + KOPPLUNG_ANFRAGE.md + EINSTELLUNGEN_SCHEMA.md.
 Regel A: Dieser Client kennt keinen einzigen Fahrzeug-Endpunkt (/api/vehicle/* u. a.).
-Er spricht nur Kopplung, Zustand, Ereignisse, Einstellungen und die Erlaubnisliste in
-``ERLAUBTE_AKTIONEN``.
+Er spricht nur Kopplung, Zustand, Ereignisse, Einstellungen und die Erlaubnislisten
+``ERLAUBTE_AKTIONEN`` und ``STEUER_AKTIONEN`` (Vertrag Teil E, je Gruppe ein eigenes Recht am Auto).
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 import aiohttp
 
-from .const import ERLAUBTE_AKTIONEN, KOPPLUNG_ART, STANDARD_PORT
+from .const import ERLAUBTE_AKTIONEN, KOPPLUNG_ART, STANDARD_PORT, STEUER_AKTIONEN, ZIELE_AKTIONEN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -33,10 +33,13 @@ LIVE_START_S = 40  # eine kalte Kamera braucht bis zu 25 s
 class PanoptesFehler(Exception):
     """Allgemeiner Fehler; ``grund`` stammt aus der Server-Antwort, falls vorhanden."""
 
-    def __init__(self, grund: str = "unbekannt", status: int | None = None) -> None:
+    def __init__(
+        self, grund: str = "unbekannt", status: int | None = None, daten: dict[str, Any] | None = None
+    ) -> None:
         super().__init__(grund)
         self.grund = grund
         self.status = status
+        self.daten = daten or {}  # Rumpf der Ablehnung, z. B. die Treffer einer mehrdeutigen Adresse
 
 
 class KlimaZuSchnell(PanoptesFehler):
@@ -384,6 +387,50 @@ class PanoptesApi:
         )
         if daten.get("ok") is False:
             raise PanoptesFehler(str(daten.get("grund", "abgelehnt")))
+        return daten
+
+    async def steuerung(self) -> dict[str, Any]:
+        """Stand für die Steuerung. Ältere Panoptes sperren den unbekannten Pfad mit 403 oder 404."""
+        try:
+            _, daten = await self._anfrage("GET", "/api/ha/v1/steuerung")
+        except PanoptesGesperrt as err:
+            raise PanoptesNichtVorhanden(err.grund, err.status) from err
+        return daten
+
+    async def steuern(self, aktion: str, /, **werte: Any) -> dict[str, Any]:
+        """Ein Befehl nach Vertrag Teil E. Antwort mit ``gesendet`` und ``bestaetigt``; Ablehnung → Ausnahme."""
+        if aktion not in STEUER_AKTIONEN:
+            raise PanoptesGesperrt("nicht_erlaubt")
+        status, daten = await self._anfrage(
+            "POST", "/api/ha/v1/steuerung", json_body={**werte, "aktion": aktion}, erlaubte_status=(403,)
+        )
+        if status == 403 and "ok" not in daten:
+            raise PanoptesNichtVorhanden("403", 403)  # Panoptes kennt den Weg noch nicht
+        if daten.get("ok") is not True:
+            klasse = PanoptesGesperrt if status == 403 else PanoptesFehler
+            raise klasse(str(daten.get("grund") or "abgelehnt"), status)
+        return daten
+
+    async def ziele(self) -> dict[str, Any]:
+        """Stand nach Vertrag Teil G: was erlaubt ist, gespeicherte Ziele ohne Lage, letztes Ziel, Navigation."""
+        try:
+            _, daten = await self._anfrage("GET", "/api/ziele/v1")
+        except PanoptesGesperrt as err:
+            raise PanoptesNichtVorhanden(err.grund, err.status) from err
+        return daten
+
+    async def ziele_aktion(self, aktion: str, /, **werte: Any) -> dict[str, Any]:
+        """Eine Aktion nach Teil G. Jede Ablehnung mit ``ok`` kommt von dort, ohne ``ok`` kennt Panoptes den Weg nicht."""
+        if aktion not in ZIELE_AKTIONEN:
+            raise PanoptesGesperrt("nicht_erlaubt")
+        status, daten = await self._anfrage(
+            "POST", "/api/ziele/v1", json_body={**werte, "aktion": aktion},
+            erlaubte_status=(400, 403, 404, 409, 429, 502),
+        )
+        if status in (403, 404) and "ok" not in daten:
+            raise PanoptesNichtVorhanden(str(status), status)
+        if daten.get("ok") is not True:
+            raise PanoptesFehler(str(daten.get("grund") or "abgelehnt"), status, daten)
         return daten
 
     # ------------------------------------------------------------------ Push

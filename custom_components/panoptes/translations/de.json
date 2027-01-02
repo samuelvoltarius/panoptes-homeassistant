@@ -707,6 +707,102 @@
       },
       "t_ladeplan_ersparnis": {
         "name": "Ladeplan: Ersparnis (Schätzung)"
+      },
+      "st_service_tage": {
+        "name": "Service in Tagen"
+      },
+      "st_service_km": {
+        "name": "Service in km"
+      },
+      "st_termin_tage": {
+        "name": "Nächster Termin",
+        "state_attributes": {
+          "name": {
+            "name": "Name"
+          },
+          "termine": {
+            "name": "Termine"
+          }
+        }
+      },
+      "st_fahrten_woche_km": {
+        "name": "Gefahren diese Woche",
+        "state_attributes": {
+          "fahrten": {
+            "name": "Fahrten"
+          },
+          "kwh": {
+            "name": "kWh"
+          },
+          "kw": {
+            "name": "Kalenderwoche"
+          },
+          "jahr": {
+            "name": "Jahr"
+          }
+        }
+      },
+      "st_status": {
+        "name": "Steuerung",
+        "state": {
+          "bereit": "Bereit",
+          "kein_recht": "Am Auto noch nicht erlaubt",
+          "update_noetig": "Panoptes im Auto aktualisieren",
+          "nicht_lesbar": "Gerade nicht lesbar"
+        },
+        "state_attributes": {
+          "rechte": {
+            "name": "Rechte"
+          }
+        }
+      },
+      "st_letzter_befehl": {
+        "name": "Letzter Befehl",
+        "state": {
+          "gesendet": "Gesendet, nicht bestätigt",
+          "bestaetigt": "Vom Auto bestätigt",
+          "abgelehnt": "Abgelehnt",
+          "offen": "Unklar, keine Antwort"
+        },
+        "state_attributes": {
+          "aktion": {
+            "name": "Aktion"
+          },
+          "grund": {
+            "name": "Grund"
+          },
+          "zeit": {
+            "name": "Zeit"
+          }
+        }
+      },
+      "st_ziel_status": {
+        "name": "Ziel",
+        "state": {
+          "keiner": "Nichts gesendet",
+          "wird_berechnet": "Wird berechnet",
+          "wartet": "Wartet, Auto ist aus",
+          "angekommen": "Im Auto angezeigt",
+          "angenommen": "Angenommen",
+          "abgelehnt": "Abgelehnt",
+          "gestartet": "Ohne Tipp gestartet",
+          "ersetzt": "Von anderem Ziel ersetzt",
+          "fehler": "Fehler"
+        },
+        "state_attributes": {
+          "grund": {
+            "name": "Grund"
+          },
+          "km": {
+            "name": "km"
+          },
+          "navigation": {
+            "name": "Navigation"
+          },
+          "startet_ohne_tipp": {
+            "name": "Startet ohne Tipp"
+          }
+        }
       }
     },
     "binary_sensor": {
@@ -1215,6 +1311,9 @@
       },
       "t_ladeplan_ersparnis": {
         "name": "Ladeplan: Ersparnis (Schätzung)"
+      },
+      "st_tiermodus": {
+        "name": "Tiermodus"
       }
     },
     "switch": {
@@ -1227,6 +1326,47 @@
       },
       "live_bild": {
         "name": "Live-Bild starten"
+      },
+      "st_akku_heizen": {
+        "name": "Akku heizen"
+      },
+      "st_camping": {
+        "name": "Camping",
+        "state_attributes": {
+          "nur_probelauf": {
+            "name": "Nur Probelauf"
+          }
+        }
+      },
+      "st_abfahrt_werktag": {
+        "name": "Abfahrt werktags",
+        "state_attributes": {
+          "nur_probelauf": {
+            "name": "Nur Probelauf"
+          }
+        }
+      },
+      "st_abfahrt_wochenende": {
+        "name": "Abfahrt am Wochenende",
+        "state_attributes": {
+          "nur_probelauf": {
+            "name": "Nur Probelauf"
+          }
+        }
+      },
+      "st_warm_zur_abfahrt": {
+        "name": "Warm zur Abfahrt"
+      },
+      "st_akku_warm_zur_abfahrt": {
+        "name": "Akku warm zur Abfahrt"
+      },
+      "st_sofort_laden": {
+        "name": "Jetzt laden",
+        "state_attributes": {
+          "nur_probelauf": {
+            "name": "Nur Probelauf"
+          }
+        }
       }
     },
     "button": {
@@ -1238,6 +1378,84 @@
       },
       "vorheizen_entfrosten_aus": {
         "name": "Entfrosten stoppen"
+      },
+      "st_entfrosten": {
+        "name": "Entfrosten mit gewählter Temperatur"
+      },
+      "st_entfrosten_aus": {
+        "name": "Entfrosten beenden"
+      },
+      "st_heizen_stoppen": {
+        "name": "Heizen stoppen"
+      },
+      "st_komfort_temp_hoch": {
+        "name": "Wärmer"
+      },
+      "st_komfort_temp_runter": {
+        "name": "Kälter"
+      },
+      "st_komfort_luft_hoch": {
+        "name": "Mehr Luft"
+      },
+      "st_komfort_luft_runter": {
+        "name": "Weniger Luft"
+      },
+      "st_komfort_umluft": {
+        "name": "Umluft"
+      },
+      "st_komfort_entfrosten_vorn_an": {
+        "name": "Entfrosten vorne an"
+      },
+      "st_komfort_entfrosten_vorn_aus": {
+        "name": "Entfrosten vorne aus"
+      },
+      "st_komfort_entfrosten_hinten_an": {
+        "name": "Heckscheibe an"
+      },
+      "st_komfort_entfrosten_hinten_aus": {
+        "name": "Heckscheibe aus"
+      },
+      "st_komfort_nur_geblaese_an": {
+        "name": "Nur Gebläse an"
+      },
+      "st_komfort_nur_geblaese_aus": {
+        "name": "Nur Gebläse aus"
+      },
+      "st_komfort_lueftung_fahrer": {
+        "name": "Sitzlüftung Fahrer"
+      },
+      "st_komfort_lueftung_beifahrer": {
+        "name": "Sitzlüftung Beifahrer"
+      },
+      "st_komfort_lenkrad": {
+        "name": "Lenkradheizung"
+      },
+      "st_komfort_auto_an": {
+        "name": "Klima-Automatik an"
+      },
+      "st_komfort_auto_aus": {
+        "name": "Klima-Automatik aus"
+      },
+      "st_plan_weiter": {
+        "name": "Ladeplan fortsetzen"
+      },
+      "st_zusperren": {
+        "name": "Zusperren"
+      },
+      "st_fenster_spalt": {
+        "name": "Alle Fenster einen Spalt auf"
+      },
+      "st_wallbox_start": {
+        "name": "{name} starten"
+      },
+      "st_wallbox_stop": {
+        "name": "{name} stoppen"
+      },
+      "st_ziel_senden": {
+        "name": "Ins Auto schicken"
+      },
+      "st_navigation_beenden": {
+        "name": "Navigation beenden"
       }
     },
     "event": {
@@ -1304,6 +1522,112 @@
           "hinten": "Hinten",
           "links": "Links"
         }
+      },
+      "st_sitzheizung_fahrer": {
+        "name": "Sitzheizung Fahrer",
+        "state": {
+          "aus": "Aus",
+          "stufe_1": "Stufe 1",
+          "stufe_2": "Stufe 2"
+        }
+      },
+      "st_sitzheizung_beifahrer": {
+        "name": "Sitzheizung Beifahrer",
+        "state": {
+          "aus": "Aus",
+          "stufe_1": "Stufe 1",
+          "stufe_2": "Stufe 2"
+        }
+      },
+      "st_plan_modus": {
+        "name": "Ladeplan",
+        "state": {
+          "aus": "Aus",
+          "guenstig": "Günstig",
+          "zeitfenster": "Zeitfenster"
+        }
+      },
+      "st_hybrid_modus": {
+        "name": "Antrieb",
+        "state": {
+          "ev": "Elektro",
+          "hev": "Hybrid"
+        }
+      },
+      "st_ziel_favorit": {
+        "name": "Ziel: Favorit"
+      }
+    },
+    "climate": {
+      "st_klima": {
+        "name": "Klima",
+        "state_attributes": {
+          "gestartet_unbestaetigt": {
+            "name": "Gestartet, nicht bestätigt"
+          },
+          "minuten": {
+            "name": "Minuten"
+          }
+        }
+      }
+    },
+    "number": {
+      "st_vorwahl_minuten": {
+        "name": "Klima-Dauer"
+      },
+      "st_vorwahl_stufe": {
+        "name": "Klimastufe"
+      },
+      "st_ladegrenze": {
+        "name": "Ladegrenze (nicht per Sprache)"
+      },
+      "st_plan_ziel": {
+        "name": "Laden bis"
+      },
+      "st_plan_mindestladung": {
+        "name": "Mindestladung"
+      },
+      "st_ladestrom": {
+        "name": "Ladestrom {name}"
+      },
+      "st_zielladung": {
+        "name": "Zielladung Hybrid"
+      }
+    },
+    "text": {
+      "st_ziel_adresse": {
+        "name": "Ziel: Adresse"
+      }
+    },
+    "time": {
+      "st_abfahrtszeit_werktag": {
+        "name": "Abfahrtszeit werktags"
+      },
+      "st_abfahrtszeit_wochenende": {
+        "name": "Abfahrtszeit Wochenende"
+      }
+    },
+    "cover": {
+      "st_fenster_alle": {
+        "name": "Alle Fenster"
+      },
+      "st_fenster_vl": {
+        "name": "Fenster vorne links"
+      },
+      "st_fenster_vr": {
+        "name": "Fenster vorne rechts"
+      },
+      "st_fenster_hl": {
+        "name": "Fenster hinten links"
+      },
+      "st_fenster_hr": {
+        "name": "Fenster hinten rechts"
+      },
+      "st_fenster_dach": {
+        "name": "Schiebedach"
+      },
+      "st_fenster_rollo": {
+        "name": "Sonnenrollo"
       }
     }
   },
@@ -1343,6 +1667,81 @@
     },
     "live_weg": {
       "message": "Gerade kommt kein Live-Bild vom Auto."
+    },
+    "steuern_auto_aus": {
+      "message": "Das geht nur, wenn das Auto eingeschaltet ist."
+    },
+    "steuern_auto_laeuft": {
+      "message": "Das geht nur, wenn das Auto ausgeschaltet ist."
+    },
+    "steuern_nicht_im_stand": {
+      "message": "Das geht nur im Stand."
+    },
+    "steuern_nicht_unterstuetzt": {
+      "message": "Das kann dieses Auto nicht."
+    },
+    "steuern_tiermodus": {
+      "message": "Der Tiermodus läuft. So lange nimmt das Auto keine Klima-Befehle an."
+    },
+    "steuern_nur_am_auto": {
+      "message": "Das kannst du nur am Autobildschirm ändern."
+    },
+    "steuern_recht": {
+      "message": "Das Recht fehlt. Erlaube es am Auto unter System → „Was Home Assistant darf“."
+    },
+    "steuern_zu_oft": {
+      "message": "Zu viele Befehle in kurzer Zeit. Bitte in einer Minute erneut."
+    },
+    "steuern_nur_person": {
+      "message": "Öffnen darf nur eine Person. Automationen dürfen nur schließen."
+    },
+    "steuern_nur_direkt": {
+      "message": "Das geht nur mit der Verbindung „Direkt“."
+    },
+    "steuern_update": {
+      "message": "Diese Panoptes-Version kann das noch nicht. Bitte Panoptes im Auto aktualisieren."
+    },
+    "steuern_offen": {
+      "message": "Das Auto hat nicht geantwortet. Ob der Befehl ankam, ist unklar. Bitte erst nachsehen, dann erneut versuchen."
+    },
+    "ziel_mehrdeutig": {
+      "message": "Mehrere Orte passen. Bitte genauer angeben: {treffer}"
+    },
+    "ziel_nicht_gefunden": {
+      "message": "Zu dieser Adresse wurde kein Ort gefunden."
+    },
+    "ziel_ort_unbekannt": {
+      "message": "Kein eindeutiges gespeichertes Ziel mit diesem Namen."
+    },
+    "ziel_geschuetzt": {
+      "message": "Diesen Ort kannst du nur am Auto ändern."
+    },
+    "ziel_name_vergeben": {
+      "message": "Ein Ziel mit diesem Namen gibt es schon."
+    },
+    "ziel_keine_fuehrung": {
+      "message": "Es läuft keine Navigation."
+    },
+    "ziel_kein_planer": {
+      "message": "Der Routenplaner ist im Auto nicht verbunden."
+    },
+    "ziel_keine_position": {
+      "message": "Das Auto kennt gerade seine Position nicht."
+    },
+    "ziel_laeuft_schon": {
+      "message": "Das Auto plant noch das vorige Ziel."
+    },
+    "ziel_kein_netz": {
+      "message": "Das Auto erreicht die Suche gerade nicht."
+    },
+    "ziel_zone": {
+      "message": "Diese Zone gibt es nicht oder sie hat keinen Ort."
+    },
+    "ziel_keine_wahl": {
+      "message": "Wähle zuerst einen Favoriten oder gib eine Adresse ein."
+    },
+    "ziel_loeschen_ja": {
+      "message": "Löschen braucht ein klares Ja einer Person. Automationen dürfen keine Ziele löschen."
     }
   },
   "services": {
@@ -1385,6 +1784,102 @@
         "rueckgaengig": {
           "name": "Rückgängig",
           "description": "Schaltet die übrigen Entitäten wieder ein (alle außer denen, die du selbst ausgeschaltet hast)."
+        }
+      }
+    },
+    "ziel_senden": {
+      "name": "Ziel senden",
+      "description": "Schickt ein Ziel ans Auto. Gib genau eines an: Favorit, Adresse, Zone oder Koordinaten. Am Auto erscheint eine Karte, dort startest du. Nur mit dem Schalter am Auto „Ziele von meinen Geräten gleich starten“ geht es ohne Tipp.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Auto",
+          "description": "Welches Panoptes."
+        },
+        "favorit": {
+          "name": "Favorit",
+          "description": "Name oder Kennung eines im Auto gespeicherten Ziels."
+        },
+        "adresse": {
+          "name": "Adresse",
+          "description": "Adresse oder Ort. Passen mehrere, bekommst du die Treffer zurück und nichts wird gesendet."
+        },
+        "zone": {
+          "name": "Zone",
+          "description": "Eine Zone aus Home Assistant."
+        },
+        "latitude": {
+          "name": "Breitengrad",
+          "description": "Zusammen mit dem Längengrad."
+        },
+        "longitude": {
+          "name": "Längengrad",
+          "description": "Zusammen mit dem Breitengrad."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Steht so im Auto."
+        },
+        "zwischenstopps": {
+          "name": "Zwischenstopps",
+          "description": "Höchstens 5 in Reihenfolge. Jeder mit favorit, adresse, zone oder latitude und longitude."
+        }
+      }
+    },
+    "ziel_speichern": {
+      "name": "Ziel speichern",
+      "description": "Speichert einen Favoriten im Auto. Braucht das Recht „Ziele verwalten“.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Auto",
+          "description": "Welches Panoptes."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name des neuen Ziels."
+        },
+        "adresse": {
+          "name": "Adresse",
+          "description": "Adresse oder Ort. Passen mehrere, bekommst du die Treffer zurück und nichts wird gesendet."
+        },
+        "zone": {
+          "name": "Zone",
+          "description": "Eine Zone aus Home Assistant."
+        },
+        "latitude": {
+          "name": "Breitengrad",
+          "description": "Zusammen mit dem Längengrad."
+        },
+        "longitude": {
+          "name": "Längengrad",
+          "description": "Zusammen mit dem Breitengrad."
+        }
+      }
+    },
+    "ziel_loeschen": {
+      "name": "Ziel löschen",
+      "description": "Löscht einen Favoriten im Auto. Zuhause und Arbeit sind geschützt. Aus Automationen nicht möglich.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Auto",
+          "description": "Welches Panoptes."
+        },
+        "favorit": {
+          "name": "Favorit",
+          "description": "Name oder Kennung eines im Auto gespeicherten Ziels."
+        },
+        "bestaetigt": {
+          "name": "Ja, löschen",
+          "description": "Muss eingeschaltet sein."
+        }
+      }
+    },
+    "navigation_beenden": {
+      "name": "Navigation beenden",
+      "description": "Beendet die Navigation im Auto. Nur im Stand.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Auto",
+          "description": "Welches Panoptes."
         }
       }
     }

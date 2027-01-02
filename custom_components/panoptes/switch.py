@@ -1,6 +1,6 @@
 """Schalter: Wächter an/aus (Panoptes-Funktion) + boolesche Panoptes-Einstellungen.
 
-Regel A: Kein Schalter steuert das Fahrzeug selbst (Klima, Schloss, Licht, Hupe, Fenster).
+Schalter für Klima und Laden (Vertrag Teil E, eigene Rechte): steuerung.py.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from .const import DOMAIN
 from .coordinator import PanoptesConfigEntry, PanoptesCoordinator
 from .entity import PanoptesEntity, einstellungs_name, felder, wert_von
 from .live import KAMERAS, grund_schluessel
+from .steuerung import steuerung_anlegen
 
 
 async def async_setup_entry(
@@ -25,6 +26,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    steuerung_anlegen(entry, async_add_entities, "switch")
     bekannt: set[str] = set()
 
     @callback

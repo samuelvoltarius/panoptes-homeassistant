@@ -13,6 +13,7 @@ from .auswahl import verwaiste_felder
 from .coordinator import PanoptesConfigEntry, PanoptesCoordinator
 from .entity import PanoptesEntity
 from .namen import uebersetzungs_schluessel
+from .steuerung import steuerung_anlegen
 
 
 def _klasse(text: Any) -> BinarySensorDeviceClass | None:
@@ -28,6 +29,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    steuerung_anlegen(entry, async_add_entities, "binary_sensor")
     bekannt: set[str] = set()
 
     @callback
