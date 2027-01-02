@@ -1687,7 +1687,7 @@
       "message": "You can only change this on the car screen."
     },
     "steuern_recht": {
-      "message": "The permission is missing. Allow it in the car under System → “What Home Assistant may do”."
+      "message": "The permission is missing. Allow it in the car: Settings → All settings, search for “Home Assistant” and tap “What Home Assistant may do”."
     },
     "steuern_zu_oft": {
       "message": "Too many commands in a short time. Please try again in a minute."

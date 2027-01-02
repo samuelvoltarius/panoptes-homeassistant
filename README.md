@@ -83,7 +83,7 @@ Benutze den Wächter nur auf eigenem Grund.
   statt „Nicht verfügbar“.
 
 ### Auto steuern (nur Weg „Direkt“)
-Erst am Auto erlauben: System → Home Assistant → „Was Home Assistant darf“. Jede Gruppe hat ein eigenes Recht, alle sind ab Werk
+Braucht Panoptes **0.1.43.68** im Auto. Erst dort erlauben: Einstellungen → Alle Einstellungen, „Home Assistant“ suchen, dann „Was Home Assistant darf“. Jede Gruppe hat ein eigenes Recht, alle sind ab Werk
 aus. Danach gibt es die Entitäten in Home Assistant, dort sind sie ebenfalls ausgeschaltet, bis du sie einschaltest.
 
 | Recht am Auto | Was Home Assistant dann kann | Bedingung |

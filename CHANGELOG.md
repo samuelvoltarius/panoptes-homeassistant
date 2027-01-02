@@ -2,10 +2,10 @@
 
 Frühere Versionen (bis 0.4.3) sind in den GitHub-Releases beschrieben.
 
-## Nächste Version
+## 0.6.0
 - **Auto steuern wie mit der Handy-App:** Klima und Standheizung, Entfrosten, Sitzheizung, Akku heizen, Camping, Ladeplan, Abfahrtszeit,
   Ladegrenze, Wallbox, Zusperren und Fenster. Jede Gruppe braucht ein neues Ja am Autobildschirm; wer bisher nur „Klima“
-  erlaubt hat, bekommt dadurch nichts dazu. Alle neuen Entitäten sind ab Werk aus. Braucht ein neues Panoptes im Auto.
+  erlaubt hat, bekommt dadurch nichts dazu. Alle neuen Entitäten sind ab Werk aus. Braucht Panoptes 0.1.43.68 im Auto.
 - **Ziele und Navigation:** Favorit, Adresse, Zone oder Koordinaten ans Auto schicken, mit Zwischenstopps; Favoriten speichern und löschen;
   Navigation beenden. Der Dienst `ziel_senden` gibt bei mehreren Treffern die Liste zurück.
 - **Sonderausstattung** (Lenkradheizung, Klima-Automatik, Sitzlüftung, Schiebedach, Sonnenrollo, Hybrid) erscheint nur, wenn das Auto sie hat.

@@ -1687,7 +1687,7 @@
       "message": "Das kannst du nur am Autobildschirm ändern."
     },
     "steuern_recht": {
-      "message": "Das Recht fehlt. Erlaube es am Auto unter System → „Was Home Assistant darf“."
+      "message": "Das Recht fehlt. Erlaube es am Auto: Einstellungen → Alle Einstellungen, dort „Home Assistant“ suchen und „Was Home Assistant darf“ antippen."
     },
     "steuern_zu_oft": {
       "message": "Zu viele Befehle in kurzer Zeit. Bitte in einer Minute erneut."
