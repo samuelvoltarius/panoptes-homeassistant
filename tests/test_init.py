@@ -7,7 +7,7 @@ import asyncio
 import pytest
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 
@@ -179,7 +179,7 @@ async def test_push(hass: HomeAssistant, panoptes: FakePanoptes, eintrag) -> Non
     assert eintrag.runtime_data.data.zustand.get("position") is None
 
     ankuenfte = []
-    hass.bus.async_listen("panoptes_ankunft", lambda e: ankuenfte.append(e.data))
+    hass.bus.async_listen("panoptes_ankunft", callback(lambda e: ankuenfte.append(e.data)))
     panoptes.sende("ankunft", {"ort": "Zuhause", "zeit": 123})
     await _warte(lambda: bool(ankuenfte))
     assert ankuenfte[0]["ort"] == "Zuhause"
@@ -211,7 +211,7 @@ async def test_ereignis_wie_panoptes_0132(hass: HomeAssistant, panoptes: FakePan
     await einrichten(hass, eintrag)
     await _warte(lambda: panoptes.sse_offen == 1)
     ereignisse = []
-    hass.bus.async_listen("panoptes_waechter_ereignis", lambda e: ereignisse.append(e.data))
+    hass.bus.async_listen("panoptes_waechter_ereignis", callback(lambda e: ereignisse.append(e.data)))
     kennung = "a" * 32
     panoptes.sende("ereignis", {"art": "bewegung", "zeit": 7, "ereignisId": kennung})
     await _warte(lambda: bool(ereignisse))

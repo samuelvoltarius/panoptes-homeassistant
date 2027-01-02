@@ -9,7 +9,7 @@ from unittest.mock import patch
 import pytest
 
 from homeassistant import config_entries
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.setup import async_setup_component
@@ -176,7 +176,7 @@ async def test_betrieb(hass: HomeAssistant, ha) -> None:
     assert [a["id"] for a in (await antwort.json())["auftraege"]] == [a["id"] for a in auftraege]
 
     abgelehnt: list[dict] = []
-    hass.bus.async_listen("panoptes_auftrag_abgelehnt", lambda e: abgelehnt.append(e.data))
+    hass.bus.async_listen("panoptes_auftrag_abgelehnt", callback(lambda e: abgelehnt.append(e.data)))
     antwort = await _sende(ha, zugang, {"art": "zustand", "quittungen": [
         {"id": auftraege[0]["id"], "ok": False, "grund": "max 50"},
         {"id": auftraege[1]["id"], "ok": True},
@@ -188,7 +188,7 @@ async def test_betrieb(hass: HomeAssistant, ha) -> None:
 
     # Ereignisse
     ankuenfte: list[dict] = []
-    hass.bus.async_listen("panoptes_ankunft", lambda e: ankuenfte.append(e.data))
+    hass.bus.async_listen("panoptes_ankunft", callback(lambda e: ankuenfte.append(e.data)))
     await _sende(ha, zugang, {"art": "zustand", "ereignisse": [
         {"art": "ankunft", "ort": "Zuhause", "zeit": 5},
         {"art": "ereignis", "was": "person", "zeit": 6},

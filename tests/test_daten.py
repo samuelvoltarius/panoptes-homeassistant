@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import STATE_UNKNOWN
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.panoptes.const import EVENT_MELDUNG, FELD_VERBRAUCH_50KM
@@ -121,7 +121,7 @@ async def test_meldung_ereignis_kommt_geht(hass: HomeAssistant, panoptes: FakePa
     alt = {"zeit": 1778000000000, "code": 7, "schluessel": "alt", "text": "Alt", "ereignis": "kommt"}
     panoptes.daten["meldungen"]["verlauf"] = [alt]
     gefeuert: list[dict] = []
-    hass.bus.async_listen(EVENT_MELDUNG, lambda e: gefeuert.append(dict(e.data)))
+    hass.bus.async_listen(EVENT_MELDUNG, callback(lambda e: gefeuert.append(dict(e.data))))
     await einrichten(hass, eintrag)
     # Beim ersten Lesen schon Vorhandenes löst nichts aus
     assert gefeuert == []
